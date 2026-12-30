@@ -1,0 +1,225 @@
+//cpp
+/* Runtime asset handles resolved through the overlay 0 file table. */
+enum d_a_obj_wc_mizu_AssetId { ASSET_WC_MIZU_BMD = 0x06ca, ASSET_WC_MIZU_KCL = 0x06cb };
+
+#include "Sound.h"
+/* PROMOTED translation unit -- ov029/daObjWc_Mizu_c (9 function(s)).
+ *
+ * WDW water (profile WDW_WATER 101). RTTI ov029:0x02114098 names
+ * daObjWc_Mizu_c; g_profile_WC_MIZU is at 0x021140b8. ov029 is WDW
+ * (ROTATING_PLATFORM_WDW .. WDW_WATER) -- this is the water plane, not
+ * daObjWc_Obj02_c / daObjWc_Obj03_c.
+ *
+ * This one file is the production source for the whole class: the ROM build
+ * takes every one of these functions from a single object, the way the
+ * cartridge's own build did. It licenses the contiguous .text run
+ * 0x021121a4..0x02112630 in ov029 (config/tu_manifest.d/ov029/daObjWc_Mizu_c.json,
+ * config/arm9/overlays/ov029/delinks.txt).
+ *
+ * WRITTEN IN REVERSE ROM ORDER. mwccarm emits one .text section per function
+ * in the reverse of source order, so the highest-address ROM function is
+ * written FIRST and the lowest last. Do not reorder these blocks. The inline
+ * destructor in include/daObjWc_Mizu_c.h emits the retail D1/D0 pair first
+ * and emits no D2 body.
+ *
+ * common.h FIRST: UpdateClsnTransform assigns a whole Matrix4x3, and the ROM
+ * copies it as three 4-word ldm/stm pairs. common.h's flat s32 m[12] is that
+ * copy; math/Matrix.h's nested {Matrix3x3 r; Vector3 t;} splits it.
+ *
+ * NOTES:
+ * - The daObjWc_Obj07_c_* names are a stale symbols.txt attribution: this TU
+ *   is the only consumer and defines both handles (obj07's own handles live
+ *   at 0x021142d4/0x021142dc).
+ * - data_ov029_02112b2c / 02112fb8 / 02112fec WDW water-level / BTA / CLPS handles;
+ *   this TU consumes them, overlay .data owns them.
+ * - S14: g_profile_WC_MIZU stays outside the licensed .text.
+ * - UpdateModelTransform (0x021122b4) and UpdateClsnTransform (0x02112250)
+ *   are TU-local; Behavior calls both every frame.
+ *
+ * Absorbed these legacy one-function sources (ROM address order), all deleted
+ * by tools/tu_promote.py:
+ *   [0] 0x021121a4  src/_ZN14daObjWc_Mizu_cD1Ev.cpp
+ *   [1] 0x021121f0  src/_ZN14daObjWc_Mizu_cD0Ev.cpp
+ *   [2] 0x02112250  src/func_ov029_02112250.cpp
+ *   [3] 0x021122b4  src/func_ov029_021122b4.c
+ *   [4] 0x021122dc  src/_ZN14daObjWc_Mizu_c16CleanupResourcesEv.cpp
+ *   [5] 0x02112320  src/_ZN14daObjWc_Mizu_c6RenderEv.cpp
+ *   [6] 0x02112354  src/_ZN14daObjWc_Mizu_c8BehaviorEv.cpp
+ *   [7] 0x021124d0  src/_ZN14daObjWc_Mizu_c13InitResourcesEv.cpp
+ *   [8] 0x021125f8  src/daObjWc_Mizu_c_classInit.c
+ */
+
+#include "common.h"
+#include "math/MtxStack.h"
+#include "daObjWc_Mizu_c.h"
+#include "SharedFilePtr.h"
+#include "dBgW.h"
+#include "nitro/fx/fx_trig.h"
+extern "C" int sm64ds_native_part(int v); /* NATIVE (port/game/game_rt.cpp) */
+
+struct BMD_File;
+struct BTA_File;
+struct KCL_File;
+struct CLPS_Block;
+
+/* Retail constructs these 8-byte handles in this order and registers
+ * their destructors. The wrapper names are local; the ctor/dtor
+ * addresses are the ROM resource-family functions. */
+struct WcMizuModelFilePtr : SharedFilePtr {
+    WcMizuModelFilePtr(u32 fileID);
+    ~WcMizuModelFilePtr();
+};
+
+struct WcMizuCollisionFilePtr : SharedFilePtr {
+    WcMizuCollisionFilePtr(u32 fileID);
+    ~WcMizuCollisionFilePtr();
+};
+
+extern "C" u8 IsAreaShowing(int idx);
+
+extern WcMizuModelFilePtr daObjWc_Obj07_c_ModelFile;
+extern WcMizuCollisionFilePtr daObjWc_Obj07_c_ClsnFile;
+extern int data_ov029_02112b2c[];
+extern BTA_File data_ov029_02112fb8;
+extern CLPS_Block data_ov029_02112fec;
+extern u8 data_0209f2c0;
+extern int data_0209f32c;
+
+/* -------------------------------------------------------------------------- */
+/* -------------------------------------------------------------------------- */
+/* Reconstructed source-style name; exact original SM64DS spelling is not
+ * preserved. Historical alias: WDW_Water_Spawn. */
+extern "C" daObjWc_Mizu_c *daObjWc_Mizu_c_classInit() {
+    return new daObjWc_Mizu_c();
+}
+
+/* -------------------------------------------------------------------------- */
+/* -------------------------------------------------------------------------- */
+int daObjWc_Mizu_c::InitResources() {
+    void *m;
+    void *k;
+
+    m = dExtSimpleModel_c::LoadFile(daObjWc_Obj07_c_ModelFile);
+    mModel.SetFile((BMD_File *)m, 1, -1);
+    dExtAnmTexSRT_c::Prepare(*(BMD_File *)daObjWc_Obj07_c_ModelFile.filePtr, data_ov029_02112fb8);
+    mTextureTransformer.SetFile(data_ov029_02112fb8, 0, 0x1000, 0);
+
+    mUseSpawnPosY = (u8)(param1 & 1);
+    if (mUseSpawnPosY == 0) {
+        unsigned int idx = data_0209f2c0;
+        if (idx >= 3)
+            idx = 2;
+        mPosY = data_ov029_02112b2c[idx];
+    }
+    mTargetPosY = mPosY;
+    data_0209f32c = mPosY;
+
+    UpdateModelPosAndRotY();
+    UpdateClsnPosAndRot();
+
+    k = dBgW_Kc::LoadFile(daObjWc_Obj07_c_ClsnFile);
+    mMeshCollider.SetFile((KCL_File *)k, mClsnMat, 0x1000, mAngleY, data_ov029_02112fec);
+    mMeshCollider.Enable(this);
+
+    mTrueAreaID = mAreaId;
+    mAreaId = -1;
+    mPhaseAngle = 0;
+
+    return 1;
+}
+
+/* -------------------------------------------------------------------------- */
+/* -------------------------------------------------------------------------- */
+int daObjWc_Mizu_c::Behavior() {
+    int t;
+
+    mAreaId = -1;
+
+    if (IsAreaShowing(mTrueAreaID) == 0) {
+        mAreaId = mTrueAreaID;
+        if (mMeshCollider.IsEnabled() != 0) {
+            mMeshCollider.Disable();
+        }
+    } else {
+        if (mMeshCollider.IsEnabled() == 0) {
+            mMeshCollider.Enable(this);
+        }
+    }
+
+    t = mTargetPosY;
+    if (mPosY != t) {
+        if (mPosY < t) {
+            mPosY += sm64ds_native_part(0xa000); /* NATIVE: a DS step's rise in shares */
+            if (mPosY > mTargetPosY)
+                mPosY = mTargetPosY;
+        } else {
+            mPosY -= sm64ds_native_part(0xa000); /* NATIVE: a DS step's fall in shares */
+            if (mPosY < mTargetPosY)
+                mPosY = mTargetPosY;
+        }
+    }
+
+    if (mPosY != mPrevPosY) {
+        mSoundID = Sound::PlayLong(mSoundID, 3, 0x96, mCamSpacePos, 0);
+    }
+
+    mPhaseAngle += sm64ds_native_part(0x200); /* NATIVE: a DS step's bob in shares */
+    mWaterHeight = FX_SinIdx((u16)mPhaseAngle >> 4) * 0xf + mPosY;
+    data_0209f32c = mWaterHeight;
+    UpdateModelTransform();
+    UpdateClsnTransform();
+    mTextureTransformer.speed = 0x1000;
+    mTextureTransformer.Advance();
+    return 1;
+}
+
+/* -------------------------------------------------------------------------- */
+/* -------------------------------------------------------------------------- */
+int daObjWc_Mizu_c::Render() {
+    mTextureTransformer.Update(mModel.data);
+    mModel.Render(0);
+    return 1;
+}
+
+/* -------------------------------------------------------------------------- */
+/* -------------------------------------------------------------------------- */
+int daObjWc_Mizu_c::CleanupResources() {
+    if (mMeshCollider.IsEnabled()) {
+        mMeshCollider.Disable();
+    }
+    daObjWc_Obj07_c_ModelFile.Release();
+    daObjWc_Obj07_c_ClsnFile.Release();
+    return 1;
+}
+
+/* -------------------------------------------------------------------------- */
+/* -------------------------------------------------------------------------- */
+/* The water model sits at the bobbing surface height, in model eighths. */
+void daObjWc_Mizu_c::UpdateModelTransform() {
+    Matrix4x3_FromTranslation(&mModel.mat4x3, mPosX >> 3, mWaterHeight >> 3, mPosZ >> 3);
+}
+
+/* -------------------------------------------------------------------------- */
+/* -------------------------------------------------------------------------- */
+/* The collision mesh takes the model's rotation with a full-scale translation. */
+void daObjWc_Mizu_c::UpdateClsnTransform() {
+    mClsnMat = mModel.mat4x3;
+    mClsnMat.m[9] = mPosX;
+    mClsnMat.m[10] = mWaterHeight;
+    mClsnMat.m[11] = mPosZ;
+    mMeshCollider.Transform(mClsnMat, mAngleY);
+}
+
+/* -------------------------------------------------------------------------- */
+/* -------------------------------------------------------------------------- */
+/* NOT WRITTEN HERE ON PURPOSE. The inline `~daObjWc_Mizu_c() {}` in the
+   header is the whole source of both variants: from an inline body mwcc emits
+   D1 and then D0 -- the cartridge's own order -- and no leaf D2. Writing the
+   body out of line here instead flips them to D0-before-D1 and the isolation
+   step rejects the object.
+ */
+
+/* The static-init globals -- mwcc emits __sinit_d_a_obj_wc_mizu.cpp
+   from these: one ctor veneer plus destructor registration per handle. */
+WcMizuModelFilePtr daObjWc_Obj07_c_ModelFile(ASSET_WC_MIZU_BMD);
+WcMizuCollisionFilePtr daObjWc_Obj07_c_ClsnFile(ASSET_WC_MIZU_KCL);

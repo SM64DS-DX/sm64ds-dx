@@ -1,0 +1,423 @@
+//cpp
+/* The Mad Piano (PIANO), ov063/daPiano_c in Big Boo's Haunt.
+ * ROM RTTI names daPiano_c; g_profile_PIANO selects its factory, which
+ * constructs the existing 0x6e4-byte class and its render/collision members.
+ * Two PMF states search for a moving player and then lunge and bite.
+ *
+ * This promoted TU owns seventeen text functions, its initializer, ctor
+ * word, four PMF descriptors, resource handles, destructor nodes and state
+ * table. The manifest records their exact extents and external RTTI homes.
+ * The inline destructor preserves the retail D1/D0 order.
+ *
+ * What stays:
+ * - common.h supplies the flat Matrix4x3 representation.
+ * - The vector helpers (Vec3_Sub, VEC_Mag, MTX_MultVec43, VEC_Add) stay
+ *   local externs: no shared header declares them.
+ * - The CLPS payload and external g_profile_PIANO are not reconstructed
+ *   here.
+ * - func_0201267c is an enrolled Sound.cpp forwarder to Sound::Play;
+ *   this TU retains its existing free-function call.
+ */
+#include "daPiano_c.h"
+#include "daPiano_c_resources.h"
+#include "SharedFilePtr.h"
+#include "daPly_c.h"
+#include "nitro/fx/fx.h"
+#include "nitro/fx/fx_trig.h"
+#include "Sound.h"
+#include "math/Approach.h"
+#include "math/CalcLib.h"
+#include "math/MtxStack.h"
+
+/* The TU's three resource handles, defined at file end so mwcc emits their
+ * constructor calls, destructor registrations, and the PMF-table copy into
+ * __sinit_d_a_piano.cpp. Each flavor binds the constructor/destructor veneer
+ * the cartridge uses for its asset kind (model / mesh collision / animation). */
+struct PianoModelFilePtr : SharedFilePtr {
+    PianoModelFilePtr(u32 fileID);
+    ~PianoModelFilePtr();
+};
+struct PianoCollisionFilePtr : SharedFilePtr {
+    PianoCollisionFilePtr(u32 fileID);
+    ~PianoCollisionFilePtr();
+};
+struct PianoAnimationFilePtr : SharedFilePtr {
+    PianoAnimationFilePtr(u32 fileID);
+    ~PianoAnimationFilePtr();
+};
+
+extern PianoModelFilePtr gPianoModelFile;
+extern PianoCollisionFilePtr gPianoCollisionFile;
+extern PianoAnimationFilePtr gPianoAttackAnimationFile;
+extern char data_ov063_0211ecb8;
+
+/* local extern: no shared header declares these. */
+extern "C" {
+extern void Vec3_Sub(Vector3 *out, const Vector3 *a, const Vector3 *b);
+extern int VEC_Mag(const Vector3 *v);
+extern void MTX_MultVec43(Vector3 *in, Matrix4x3 *m, Vector3 *out);
+extern void VEC_Add(Vector3 *a, Vector3 *b, Vector3 *c);
+/* NATIVE (port/game/game_rt.cpp) */
+int sm64ds_half_step(void);
+int sm64ds_native_first(void);
+int sm64ds_native_whole(void);
+}
+
+/* Reconstructed registry name; the class identity is backed by retail RTTI.
+ * Historical alias: daPiano_c_Spawn. The inherited allocator and native
+ * construction establish the base, vtable and member lifetimes. */
+extern "C" daPiano_c *daPiano_c_classInit() {
+    return new daPiano_c();
+}
+
+/* Load the piano's three shared assets, initialize its typed render/collision
+ * members, and snapshot its home position. */
+int daPiano_c::InitResources() {
+    int i;
+    dCcAcPos_c *cylinder;
+    void *f;
+
+    f = dExtSimpleModel_c::LoadFile(gPianoModelFile);
+    mAnmModel.SetFile((BMD_File *)f, 1, -1);
+    mShadowModel1.InitCuboid();
+    mShadowModel2.InitCuboid();
+    mShadowModel3.InitCylinder();
+    f = dExtFrameCtrl_c::LoadFile(gPianoAttackAnimationFile);
+    mAnmModel.SetAnim((BCA_File *)f, 0, 0x1000, 0);
+    mVertAccel = -0x2000;
+    mTerminalVelocity = -0x3c000;
+    mHomePos.x = mPosX;
+    mHomePos.y = mPosY;
+    mHomePos.z = mPosZ;
+    mWithMeshClsn.Init(this, 0x159000, 0x159000, 0, 0);
+    for (i = 0, cylinder = mCylinderClsn; i < 2; i++) {
+        /* Sensor cylinders, 155.0 radius by 250.0 tall, tracking mPos.
+         * 0x200004 is enemy | char-projectile: what can hit the piano.
+         * Players are Hurt manually (StateAttack), not via dCc. */
+        cylinder->Init(this, mPos, 0x9b000, 0xfa000, 0x200004, 0);
+        cylinder++;
+    }
+    f = dBgW_Kc::LoadFile(gPianoCollisionFile);
+    mMeshCollider.SetFile((KCL_File *)f, mClsnMat, 0x199, mAngleY,
+                          *(CLPS_Block *)&data_ov063_0211ecb8);
+    UpdateModelMatrix();
+    UpdateClsnMatrix();
+    UpdateShadows();
+    return 1;
+}
+
+/* Advance the piano and its collision, constrain it to its home area, and
+ * disable the inherited moving mesh while the nearest player is vanished. */
+int daPiano_c::Behavior() {
+    CallStateBehavior();
+    UpdatePos(0);
+    if (Vec3_HorzDist(&mHomePos, &mPos) > 0x180000) {
+        mPosX = mPrevPosX;
+        mPosY = mPrevPosY;
+        mPosZ = mPrevPosZ;
+    }
+    if (mPosY <= mMinPosY)
+        mPosY = mMinPosY;
+    dBgCh_Actr_UpdateContinuous_Veneer(&mWithMeshClsn);
+    mWithMeshClsn.SetRadius(0x159000);
+    mWithMeshClsn.SetHeight(0x159000);
+    if (ClosestPlayer()->mIsVanish != 0) {
+        if (mMeshCollider.IsEnabled())
+            mMeshCollider.Disable();
+    } else {
+        IsClsnInRange(0x1f4000, 0);
+    }
+    UpdateModelMatrix();
+    UpdateClsnMatrix();
+    UpdateShadows();
+    return 1;
+}
+
+/* dExtAnmModel_c's real virtual API expresses the same slot-5 dispatch as the ROM. */
+int daPiano_c::Render() {
+    mAnmModel.Render(0);
+    return 1;
+}
+
+/* Release the three shared assets after removing the inherited moving mesh
+ * collider from the collision world. */
+int daPiano_c::CleanupResources() {
+    if (mMeshCollider.IsEnabled()) {
+        mMeshCollider.Disable();
+    }
+    gPianoModelFile.Release();
+    gPianoAttackAnimationFile.Release();
+    gPianoCollisionFile.Release();
+    return 1;
+}
+
+/* The piano's two-state dispatch table (data_ov063_0211efbc, filled by
+ * __sinit_d_a_piano.cpp from the four ROM {ptr, adj} records): per state,
+ * an entry routine and a body routine. Bound to daPiano_c itself. An earlier
+ * draft routed this through a non-polymorphic shadow layout on the theory
+ * that a PMF of the real class does not carry the ROM's plain {ptr, adj}
+ * representation; that is false for this TU -- under 2004/b56 the real class
+ * gives byte-identical bodies and relocation records for all 17 functions. */
+typedef void (daPiano_c::*PianoPMF)();
+struct PianoStateEntry {
+    PianoPMF pmf[2];
+};
+extern PianoStateEntry data_ov063_0211efbc[2];
+/* State 0 searches (InitStateSearch, then StateSearch every frame); state 1
+ * attacks (InitStateAttack, then StateAttack). Proven by who calls SetState
+ * with what and which routine runs per-frame. */
+enum PianoState { kStateSearch = 0, kStateAttack = 1 };
+
+/* Run the current state's body routine (pmf[1]) every frame. */
+void daPiano_c::CallStateBehavior() {
+    int cur = mStateIdx;
+    (this->*data_ov063_0211efbc[cur].pmf[1])();
+}
+
+/* Switch to `state` and run its entry routine (pmf[0]) once. The idx
+ * re-read after the store is ROM-true. */
+void daPiano_c::SetState(int state) {
+    mStateIdx = state;
+    int cur = mStateIdx;
+    (this->*data_ov063_0211efbc[cur].pmf[0])();
+}
+
+/* True when the candidate target is moving (either speed above 20.0). The
+ * piano itself is not read. */
+int daPiano_c::IsTargetMoving(dActor_c *cand) {
+    if (cand->mVertSpeed > 0x14000 || cand->mHorzSpeed > 0x14000)
+        return 1;
+    return 0;
+}
+
+/* State-0 entry, reached via the PMF table: stop dead. */
+void daPiano_c::InitStateSearch() {
+    this->mHorzSpeed = 0;
+}
+
+/* State-0 body, run every frame: scan the player slots for a moving target
+ * within 500.0 and attack it; otherwise refresh the idle cylinder sweep
+ * (current position plus a 36.0 lookahead along the facing). */
+void daPiano_c::StateSearch() {
+    extern unsigned char gNumPlayers;
+    extern daPly_c *gPlayers[];
+
+    Vector3 tip;
+    Vector3 v;
+    int bestDist;
+    int i;
+    daPly_c *cand;
+    int dist;
+    int j;
+    dCcAcPos_c *cc;
+
+    bestDist = 0x7fffffff;
+    for (i = 0; i < gNumPlayers; i++) {
+        cand = gPlayers[i];
+        if (cand == 0)
+            continue;
+        Vec3_Sub(&v, &this->mPos, &cand->mPos);
+        dist = VEC_Mag(&v);
+        if (IsTargetMoving(cand) != 0 && dist < 0x1f4000 && dist < bestDist) {
+            this->mTarget = cand;
+            SetState(kStateAttack);
+            return;
+        }
+    }
+
+    tip = this->mPos;
+    tip.x += FX_MUL(FX_SinIdx((u16)this->mAngleY >> 4), 0x24000);
+    tip.z += FX_MUL(FX_CosIdx((u16)this->mAngleY >> 4), 0x24000);
+
+    this->mCylinderClsn[0].pos = this->mPos;
+    this->mCylinderClsn[1].pos = tip;
+
+    cc = this->mCylinderClsn;
+    for (j = 0; j < 2; j++) {
+        this->mCylinderClsn[j].radius = 0x9b000;
+        cc->Clear();
+        cc++;
+    }
+}
+
+/* State-1 entry, reached via the PMF table: full-speed animation and a
+ * 30-frame windup before the bite. */
+void daPiano_c::InitStateAttack() {
+    this->mAnmModel.speed = 4096;
+    this->mAttackTimer = 30;
+}
+
+/* State-1 body, run every frame: lunge at the target and bite any player
+ * caught by the cylinders. Gives up (back to state 0) when the target is
+ * gone or farther than 939.0 at a frame boundary. */
+void daPiano_c::StateAttack() {
+    daPly_c *victim;
+    int i;
+    Vector3 tip;
+    Vector3 hurtPos;
+    Vector3 tmp;
+    int dist;
+    dActor_c *target;
+    int k;
+    dCcAcPos_c *cc;
+
+    /* NATIVE: the windup ticks on a DS step's last sub-step; on the others a 1 is the DS step that
+       reaches 0, which attacks whole -- so every sub-step of it attacks */
+    if (DecIfAbove0_Byte(&this->mAttackTimer) > (sm64ds_native_whole() ? 0 : 1))
+        return;
+
+    this->mHorzSpeed = 0x5000;
+    victim = 0;
+    for (i = 0; i < 2; i++) {
+        int id = this->mCylinderClsn[i].otherOwner;
+        if (id != 0) {
+            victim = static_cast<daPly_c *>(dActor_c::FindWithID((unsigned int)id));
+            if (victim != 0) {
+                /* The actor profile is PLAYER before the daPly_c-specific call. */
+                int isPlayer = (victim->actorID == 0xbf);
+                if (isPlayer) {
+                    hurtPos = this->mPos;
+                    victim->Hurt(hurtPos, 3, 0xc000, 1, 0, 1);
+                }
+            }
+        }
+        if (victim != 0)
+            break;
+    }
+
+    /* NATIVE: the frame before Advance is the DS's on a DS step's first sub-step */
+    if ((!sm64ds_half_step() || sm64ds_native_first()) && (u16)(this->mAnmModel.currFrame >> 12) == 0)
+        func_0201267c(0x106, &this->mCamSpacePos);
+
+    target = this->mTarget;
+    if (target != 0) {
+        Vec3_Sub(&tmp, &this->mPos, &target->mPos);
+        dist = VEC_Mag(&tmp);
+        ApproachLinear(this->mPrevAngleY, Vec3_HorzAngle(&this->mPos, &this->mTarget->mPos), 0x200);
+        this->mAngleY = this->mPrevAngleY;
+        if (dist > 0x3ab000) {
+            if ((u16)(this->mAnmModel.currFrame >> 12) == 0) {
+                SetState(kStateSearch);
+                return;
+            }
+        }
+    } else {
+        if ((u16)(this->mAnmModel.currFrame >> 12) == 0) {
+            SetState(kStateSearch);
+            return;
+        }
+    }
+
+    this->mAnmModel.Advance();
+
+    tip = this->mPos;
+    tip.x += FX_MUL(FX_SinIdx((u16)this->mAngleY >> 4), 0x24000);
+    tip.z += FX_MUL(FX_CosIdx((u16)this->mAngleY >> 4), 0x24000);
+
+    this->mCylinderClsn[0].pos = this->mPos;
+    this->mCylinderClsn[1].pos = tip;
+
+    cc = this->mCylinderClsn;
+    for (k = 0; k < 2; k++) {
+        this->mCylinderClsn[k].radius = 0x9b000;
+        cc->Clear();
+        if (this->ClosestPlayer()->mIsVanish == 0)
+            cc->Update();
+        cc++;
+    }
+}
+
+/* Sync the model matrix from the facing and position (eighths). */
+void daPiano_c::UpdateModelMatrix() {
+    Matrix4x3_FromRotationY(&mAnmModel.mat4x3, mAngleY);
+    mAnmModel.mat4x3.m[9] = mPosX >> 3;
+    mAnmModel.mat4x3.m[10] = mPosY >> 3;
+    mAnmModel.mat4x3.m[11] = mPosZ >> 3;
+}
+
+/* Refresh the collision matrix from the model matrix and position, then
+ * refit the mesh collider to it. */
+void daPiano_c::UpdateClsnMatrix() {
+    mClsnMat = mAnmModel.mat4x3;
+    mClsnMat.m[9] = mPosX;
+    mClsnMat.m[10] = mPosY;
+    mClsnMat.m[11] = mPosZ;
+    mMeshCollider.Transform(mClsnMat, mAngleY);
+}
+
+/* Pose the three drop shadows: rotate a body-frame offset by the facing,
+ * add the actor position, and drop one shadow per dExtShadowModel_c.
+ * data_020a0e68 is the shared scratch matrix. */
+void daPiano_c::UpdateShadows() {
+    Vector3 in, out;
+
+    in.x = 0x40000;
+    in.y = 0;
+    out.x = 0;
+    out.y = 0;
+    out.z = 0;
+    in.z = -0x10000;
+    Matrix4x3_FromRotationY(&data_020a0e68, mAngleY);
+    MTX_MultVec43(&in, &data_020a0e68, &out);
+    VEC_Add(&out, &mPos, &out);
+    Matrix4x3_FromRotationY(&mShadowMats[2], mAngleY);
+    mShadowMats[2].m[9] = out.x >> 3;
+    mShadowMats[2].m[10] = mPosY >> 3;
+    mShadowMats[2].m[11] = out.z >> 3;
+
+    out.x = 0;
+    out.y = 0;
+    out.z = 0;
+    in.y = 0;
+    in.z = 0;
+    in.x = -0x60000;
+    Matrix4x3_FromRotationY(&data_020a0e68, mAngleY);
+    MTX_MultVec43(&in, &data_020a0e68, &out);
+    VEC_Add(&out, &mPos, &out);
+    Matrix4x3_FromRotationY(&mShadowMats[0], mAngleY);
+    mShadowMats[0].m[9] = out.x >> 3;
+    mShadowMats[0].m[10] = mPosY >> 3;
+    mShadowMats[0].m[11] = out.z >> 3;
+
+    out.x = 0;
+    out.y = 0;
+    out.z = 0;
+    in.x = 0;
+    in.y = 0;
+    in.z = -0x10000;
+    Matrix4x3_FromRotationY(&data_020a0e68, mAngleY);
+    MTX_MultVec43(&in, &data_020a0e68, &out);
+    VEC_Add(&out, &mPos, &out);
+    Matrix4x3_FromRotationY(&mShadowMats[1], mAngleY);
+    mShadowMats[1].m[9] = out.x >> 3;
+    mShadowMats[1].m[10] = mPosY >> 3;
+    mShadowMats[1].m[11] = out.z >> 3;
+
+    DropShadowRadHeight(mShadowModel3, mShadowMats[2], 0xf0000, 0x50000, 0xf);
+    DropShadowScaleXYZ(mShadowModel1, mShadowMats[0], 0xa0000, 0x50000, 0x110000, 0xf);
+    DropShadowScaleXYZ(mShadowModel2, mShadowMats[1], 0x80000, 0x50000, 0xf0000, 0xf);
+}
+
+/* _ZN9daPiano_cD1Ev (0x0211d4b8) and _ZN9daPiano_cD0Ev (0x0211d54c) are NOT
+ * written here on purpose: the inline destructor
+ * in include/daPiano_c.h emits D1 then D0 -- the cartridge's order -- and no
+ * D2, ahead of every function written below. tools/tiers.py scores both
+ * through that inline definition. Their pre-promotion one-line sources lived
+ * directly under src/ and no longer exist; the manifest entry
+ * config/tu_manifest.d/ov063/daPiano_c.json keeps their full paths in the two
+ * legacy_source rows. */
+
+/* The TU's static-init globals in retail initializer order: the three
+ * resource handles (model 0x40a, mesh collision 0x40b, attack animation
+ * 0x40c) each construct and register a destructor node, then the two-state
+ * PMF table copies its four {ptr, adj} records. mwcc emits all of it as
+ * __sinit_d_a_piano.cpp in .init; the handwritten __sinit_ov063_0211e5fc.c
+ * is retired. */
+PianoModelFilePtr data_ov063_0211ef80(MAD_PIANO_MODEL_ASSET);
+PianoCollisionFilePtr data_ov063_0211ef88(MAD_PIANO_COLLISION_ASSET);
+PianoAnimationFilePtr data_ov063_0211ef90(MAD_PIANO_ATTACK_ANIMATION_ASSET);
+
+PianoStateEntry data_ov063_0211efbc[2] = {
+    {&daPiano_c::InitStateSearch, &daPiano_c::StateSearch},
+    {&daPiano_c::InitStateAttack, &daPiano_c::StateAttack},
+};

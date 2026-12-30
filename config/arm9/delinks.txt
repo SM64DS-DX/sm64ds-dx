@@ -1,0 +1,3563 @@
+    .text       start:0x02004000 end:0x020736f4 kind:code align:32
+    .exception  start:0x020736f4 end:0x020737a8 kind:rodata align:1
+    .exceptix   start:0x020737a8 end:0x02073a24 kind:rodata align:4
+    .init       start:0x02073a24 end:0x02075230 kind:code align:4
+    .rodata     start:0x02075230 end:0x02086b60 kind:rodata align:4
+    .ctor       start:0x02086b60 end:0x02086bbc kind:rodata align:4
+    .data       start:0x02086bc0 end:0x0209b000 kind:data align:32
+    .bss        start:0x0209b000 end:0x020aa420 kind:bss align:32
+src/SVC_WaitIntr.c:
+    complete
+    .text start:0x020040f4 end:0x020040f8
+
+src/SVC_SoftReset.c:
+    complete
+    .text start:0x0200414c end:0x02004150
+
+src/SVC_UncompressRL16FromDevice.c:
+    complete
+    .text start:0x02004244 end:0x02004248
+
+src/SVC_UnpackBits.c:
+    complete
+    .text start:0x0200432c end:0x02004330
+
+src/SVC_Sqrt.c:
+    complete
+    .text start:0x020043d0 end:0x020043d4
+
+src/SVC_UncompressLZ8.c:
+    complete
+    .text start:0x02004438 end:0x0200443c
+
+src/_start.c:
+    complete
+    .text start:0x02004800 end:0x020048d8
+
+src/MIi_UncompressBackward.c:
+    complete
+    .text start:0x020048d8 end:0x0200497c
+
+src/do_autoload.c:
+    complete
+    .text start:0x0200497c end:0x020049ec
+
+src/AutoloadCallback.c:
+    complete
+    .text start:0x020049ec end:0x020049f0
+
+src/init_cp15.c:
+    complete
+    .text start:0x020049f0 end:0x02004ad8
+
+src/unnamed/arm9/0200/func_02005000.cpp:
+    complete
+    .text start:0x02005000 end:0x02005060
+
+src/unnamed/arm9/0200/func_02005060.cpp:
+    complete
+    .text start:0x02005060 end:0x02005098
+
+src/unnamed/arm9/0200/func_02005098.cpp:
+    complete
+    .text start:0x02005098 end:0x020050dc
+
+src/unnamed/arm9/0200/func_020050dc.cpp:
+    complete
+    .text start:0x020050dc end:0x02005110
+
+src/unnamed/arm9/0200/func_02005110.cpp:
+    complete
+    .text start:0x02005110 end:0x02005324
+
+
+src/game/stages/d_s_boot_methods.cpp:
+    complete
+    .text start:0x02005324 end:0x02005d94
+
+src/runtime/actor/d_cap_enemy_arm9.cpp:
+    complete
+    .text start:0x02005d94 end:0x02006588
+
+src/NitroMain.cpp:
+    complete
+    .text start:0x02007000 end:0x0200705c
+
+src/engine/view/d_camera_dtor.cpp:
+    complete
+    .text start:0x0200705c end:0x020072c4
+
+src/engine/view/d_camera.cpp:
+    complete
+    .text start:0x020072c4 end:0x0200e494
+    .init start:0x02073a24 end:0x02073e6c
+    .ctor start:0x02086b60 end:0x02086b64
+    .bss start:0x0209b000 end:0x0209b270
+
+src/KuppaScript.cpp:
+    complete
+    .text start:0x0200e494 end:0x0200f0bc
+    .init start:0x02073e6c end:0x02074d90
+    .ctor start:0x02086b64 end:0x02086b68
+    .data start:0x0208751c end:0x0208a0e0
+    .bss start:0x0209b270 end:0x0209b2e4
+
+src/GetLanguageIndex.c:
+    complete
+    .text start:0x0200f0bc end:0x0200f13c
+
+src/data/arm9/data_0208a0e0.c:
+    complete
+    .data start:0x0208a0e0 end:0x0208a0e4
+
+src/data/arm9/data_0208a0e4.c:
+    complete
+    .data start:0x0208a0e4 end:0x0208a0f8
+
+src/data/arm9/data_0208a0f8.c:
+    complete
+    .data start:0x0208a0f8 end:0x0208a10c
+
+src/data/arm9/data_0208a10c.c:
+    complete
+    .data start:0x0208a10c end:0x0208a120
+
+src/data/arm9/data_0208a120.c:
+    complete
+    .data start:0x0208a120 end:0x0208a134
+
+src/data/arm9/data_0208a134.c:
+    complete
+    .data start:0x0208a134 end:0x0208a148
+
+src/data/arm9/data_0208a148.c:
+    complete
+    .data start:0x0208a148 end:0x0208a15c
+
+src/data/arm9/data_0208a15c.c:
+    complete
+    .data start:0x0208a15c end:0x0208a170
+
+src/unnamed/arm9/0200/func_0200f13c.cpp:
+    complete
+    .text start:0x0200f13c end:0x0200f2cc
+
+src/unnamed/arm9/0200/func_0200f2cc.cpp:
+    complete
+    .text start:0x0200f2cc end:0x0200f450
+
+src/SetNumPlayers.c:
+    complete
+    .text start:0x0200f450 end:0x0200f468
+
+src/unnamed/arm9/0200/func_0200f468.c:
+    complete
+    .text start:0x0200f468 end:0x0200f470
+src/data/arm9/data_0208a178.c:
+    complete
+    .data start:0x0208a178 end:0x0208c178
+
+src/engine/view/Graphics3D.cpp:
+    complete
+    .text start:0x0200f470 end:0x0200f658
+
+src/data/arm9/data_02075230.c:
+    complete
+    .rodata start:0x02075230 end:0x02075238
+
+src/data/arm9/data_02075238.c:
+    complete
+    .rodata start:0x02075238 end:0x02075244
+
+src/runtime/actor/d_actor.cpp:
+    complete
+    .text start:0x0200f658 end:0x02011654
+    .init start:0x02074d90 end:0x02074da8
+    .ctor start:0x02086b68 end:0x02086b6c
+    .bss start:0x0209b468 end:0x0209b470
+
+src/data/arm9/data_02075250.c:
+    complete
+    .rodata start:0x02075250 end:0x02075258
+
+src/engine/sound/Sound.cpp:
+    complete
+    .text start:0x02011654 end:0x02013548
+    .init start:0x02074da8 end:0x02074dbc
+    .ctor start:0x02086b6c end:0x02086b70
+    .data start:0x0208e420 end:0x0208e498
+    .bss start:0x0209b470 end:0x0209ba84
+
+src/data/arm9/data_02075264.c:
+    complete
+    .rodata start:0x02075264 end:0x02075298
+
+src/GetLevelPart.cpp:
+    complete
+    .text start:0x02013548 end:0x02013558
+    .init start:0x02074dbc end:0x02074dc0
+    .ctor start:0x02086b70 end:0x02086b74
+
+src/SublevelToLevel.cpp:
+    complete
+    .text start:0x02013558 end:0x02013568
+    .init start:0x02074dc0 end:0x02074dc4
+    .ctor start:0x02086b74 end:0x02086b78
+
+src/engine/save/SaveData.cpp:
+    complete
+    .text start:0x02013568 end:0x02013e80
+
+src/runtime/actor/ActorDerived.cpp:
+    complete
+    .text start:0x02013e80 end:0x02013f4c
+
+
+src/func_02013f4c.cpp:
+    complete
+    .text start:0x02013f4c end:0x02014150
+
+src/InitCrashScreen.cpp:
+    complete
+    .text start:0x02014150 end:0x02014214
+
+src/ResetCrashScreen.cpp:
+    complete
+    .text start:0x02014214 end:0x02014244
+
+src/ShowCrashScreen.cpp:
+    complete
+    .text start:0x02014244 end:0x02014620
+
+src/nds_printt.cpp:
+    complete
+    .text start:0x02014620 end:0x0201470c
+
+src/nds_printf.c:
+    complete
+    .text start:0x0201470c end:0x0201473c
+
+src/nds_vprintf.c:
+    complete
+    .text start:0x0201473c end:0x02014770
+
+src/nds_print.c:
+    complete
+    .text start:0x02014770 end:0x020147bc
+
+src/engine/collision/d_cc_pos.cpp:
+    complete
+    .text start:0x020147bc end:0x0201489c
+
+src/engine/collision/d_cc_ac.cpp:
+    complete
+    .text start:0x0201489c end:0x02014aa8
+
+src/engine/collision/d_cc.cpp:
+    complete
+    .text start:0x02014aa8 end:0x020150e8
+
+src/engine/collision/d_clipper.cpp:
+    complete
+    .text start:0x020150e8 end:0x0201577c
+
+src/engine/model/d_ext_model.cpp:
+    complete
+    .text start:0x0201577c end:0x020171c8
+
+src/runtime/graphics/fader/d_fader.cpp:
+    complete
+    .text start:0x020171c8 end:0x0201787c
+    .data start:0x0208ea50 end:0x0208eb54
+
+src/SharedFilePtr.cpp:
+    complete
+    .text start:0x0201787c end:0x02017e60
+
+src/unnamed/arm9/0201/func_02017e60.c:
+    complete
+    .text start:0x02017e60 end:0x02017e94
+
+src/unnamed/arm9/0201/func_02017e94.c:
+    complete
+    .text start:0x02017e94 end:0x02017f34
+
+src/UnloadOverlay.c:
+    complete
+    .text start:0x02017f34 end:0x02017fd0
+
+src/unnamed/arm9/0201/func_02017fd0.cpp:
+    complete
+    .text start:0x02017fd0 end:0x02018028
+
+src/LoadOverlay.c:
+    complete
+    .text start:0x02018028 end:0x02018100
+
+src/LoadCompressedFileAt.c:
+    complete
+    .text start:0x02018100 end:0x02018144
+
+src/Deallocate.cpp:
+    complete
+    .text start:0x02018144 end:0x0201816c
+
+src/LoadFile.c:
+    complete
+    .text start:0x0201816c end:0x0201817c
+
+src/unnamed/arm9/0201/func_0201817c.c:
+    complete
+    .text start:0x0201817c end:0x0201818c
+
+src/unnamed/arm9/0201/func_0201818c.cpp:
+    complete
+    .text start:0x0201818c end:0x02018270
+
+src/unnamed/arm9/0201/func_02018270.c:
+    complete
+    .text start:0x02018270 end:0x020182ac
+
+src/LoadFileAt.c:
+    complete
+    .text start:0x020182ac end:0x020182bc
+
+src/unnamed/arm9/0201/func_020182bc.c:
+    complete
+    .text start:0x020182bc end:0x0201834c
+src/unnamed/arm9/0201/func_0201834c.cpp:
+    complete
+    .text start:0x0201834c end:0x02018434
+
+src/unnamed/arm9/0201/func_02018434.c:
+    complete
+    .text start:0x02018434 end:0x02018474
+
+src/unnamed/arm9/0201/func_02018474.c:
+    complete
+    .text start:0x02018474 end:0x020184e0
+
+src/unnamed/arm9/0201/func_020184e0.cpp:
+    complete
+    .text start:0x020184e0 end:0x02018568
+
+src/unnamed/arm9/0201/func_02018568.c:
+    complete
+    .text start:0x02018568 end:0x02018598
+
+src/unnamed/arm9/0201/func_02018598.c:
+    complete
+    .text start:0x02018598 end:0x020185c0
+
+src/unnamed/arm9/0201/func_020185c0.c:
+    complete
+    .text start:0x020185c0 end:0x020186c0
+
+src/unnamed/arm9/0201/func_020186c0.c:
+    complete
+    .text start:0x020186c0 end:0x02018770
+
+src/unnamed/arm9/0201/func_02018770.c:
+    complete
+    .text start:0x02018770 end:0x020187b0
+
+src/UnloadArchives.c:
+    complete
+    .text start:0x020187b0 end:0x020187f4
+
+src/LoadTextNarcs.c:
+    complete
+    .text start:0x020187f4 end:0x02018864
+
+src/UnloadArchive.c:
+    complete
+    .text start:0x02018864 end:0x020188a8
+
+src/LoadArchive.c:
+    complete
+    .text start:0x020188a8 end:0x02018908
+
+src/unnamed/arm9/0201/func_02018908.cpp:
+    complete
+    .text start:0x02018908 end:0x02018934
+
+src/unnamed/arm9/0201/func_02018934.cpp:
+    complete
+    .text start:0x02018934 end:0x020189f0
+
+src/unnamed/arm9/0201/func_020189f0.c:
+    complete
+    .text start:0x020189f0 end:0x02018a24
+
+src/unnamed/arm9/0201/func_02018a24.c:
+    complete
+    .text start:0x02018a24 end:0x02018a40
+
+src/SetAssetHandleFileID.c:
+    complete
+    .text start:0x02018a40 end:0x02018a58
+
+src/AllocAssetHandleTable.cpp:
+    complete
+    .text start:0x02018a58 end:0x02018aa4
+
+src/unnamed/arm9/0201/func_02018aa4.c:
+    complete
+    .text start:0x02018aa4 end:0x02018ac4
+
+src/unnamed/arm9/0201/func_02018ac4.c:
+    complete
+    .text start:0x02018ac4 end:0x02018ad0
+
+src/FS_LoadOverlay.c:
+    complete
+    .text start:0x02018ad0 end:0x02018b64
+
+src/unnamed/arm9/0201/func_02018b64.c:
+    complete
+    .text start:0x02018b64 end:0x02018c00
+
+src/unnamed/arm9/0201/func_02018c00.c:
+    complete
+    .text start:0x02018c00 end:0x02018d48
+src/data/arm9/data_0208ecd8.c:
+    complete
+    .data start:0x0208ecd8 end:0x0208ecf4
+
+src/myFS_ReadFile.c:
+    complete
+    .text start:0x02018d48 end:0x02018ea0
+src/engine/graph/d_graph_c_callback.cpp:
+    complete
+    .text start:0x02018ea0 end:0x02018ec0
+
+src/unnamed/arm9/0201/func_02018ec0.cpp:
+    complete
+    .text start:0x02018ec0 end:0x02018f38
+src/SetSubBg3Offset.c:
+    complete
+    .text start:0x02018f38 end:0x02018f54
+
+src/SetSubBg2Offset.c:
+    complete
+    .text start:0x02018f54 end:0x02018f70
+
+src/SetSubBg1Offset.c:
+    complete
+    .text start:0x02018f70 end:0x02018f8c
+
+src/SetSubBg0Offset.c:
+    complete
+    .text start:0x02018f8c end:0x02018fa8
+
+src/SetBg3Offset.c:
+    complete
+    .text start:0x02018fa8 end:0x02018fc4
+
+src/SetBg2Offset.c:
+    complete
+    .text start:0x02018fc4 end:0x02018fe0
+
+src/SetBg1Offset.c:
+    complete
+    .text start:0x02018fe0 end:0x02018ffc
+
+src/SetBg0Offset.c:
+    complete
+    .text start:0x02018ffc end:0x02019018
+
+src/unnamed/arm9/0201/func_02019018.c:
+    complete
+    .text start:0x02019018 end:0x02019070
+src/Enable3dEngines.c:
+    complete
+    .text start:0x02019070 end:0x020190b8
+
+src/unnamed/arm9/0201/func_020190b8.c:
+    complete
+    .text start:0x020190b8 end:0x02019100
+
+src/unnamed/arm9/0201/func_02019100.c:
+    complete
+    .text start:0x02019100 end:0x02019144
+
+src/unnamed/arm9/0201/func_02019144.cpp:
+    complete
+    .text start:0x02019144 end:0x02019390
+
+src/unnamed/arm9/0201/func_02019390.cpp:
+    complete
+    .text start:0x02019390 end:0x02019404
+
+src/unnamed/arm9/0201/func_02019404.cpp:
+    complete
+    .text start:0x02019404 end:0x02019440
+
+src/unnamed/arm9/0201/func_02019440.cpp:
+    complete
+    .text start:0x02019440 end:0x02019510
+
+src/SetSoundMode.c:
+    complete
+    .text start:0x02019510 end:0x02019574
+
+src/GetSoundMode.c:
+    complete
+    .text start:0x02019574 end:0x02019584
+
+src/Timer.cpp:
+    complete
+    .text start:0x02019584 end:0x02019664
+    .init start:0x02074dc4 end:0x02074e0c
+    .ctor start:0x02086b78 end:0x02086b7c
+    .bss start:0x0209d4b8 end:0x0209d4d4
+
+src/TurnBacklightOff.c:
+    complete
+    .text start:0x02019664 end:0x02019698
+
+src/TurnBacklightOn.c:
+    complete
+    .text start:0x02019698 end:0x020196cc
+
+src/unnamed/arm9/0201/func_020196cc.c:
+    complete
+    .text start:0x020196cc end:0x02019740
+src/OS_Terminate.cpp:
+    complete
+    .text start:0x02019740 end:0x02019780
+
+src/NitroStartUp.cpp:
+    complete
+    .text start:0x02019780 end:0x020197b8
+
+src/unnamed/arm9/0201/func_020197b8.cpp:
+    complete
+    .text start:0x020197b8 end:0x020199a4
+
+src/unnamed/arm9/0201/func_020199a4.c:
+    complete
+    .text start:0x020199a4 end:0x02019dfc
+src/unnamed/arm9/0201/func_02019dfc.c:
+    complete
+    .text start:0x02019dfc end:0x02019ebc
+src/unnamed/arm9/0201/func_02019ebc.c:
+    complete
+    .text start:0x02019ebc end:0x02019ed0
+
+src/unnamed/arm9/0201/func_02019ed0.c:
+    complete
+    .text start:0x02019ed0 end:0x02019f10
+
+src/unnamed/arm9/0201/func_02019f10.cpp:
+    complete
+    .text start:0x02019f10 end:0x0201a03c
+src/unnamed/arm9/0201/func_0201a03c.c:
+    complete
+    .text start:0x0201a03c end:0x0201a054
+
+src/data/arm9/data_0208ee50.c:
+    complete
+    .data start:0x0208ee50 end:0x0208ee5c
+
+src/unnamed/arm9/0201/func_0201a054.cpp:
+    complete
+    .text start:0x0201a054 end:0x0201a1bc
+
+src/unnamed/arm9/0201/func_0201a1bc.cpp:
+    complete
+    .text start:0x0201a1bc end:0x0201a244
+
+src/unnamed/arm9/0201/func_0201a244.cpp:
+    complete
+    .text start:0x0201a244 end:0x0201a2f8
+
+src/func_0201a2f8.cpp:
+    complete
+    .text start:0x0201a2f8 end:0x0201a3e4
+
+src/unnamed/arm9/0201/func_0201a3e4.cpp:
+    complete
+    .text start:0x0201a3e4 end:0x0201a428
+
+src/unnamed/arm9/0201/func_0201a428.cpp:
+    complete
+    .text start:0x0201a428 end:0x0201a490
+src/unnamed/arm9/0201/func_0201a490.c:
+    complete
+    .text start:0x0201a490 end:0x0201a4bc
+
+src/IRQ2.cpp:
+    complete
+    .text start:0x0201a4bc end:0x0201a5cc
+
+src/unnamed/arm9/0201/func_0201a5cc.c:
+    complete
+    .text start:0x0201a5cc end:0x0201a5f8
+
+src/unnamed/arm9/0201/func_0201a5f8.c:
+    complete
+    .text start:0x0201a5f8 end:0x0201a614
+
+src/unnamed/arm9/0201/func_0201a614.c:
+    complete
+    .text start:0x0201a614 end:0x0201a754
+src/unnamed/arm9/0201/func_0201a754.c:
+    complete
+    .text start:0x0201a754 end:0x0201a798
+
+src/unnamed/arm9/0201/func_0201a798.c:
+    complete
+    .text start:0x0201a798 end:0x0201a7dc
+
+src/GetSceneOverlayID.c:
+    complete
+    .text start:0x0201a7dc end:0x0201a888
+
+src/IsMinigameActorID.c:
+    complete
+    .text start:0x0201a888 end:0x0201a8b4
+
+src/unnamed/arm9/0201/func_0201a8b4.c:
+    complete
+    .text start:0x0201a8b4 end:0x0201a96c
+
+src/unnamed/arm9/0201/func_0201a96c.cpp:
+    complete
+    .text start:0x0201a96c end:0x0201a9ec
+    .init start:0x02074e0c end:0x02074e44
+    .ctor start:0x02086b7c end:0x02086b80
+    .bss start:0x0209d528 end:0x0209d5b8
+
+src/unnamed/arm9/0201/func_0201a9ec.c:
+    complete
+    .text start:0x0201a9ec end:0x0201a9fc
+
+src/unnamed/arm9/0201/func_0201a9fc.c:
+    complete
+    .text start:0x0201a9fc end:0x0201aa18
+
+src/unnamed/arm9/0201/func_0201aa18.c:
+    complete
+    .text start:0x0201aa18 end:0x0201aa50
+
+src/unnamed/arm9/0201/func_0201aa50.c:
+    complete
+    .text start:0x0201aa50 end:0x0201aaa4
+
+src/unnamed/arm9/0201/func_0201aaa4.c:
+    complete
+    .text start:0x0201aaa4 end:0x0201aab0
+
+src/unnamed/arm9/0201/func_0201aab0.c:
+    complete
+    .text start:0x0201aab0 end:0x0201aac8
+
+src/unnamed/arm9/0201/func_0201aac8.c:
+    complete
+    .text start:0x0201aac8 end:0x0201aad4
+
+src/unnamed/arm9/0201/func_0201aad4.c:
+    complete
+    .text start:0x0201aad4 end:0x0201aaec
+
+src/unnamed/arm9/0201/func_0201aaec.c:
+    complete
+    .text start:0x0201aaec end:0x0201ab04
+
+src/data/arm9/data_0208ee64.c:
+    complete
+    .data start:0x0208ee64 end:0x0208ee6c
+
+src/data/arm9/data_0208ee6c.c:
+    complete
+    .data start:0x0208ee6c end:0x0208ee74
+
+src/data/arm9/data_0208ee74.c:
+    complete
+    .data start:0x0208ee74 end:0x0208ee80
+
+src/Message2.cpp:
+    complete
+    .text start:0x0201ab04 end:0x0201cb2c
+
+src/ui/messages/_ZN7Message14SetTextGlobalsEv.cpp:
+    complete
+    .text start:0x0201cb2c end:0x0201cb7c
+
+src/Message.cpp:
+    complete
+    .text start:0x0201cb7c end:0x0201fcd4
+    .bss start:0x0209d64c end:0x0209e64c
+
+src/LoadFont.cpp:
+    complete
+    .text start:0x0201fcd4 end:0x0201fe08
+
+src/ui/messages/_ZN7Message8LoadTextEv.cpp:
+    complete
+    .text start:0x0201fe08 end:0x0201fec8
+
+src/data/arm9/data_020752cc.c:
+    complete
+    .rodata start:0x020752cc end:0x020752e8
+
+src/data/arm9/data_020752e8.c:
+    complete
+    .rodata start:0x020752e8 end:0x02075304
+
+src/data/arm9/data_02075304.c:
+    complete
+    .rodata start:0x02075304 end:0x02075320
+
+src/data/arm9/data_02075320.c:
+    complete
+    .rodata start:0x02075320 end:0x0207533c
+
+src/data/arm9/data_0207533c.c:
+    complete
+    .rodata start:0x0207533c end:0x02075358
+
+src/unnamed/arm9/0201/func_0201fec8.cpp:
+    complete
+    .text start:0x0201fec8 end:0x0201ffcc
+    .init start:0x02074e44 end:0x02074e80
+    .ctor start:0x02086b80 end:0x02086b84
+    .bss start:0x0209e650 end:0x0209e660
+
+src/unnamed/arm9/0201/func_0201ffcc.c:
+    complete
+    .text start:0x0201ffcc end:0x02020028
+
+src/unnamed/arm9/0202/func_02020028.c:
+    complete
+    .text start:0x02020028 end:0x02020054
+
+src/GetControllerMode.c:
+    complete
+    .text start:0x02020054 end:0x02020078
+
+src/unnamed/arm9/0202/func_02020078.c:
+    complete
+    .text start:0x02020078 end:0x020200b8
+
+src/unnamed/arm9/0202/func_020200b8.c:
+    complete
+    .text start:0x020200b8 end:0x020200e0
+
+src/unnamed/arm9/0202/func_020200e0.c:
+    complete
+    .text start:0x020200e0 end:0x02020124
+
+src/unnamed/arm9/0202/func_02020124.c:
+    complete
+    .text start:0x02020124 end:0x02020168
+
+src/unnamed/arm9/0202/func_02020168.c:
+    complete
+    .text start:0x02020168 end:0x02020190
+
+src/unnamed/arm9/0202/func_02020190.c:
+    complete
+    .text start:0x02020190 end:0x020201c0
+
+src/unnamed/arm9/0202/func_020201c0.c:
+    complete
+    .text start:0x020201c0 end:0x020201f0
+
+src/unnamed/arm9/0202/func_020201f0.c:
+    complete
+    .text start:0x020201f0 end:0x02020214
+
+src/unnamed/arm9/0202/func_02020214.c:
+    complete
+    .text start:0x02020214 end:0x02020254
+
+src/unnamed/arm9/0202/func_02020254.c:
+    complete
+    .text start:0x02020254 end:0x0202027c
+
+src/unnamed/arm9/0202/func_0202027c.c:
+    complete
+    .text start:0x0202027c end:0x0202029c
+
+src/unnamed/arm9/0202/func_0202029c.c:
+    complete
+    .text start:0x0202029c end:0x020202dc
+
+src/unnamed/arm9/0202/func_020202dc.c:
+    complete
+    .text start:0x020202dc end:0x02020304
+
+src/unnamed/arm9/0202/func_02020304.c:
+    complete
+    .text start:0x02020304 end:0x02020334
+
+src/unnamed/arm9/0202/func_02020334.c:
+    complete
+    .text start:0x02020334 end:0x02020364
+
+src/unnamed/arm9/0202/func_02020364.c:
+    complete
+    .text start:0x02020364 end:0x02020388
+
+src/unnamed/arm9/0202/func_02020388.c:
+    complete
+    .text start:0x02020388 end:0x020203c4
+
+src/WarpPlayer.c:
+    complete
+    .text start:0x020203c4 end:0x02020414
+
+src/IsPlayerWarping.c:
+    complete
+    .text start:0x02020414 end:0x0202043c
+
+src/unnamed/arm9/0202/func_0202043c.cpp:
+    complete
+    .text start:0x0202043c end:0x0202044c
+    .init start:0x02074e80 end:0x02074e84
+    .ctor start:0x02086b84 end:0x02086b88
+
+src/unnamed/arm9/0202/func_0202044c.c:
+    complete
+    .text start:0x0202044c end:0x0202048c
+
+src/unnamed/arm9/0202/func_0202048c.cpp:
+    complete
+    .text start:0x0202048c end:0x02020768
+
+src/unnamed/arm9/0202/func_02020768.c:
+    complete
+    .text start:0x02020768 end:0x02020820
+
+src/data/arm9/data_020755a0.c:
+    complete
+    .rodata start:0x020755a0 end:0x020755ac
+
+src/data/arm9/data_020755ac.c:
+    complete
+    .rodata start:0x020755ac end:0x020755b8
+
+src/engine/oam/OAM.cpp:
+    complete
+    .text start:0x02020820 end:0x02021a04
+
+src/engine/particle/Particle_SysTracker_Contents.cpp:
+    complete
+    .text start:0x02021a04 end:0x02021e40
+
+src/engine/particle/d_pa.cpp:
+    complete
+    .text start:0x02021e40 end:0x020226d4
+
+src/engine/particle/Particle.cpp:
+    complete
+    .text start:0x020226d4 end:0x020233d4
+
+src/data/arm9/data_020914a0.c:
+    complete
+    .data start:0x020914a0 end:0x020914a8
+
+src/GetActorDebugName.c:
+    complete
+    .text start:0x020233d4 end:0x020233f0
+
+src/unnamed/arm9/0202/func_020233f0.c:
+    complete
+    .text start:0x020233f0 end:0x0202341c
+src/LoadDebugFont.cpp:
+    complete
+    .text start:0x0202341c end:0x0202345c
+
+src/unnamed/arm9/0202/func_0202345c.cpp:
+    complete
+    .text start:0x0202345c end:0x02023598
+    .bss start:0x0209f1d8 end:0x0209f1e8
+src/game/stages/d_s_boot.cpp:
+    complete
+    .text start:0x02023598 end:0x02023688
+
+src/game/stages/d_s_stage_methods.cpp:
+    complete
+    .text start:0x02023688 end:0x0202e118
+    .init start:0x02074e84 end:0x02074edc
+    .ctor start:0x02086b88 end:0x02086b8c
+    .bss start:0x0209f1ec end:0x0209f5b8
+
+src/data/arm9/data_02092654.c:
+    complete
+    .data start:0x02092654 end:0x02092660
+
+src/GetStageDebugName.c:
+    complete
+    .text start:0x0202e118 end:0x0202e140
+
+src/game/stages/d_scene.cpp:
+    complete
+    .text start:0x0202e140 end:0x0202ec9c
+    .init start:0x02074edc end:0x02074f80
+    .ctor start:0x02086b8c end:0x02086b90
+    .bss start:0x0209f5c4 end:0x0209f5f8
+
+src/runtime/graphics/fader/d_wipe.cpp:
+    complete
+    .text start:0x0202ec9c end:0x0202fc98
+    .init start:0x02074f80 end:0x02074fb8
+    .ctor start:0x02086b90 end:0x02086b94
+    .data start:0x020926d0 end:0x02092718
+    .bss start:0x0209f610 end:0x0209f648
+
+src/engine/view/d_view.cpp:
+    complete
+    .text start:0x0202fc98 end:0x0202fd4c
+
+
+src/Quaternion_FromVector3.cpp:
+    complete
+    .text start:0x0202fd4c end:0x0202fef8
+
+src/Quaternion_SLerp.c:
+    complete
+    .text start:0x0202fef8 end:0x0202ffec
+
+src/Quaternion_Multiply.c:
+    complete
+    .text start:0x0202ffec end:0x020301c4
+
+src/Matrix4x3_FromQuaternion.c:
+    complete
+    .text start:0x020301c4 end:0x020301e8
+
+src/Matrix3x3_FromQuaternion.c:
+    complete
+    .text start:0x020301e8 end:0x02030450
+
+src/Quaternion_Normalize.c:
+    complete
+    .text start:0x02030450 end:0x02030500
+
+src/unnamed/arm9/0203/func_02030500.cpp:
+    complete
+    .text start:0x02030500 end:0x02030790
+
+src/unnamed/arm9/0203/func_02030790.cpp:
+    complete
+    .text start:0x02030790 end:0x02030838
+
+src/unnamed/arm9/0203/func_02030838.c:
+    complete
+    .text start:0x02030838 end:0x0203083c
+
+src/unnamed/arm9/0203/func_0203083c.cpp:
+    complete
+    .text start:0x0203083c end:0x020308a8
+
+src/unnamed/arm9/0203/func_020308a8.c:
+    complete
+    .text start:0x020308a8 end:0x020308b4
+
+src/unnamed/arm9/0203/func_020308b4.c:
+    complete
+    .text start:0x020308b4 end:0x020308d0
+
+src/unnamed/arm9/0203/func_020308d0.c:
+    complete
+    .text start:0x020308d0 end:0x02030958
+
+src/unnamed/arm9/0203/func_02030958.c:
+    complete
+    .text start:0x02030958 end:0x02030994
+
+src/unnamed/arm9/0203/func_02030994.c:
+    complete
+    .text start:0x02030994 end:0x02030a38
+
+src/unnamed/arm9/0203/func_02030a38.c:
+    complete
+    .text start:0x02030a38 end:0x02030a6c
+
+src/unnamed/arm9/0203/func_02030a6c.c:
+    complete
+    .text start:0x02030a6c end:0x02030a78
+
+src/unnamed/arm9/0203/func_02030a78.c:
+    complete
+    .text start:0x02030a78 end:0x02030aa4
+
+src/unnamed/arm9/0203/func_02030aa4.c:
+    complete
+    .text start:0x02030aa4 end:0x02030b58
+
+src/unnamed/arm9/0203/func_02030b58.c:
+    complete
+    .text start:0x02030b58 end:0x02030c38
+
+src/unnamed/arm9/0203/func_02030c38.c:
+    complete
+    .text start:0x02030c38 end:0x02030ca0
+
+src/unnamed/arm9/0203/func_02030ca0.c:
+    complete
+    .text start:0x02030ca0 end:0x02030dac
+
+src/unnamed/arm9/0203/func_02030dac.c:
+    complete
+    .text start:0x02030dac end:0x02030e4c
+
+src/unnamed/arm9/0203/func_02030e4c.c:
+    complete
+    .text start:0x02030e4c end:0x02030fa8
+
+src/data/arm9/data_02075b14.c:
+    complete
+    .rodata start:0x02075b14 end:0x02075d14
+
+src/data/arm9/data_02075d14.c:
+    complete
+    .rodata start:0x02075d14 end:0x02075f14
+
+src/data/arm9/data_0209289c.c:
+    complete
+    .data start:0x0209289c end:0x02092d3c
+
+src/Message3.cpp:
+    complete
+    .text start:0x02030fa8 end:0x02034a78
+
+src/game/stages/d_s_mb.cpp:
+    complete
+    .text start:0x02034a78 end:0x02035354
+    .init start:0x02074fb8 end:0x02074fe4
+    .ctor start:0x02086b94 end:0x02086b98
+    .bss start:0x020a0c5c end:0x020a0c78
+
+src/engine/collision/d_bg_ch.cpp:
+    complete
+    .text start:0x02035354 end:0x0203553c
+    .data start:0x020991c0 end:0x020991e0
+
+src/engine/collision/d_bg_ch_actr.cpp:
+    complete
+    .text start:0x0203553c end:0x02037464
+
+
+src/engine/collision/d_bg_ch_gnd.cpp:
+    complete
+    .text start:0x02037464 end:0x020375d0
+    .data start:0x02099224 end:0x0209927c
+
+src/engine/collision/d_bg_ch_lin.cpp:
+    complete
+    .text start:0x020375d0 end:0x0203782c
+    .data start:0x02099290 end:0x020992e4
+
+src/engine/collision/d_bg_ch_sph_crr.cpp:
+    complete
+    .text start:0x0203782c end:0x02037dc4
+    .data start:0x020992f8 end:0x02099360
+
+src/engine/collision/d_bg_ch_sph_crr_query.cpp:
+    complete
+    .text start:0x02037dc4 end:0x02039140
+
+src/engine/collision/d_bg_w.cpp:
+    complete
+    .text start:0x02039140 end:0x020396d8
+    .data start:0x02099370 end:0x020993bc
+
+src/engine/collision/d_bg_w_kc.cpp:
+    complete
+    .text start:0x020396d8 end:0x020398fc
+    .init start:0x02074fe4 end:0x0207501c
+    .ctor start:0x02086b98 end:0x02086b9c
+    .bss start:0x020a0ce0 end:0x020a0d00
+
+src/engine/collision/d_bg_w_kc_mbg.cpp:
+    complete
+    .text start:0x020398fc end:0x0203a4dc
+    .init start:0x0207501c end:0x02075054
+    .ctor start:0x02086b9c end:0x02086ba0
+    .bss start:0x020a0d00 end:0x020a0d84
+
+src/engine/collision/d_bg_w_kc_mbg_scl_y.cpp:
+    complete
+    .text start:0x0203a4dc end:0x0203abb0
+
+src/engine/collision/d_m3d_g_sph.cpp:
+    complete
+    .text start:0x0203abb0 end:0x0203ac80
+
+src/engine/path/PathPtr.cpp:
+    complete
+    .text start:0x0203ac80 end:0x0203adbc
+
+src/DecIfAbove0_Short.c:
+    complete
+    .text start:0x0203adbc end:0x0203add4
+
+src/DecIfAbove0_Byte.c:
+    complete
+    .text start:0x0203add4 end:0x0203adec
+
+src/ApproachAngle.cpp:
+    complete
+    .text start:0x0203adec end:0x0203b0e8
+
+src/AngleDiff.c:
+    complete
+    .text start:0x0203b0e8 end:0x0203b0fc
+
+src/Math_Function_0203b0fc.c:
+    complete
+    .text start:0x0203b0fc end:0x0203b14c
+
+src/Math_Function_0203b14c.c:
+    complete
+    .text start:0x0203b14c end:0x0203b20c
+
+src/func_0203b20c.c:
+    complete
+    .text start:0x0203b20c end:0x0203b244
+
+src/func_0203b244.c:
+    complete
+    .text start:0x0203b244 end:0x0203b27c
+
+src/func_0203b27c.c:
+    complete
+    .text start:0x0203b27c end:0x0203b2ec
+
+src/func_0203b2ec.c:
+    complete
+    .text start:0x0203b2ec end:0x0203b358
+
+src/runtime/actor/ActorBase_SceneNode.cpp:
+    complete
+    .text start:0x0203b358 end:0x0203b4dc
+
+src/cstd_atan2.cpp:
+    complete
+    .text start:0x0203b4dc end:0x0203b684
+
+src/unnamed/arm9/0203/func_0203b684.c:
+    complete
+    .text start:0x0203b684 end:0x0203b6a4
+
+src/Vec3_RotateYAndTranslate.c:
+    complete
+    .text start:0x0203b6a4 end:0x0203b770
+
+src/Vec3_VertAngle.cpp:
+    complete
+    .text start:0x0203b770 end:0x0203b7ac
+
+src/Vec3_HorzAngle.cpp:
+    complete
+    .text start:0x0203b7ac end:0x0203b7dc
+
+src/Vec3_ApproachHorz.cpp:
+    complete
+    .text start:0x0203b7dc end:0x0203b958
+    .init start:0x02075054 end:0x020750b4
+    .ctor start:0x02086ba0 end:0x02086ba4
+    .bss start:0x020a0db8 end:0x020a0dd8
+
+src/unnamed/arm9/0203/func_0203b958.c:
+    complete
+    .text start:0x0203b958 end:0x0203b98c
+
+src/NoOpDestructor.c:
+    complete
+    .text start:0x0203b98c end:0x0203b990
+
+src/RandomIntInternal.c:
+    complete
+    .text start:0x0203b990 end:0x0203b9b4
+
+src/unnamed/arm9/0203/func_0203b9b4.c:
+    complete
+    .text start:0x0203b9b4 end:0x0203b9bc
+
+src/unnamed/arm9/0203/func_0203b9bc.c:
+    complete
+    .text start:0x0203b9bc end:0x0203bb14
+
+src/unnamed/arm9/0203/func_0203bb14.c:
+    complete
+    .text start:0x0203bb14 end:0x0203bb5c
+
+src/unnamed/arm9/0203/func_0203bb5c.cpp:
+    complete
+    .text start:0x0203bb5c end:0x0203bb60
+    .init start:0x020750b4 end:0x020750b8
+    .ctor start:0x02086ba4 end:0x02086ba8
+    .bss start:0x020a0df0 end:0x020a0df4
+
+src/unnamed/arm9/0203/func_0203bb60.c:
+    complete
+    .text start:0x0203bb60 end:0x0203bbc0
+
+src/unnamed/arm9/0203/func_0203bbc0.c:
+    complete
+    .text start:0x0203bbc0 end:0x0203bc50
+
+src/unnamed/arm9/0203/func_0203bc50.c:
+    complete
+    .text start:0x0203bc50 end:0x0203bc7c
+
+src/unnamed/arm9/0203/func_0203bc7c.c:
+    complete
+    .text start:0x0203bc7c end:0x0203bd24
+
+src/unnamed/arm9/0203/func_0203bd24.c:
+    complete
+    .text start:0x0203bd24 end:0x0203bd28
+
+src/Matrix4x3_FromRotationZ.c:
+    complete
+    .text start:0x0203bd28 end:0x0203bd6c
+
+src/Matrix4x3_FromRotationY.c:
+    complete
+    .text start:0x0203bd6c end:0x0203bdb0
+
+src/Matrix4x3_FromRotationX.c:
+    complete
+    .text start:0x0203bdb0 end:0x0203bdf4
+
+src/Matrix4x3_FromRotationZXYExt.c:
+    complete
+    .text start:0x0203bdf4 end:0x0203be9c
+
+src/Matrix4x3_FromRotationXYZExt.c:
+    complete
+    .text start:0x0203be9c end:0x0203bf44
+
+src/Matrix4x3_FromTranslation.c:
+    complete
+    .text start:0x0203bf44 end:0x0203bf90
+
+src/Matrix4x3_ApplyInPlaceToRotationZ.c:
+    complete
+    .text start:0x0203bf90 end:0x0203bfc0
+
+src/Matrix4x3_ApplyInPlaceToRotationY.c:
+    complete
+    .text start:0x0203bfc0 end:0x0203bff0
+
+src/Matrix4x3_ApplyInPlaceToRotationX.c:
+    complete
+    .text start:0x0203bff0 end:0x0203c020
+
+src/Matrix4x3_ApplyInPlaceToRotationZXYExt.c:
+    complete
+    .text start:0x0203c020 end:0x0203c0b4
+
+src/Matrix4x3_ApplyInPlaceToRotationXYZExt.c:
+    complete
+    .text start:0x0203c0b4 end:0x0203c148
+
+src/Matrix4x3_ApplyInPlaceToScale.c:
+    complete
+    .text start:0x0203c148 end:0x0203c178
+
+src/unnamed/arm9/0203/func_0203c178.c:
+    complete
+    .text start:0x0203c178 end:0x0203c184
+
+src/Matrix4x3_ApplyInPlaceToTranslation.c:
+    complete
+    .text start:0x0203c184 end:0x0203c1b4
+
+src/engine/heap/Heap.cpp:
+    complete
+    .text start:0x0203c1b4 end:0x0203cc28
+    .init start:0x020750b8 end:0x020750ec
+    .ctor start:0x02086ba8 end:0x02086bac
+    .data start:0x02099d28 end:0x02099e18
+    .bss start:0x020a0eb0 end:0x020a0ec8
+
+src/unnamed/arm9/0203/func_0203cc28.c:
+    complete
+    .text start:0x0203cc28 end:0x0203ce2c
+src/NormalizeVec3IfNonZero.c:
+    complete
+    .text start:0x0203ce2c end:0x0203ce80
+
+src/unnamed/arm9/0203/func_0203ce80.c:
+    complete
+    .text start:0x0203ce80 end:0x0203cf40
+src/Vec3_HorzDist.cpp:
+    complete
+    .text start:0x0203cf40 end:0x0203cf78
+
+src/Vec3_HorzLen.cpp:
+    complete
+    .text start:0x0203cf78 end:0x0203cf94
+
+src/unnamed/arm9/0203/func_0203cf94.c:
+    complete
+    .text start:0x0203cf94 end:0x0203cfdc
+
+src/Vec3_Dist.cpp:
+    complete
+    .text start:0x0203cfdc end:0x0203d024
+
+src/unnamed/arm9/0203/func_0203d024.c:
+    complete
+    .text start:0x0203d024 end:0x0203d064
+
+src/Vec3_Equal.c:
+    complete
+    .text start:0x0203d064 end:0x0203d0a0
+
+src/Vec3_LslInPlace.c:
+    complete
+    .text start:0x0203d0a0 end:0x0203d0d0
+
+src/Vec3_Lsl.c:
+    complete
+    .text start:0x0203d0d0 end:0x0203d108
+
+src/Vec3_AsrInPlace.c:
+    complete
+    .text start:0x0203d108 end:0x0203d138
+
+src/Vec3_Asr.c:
+    complete
+    .text start:0x0203d138 end:0x0203d170
+
+src/Vec3_DivScalarInPlace.cpp:
+    complete
+    .text start:0x0203d170 end:0x0203d224
+
+src/Vec3_MulScalarInPlace.c:
+    complete
+    .text start:0x0203d224 end:0x0203d290
+
+src/Vec3_MulScalar.c:
+    complete
+    .text start:0x0203d290 end:0x0203d2fc
+
+src/Vec3_Sub.c:
+    complete
+    .text start:0x0203d2fc end:0x0203d340
+
+src/Vec3_Add.c:
+    complete
+    .text start:0x0203d340 end:0x0203d384
+
+src/unnamed/arm9/0203/func_0203d384.c:
+    complete
+    .text start:0x0203d384 end:0x0203d47c
+src/NullDestructor_0203d47c.c:
+    complete
+    .text start:0x0203d47c end:0x0203d480
+
+src/unnamed/arm9/0203/func_0203d480.cpp:
+    complete
+    .text start:0x0203d480 end:0x0203d4d0
+
+src/unnamed/arm9/0203/func_0203d4d0.c:
+    complete
+    .text start:0x0203d4d0 end:0x0203d524
+
+src/unnamed/arm9/0203/func_0203d524.c:
+    complete
+    .text start:0x0203d524 end:0x0203d570
+
+src/unnamed/arm9/0203/func_0203d570.c:
+    complete
+    .text start:0x0203d570 end:0x0203d5bc
+
+src/unnamed/arm9/0203/func_0203d5bc.c:
+    complete
+    .text start:0x0203d5bc end:0x0203d5dc
+
+src/unnamed/arm9/0203/func_0203d5dc.cpp:
+    complete
+    .text start:0x0203d5dc end:0x0203d614
+
+src/Vec2_Len.cpp:
+    complete
+    .text start:0x0203d614 end:0x0203d630
+    .init start:0x020750ec end:0x0207511c
+    .ctor start:0x02086bac end:0x02086bb0
+    .bss start:0x020a0ec8 end:0x020a0edc
+
+src/unnamed/arm9/0203/func_0203d630.c:
+    complete
+    .text start:0x0203d630 end:0x0203d6d0
+src/Vec2_Sub.c:
+    complete
+    .text start:0x0203d6d0 end:0x0203d704
+
+src/unnamed/arm9/0203/func_0203d704.c:
+    complete
+    .text start:0x0203d704 end:0x0203d744
+src/cstd_sqrt.cpp:
+    complete
+    .text start:0x0203d744 end:0x0203d7b8
+    .init start:0x0207511c end:0x02075150
+    .ctor start:0x02086bb0 end:0x02086bb4
+    .bss start:0x020a0edc end:0x020a0ef0
+
+src/unnamed/arm9/0203/func_0203d7b8.c:
+    complete
+    .text start:0x0203d7b8 end:0x0203d7d4
+
+src/unnamed/arm9/0203/func_0203d7d4.c:
+    complete
+    .text start:0x0203d7d4 end:0x0203d81c
+
+src/unnamed/arm9/0203/func_0203d81c.c:
+    complete
+    .text start:0x0203d81c end:0x0203d854
+
+src/unnamed/arm9/0203/func_0203d854.c:
+    complete
+    .text start:0x0203d854 end:0x0203d868
+
+src/unnamed/arm9/0203/func_0203d868.c:
+    complete
+    .text start:0x0203d868 end:0x0203d880
+
+src/GetOwnerLanguage.c:
+    complete
+    .text start:0x0203d880 end:0x0203d890
+
+src/unnamed/arm9/0203/func_0203d890.c:
+    complete
+    .text start:0x0203d890 end:0x0203d8a0
+
+src/unnamed/arm9/0203/func_0203d8a0.c:
+    complete
+    .text start:0x0203d8a0 end:0x0203d8d4
+
+src/unnamed/arm9/0203/func_0203d8d4.c:
+    complete
+    .text start:0x0203d8d4 end:0x0203d8e8
+
+src/unnamed/arm9/0203/func_0203d8e8.c:
+    complete
+    .text start:0x0203d8e8 end:0x0203d8fc
+
+src/unnamed/arm9/0203/func_0203d8fc.c:
+    complete
+    .text start:0x0203d8fc end:0x0203d918
+
+src/unnamed/arm9/0203/func_0203d918.c:
+    complete
+    .text start:0x0203d918 end:0x0203d930
+
+src/unnamed/arm9/0203/func_0203d930.c:
+    complete
+    .text start:0x0203d930 end:0x0203d950
+
+src/unnamed/arm9/0203/func_0203d950.c:
+    complete
+    .text start:0x0203d950 end:0x0203d974
+
+src/unnamed/arm9/0203/func_0203d974.c:
+    complete
+    .text start:0x0203d974 end:0x0203d9b4
+
+src/unnamed/arm9/0203/func_0203d9b4.c:
+    complete
+    .text start:0x0203d9b4 end:0x0203d9f4
+
+src/unnamed/arm9/0203/func_0203d9f4.c:
+    complete
+    .text start:0x0203d9f4 end:0x0203da2c
+
+src/unnamed/arm9/0203/func_0203da2c.c:
+    complete
+    .text start:0x0203da2c end:0x0203da3c
+
+src/unnamed/arm9/0203/func_0203da3c.c:
+    complete
+    .text start:0x0203da3c end:0x0203da4c
+
+src/unnamed/arm9/0203/func_0203da4c.c:
+    complete
+    .text start:0x0203da4c end:0x0203da80
+
+src/unnamed/arm9/0203/func_0203da80.c:
+    complete
+    .text start:0x0203da80 end:0x0203da9c
+
+src/unnamed/arm9/0203/func_0203da9c.c:
+    complete
+    .text start:0x0203da9c end:0x0203daac
+
+src/unnamed/arm9/0203/func_0203daac.c:
+    complete
+    .text start:0x0203daac end:0x0203dabc
+
+src/unnamed/arm9/0203/func_0203dabc.c:
+    complete
+    .text start:0x0203dabc end:0x0203dad4
+
+src/unnamed/arm9/0203/func_0203dad4.c:
+    complete
+    .text start:0x0203dad4 end:0x0203dae4
+
+src/unnamed/arm9/0203/func_0203dae4.c:
+    complete
+    .text start:0x0203dae4 end:0x0203dafc
+
+src/unnamed/arm9/0203/func_0203dafc.c:
+    complete
+    .text start:0x0203dafc end:0x0203db0c
+
+src/unnamed/arm9/0203/func_0203db0c.c:
+    complete
+    .text start:0x0203db0c end:0x0203db24
+
+src/GetAngleToCamera.c:
+    complete
+    .text start:0x0203db24 end:0x0203db3c
+
+src/unnamed/arm9/0203/func_0203db3c.c:
+    complete
+    .text start:0x0203db3c end:0x0203db4c
+
+src/GetPlayerFlagByte.c:
+    complete
+    .text start:0x0203db4c end:0x0203db64
+
+src/unnamed/arm9/0203/func_0203db64.c:
+    complete
+    .text start:0x0203db64 end:0x0203df40
+
+src/unnamed/arm9/0203/func_0203df40.c:
+    complete
+    .text start:0x0203df40 end:0x0203e0ac
+
+src/unnamed/arm9/0203/func_0203e0ac.c:
+    complete
+    .text start:0x0203e0ac end:0x0203e20c
+
+src/unnamed/arm9/0203/func_0203e20c.cpp:
+    complete
+    .text start:0x0203e20c end:0x0203e978
+
+src/unnamed/arm9/0203/func_0203e978.c:
+    complete
+    .text start:0x0203e978 end:0x0203e9a8
+
+src/unnamed/arm9/0203/func_0203e9a8.c:
+    complete
+    .text start:0x0203e9a8 end:0x0203ea5c
+
+src/unnamed/arm9/0203/func_0203ea5c.c:
+    complete
+    .text start:0x0203ea5c end:0x0203f604
+
+src/unnamed/arm9/0203/func_0203f604.cpp:
+    complete
+    .text start:0x0203f604 end:0x0203f644
+
+src/unnamed/arm9/0203/func_0203f644.c:
+    complete
+    .text start:0x0203f644 end:0x0203f650
+
+src/unnamed/arm9/0203/func_0203f650.c:
+    complete
+    .text start:0x0203f650 end:0x0203f6a4
+
+src/unnamed/arm9/0203/func_0203f6a4.c:
+    complete
+    .text start:0x0203f6a4 end:0x0203f6b4
+
+src/unnamed/arm9/0203/func_0203f6b4.c:
+    complete
+    .text start:0x0203f6b4 end:0x0203f6e8
+
+src/unnamed/arm9/0203/func_0203f6e8.c:
+    complete
+    .text start:0x0203f6e8 end:0x0203f714
+
+src/unnamed/arm9/0203/func_0203f714.c:
+    complete
+    .text start:0x0203f714 end:0x0203f818
+
+src/unnamed/arm9/0203/func_0203f818.c:
+    complete
+    .text start:0x0203f818 end:0x0203f8a4
+
+src/unnamed/arm9/0203/func_0203f8a4.c:
+    complete
+    .text start:0x0203f8a4 end:0x0203f920
+
+src/unnamed/arm9/0203/func_0203f920.c:
+    complete
+    .text start:0x0203f920 end:0x0203f9d4
+
+src/unnamed/arm9/0203/func_0203f9d4.c:
+    complete
+    .text start:0x0203f9d4 end:0x0203fa50
+
+src/unnamed/arm9/0203/func_0203fa50.c:
+    complete
+    .text start:0x0203fa50 end:0x0203faa8
+
+src/unnamed/arm9/0203/func_0203faa8.c:
+    complete
+    .text start:0x0203faa8 end:0x0203fb5c
+
+src/unnamed/arm9/0203/func_0203fb5c.c:
+    complete
+    .text start:0x0203fb5c end:0x0203fb98
+
+src/unnamed/arm9/0203/func_0203fb98.c:
+    complete
+    .text start:0x0203fb98 end:0x0203fbc4
+
+src/unnamed/arm9/0203/func_0203fbc4.c:
+    complete
+    .text start:0x0203fbc4 end:0x0203fbfc
+
+src/Wireless_Reset.c:
+    complete
+    .text start:0x0203fbfc end:0x0203fc38
+
+src/unnamed/arm9/0203/func_0203fc38.c:
+    complete
+    .text start:0x0203fc38 end:0x0203fc74
+
+src/unnamed/arm9/0203/func_0203fc74.c:
+    complete
+    .text start:0x0203fc74 end:0x0203fcb0
+
+src/unnamed/arm9/0203/func_0203fcb0.c:
+    complete
+    .text start:0x0203fcb0 end:0x0203fcec
+
+src/unnamed/arm9/0203/func_0203fcec.c:
+    complete
+    .text start:0x0203fcec end:0x0203fd28
+
+src/unnamed/arm9/0203/func_0203fd28.c:
+    complete
+    .text start:0x0203fd28 end:0x0203fd64
+
+src/unnamed/arm9/0203/func_0203fd64.c:
+    complete
+    .text start:0x0203fd64 end:0x0203fdac
+
+src/unnamed/arm9/0203/func_0203fdac.c:
+    complete
+    .text start:0x0203fdac end:0x0203fec4
+
+src/unnamed/arm9/0203/func_0203fec4.c:
+    complete
+    .text start:0x0203fec4 end:0x02040014
+
+src/unnamed/arm9/0204/func_02040014.c:
+    complete
+    .text start:0x02040014 end:0x020401e8
+
+src/unnamed/arm9/0204/func_020401e8.c:
+    complete
+    .text start:0x020401e8 end:0x020402a0
+
+src/unnamed/arm9/0204/func_020402a0.c:
+    complete
+    .text start:0x020402a0 end:0x02040384
+
+src/unnamed/arm9/0204/func_02040384.cpp:
+    complete
+    .text start:0x02040384 end:0x02040388
+    .init start:0x02075150 end:0x02075154
+    .ctor start:0x02086bb4 end:0x02086bb8
+
+src/unnamed/arm9/0204/func_02040388.c:
+    complete
+    .text start:0x02040388 end:0x02040408
+
+src/unnamed/arm9/0204/func_02040408.c:
+    complete
+    .text start:0x02040408 end:0x02040504
+
+src/unnamed/arm9/0204/func_02040504.c:
+    complete
+    .text start:0x02040504 end:0x020405b4
+
+src/unnamed/arm9/0204/func_020405b4.c:
+    complete
+    .text start:0x020405b4 end:0x02040634
+
+src/unnamed/arm9/0204/func_02040634.c:
+    complete
+    .text start:0x02040634 end:0x02040638
+
+src/unnamed/arm9/0204/func_02040638.c:
+    complete
+    .text start:0x02040638 end:0x0204068c
+
+src/unnamed/arm9/0204/func_0204068c.c:
+    complete
+    .text start:0x0204068c end:0x020406b4
+
+src/unnamed/arm9/0204/func_020406b4.c:
+    complete
+    .text start:0x020406b4 end:0x02040704
+
+src/unnamed/arm9/0204/func_02040704.c:
+    complete
+    .text start:0x02040704 end:0x02040714
+
+src/unnamed/arm9/0204/func_02040714.c:
+    complete
+    .text start:0x02040714 end:0x02040724
+
+src/unnamed/arm9/0204/func_02040724.c:
+    complete
+    .text start:0x02040724 end:0x02040790
+
+src/unnamed/arm9/0204/func_02040790.c:
+    complete
+    .text start:0x02040790 end:0x02040820
+
+src/unnamed/arm9/0204/func_02040820.c:
+    complete
+    .text start:0x02040820 end:0x020408b0
+
+src/unnamed/arm9/0204/func_020408b0.cpp:
+    complete
+    .text start:0x020408b0 end:0x02040a5c
+
+src/unnamed/arm9/0204/func_02040a5c.cpp:
+    complete
+    .text start:0x02040a5c end:0x02040a84
+
+src/unnamed/arm9/0204/func_02040a84.c:
+    complete
+    .text start:0x02040a84 end:0x02040a94
+
+src/unnamed/arm9/0204/func_02040a94.c:
+    complete
+    .text start:0x02040a94 end:0x02040aa4
+
+src/unnamed/arm9/0204/func_02040aa4.cpp:
+    complete
+    .text start:0x02040aa4 end:0x02040bb0
+
+src/unnamed/arm9/0204/func_02040bb0.c:
+    complete
+    .text start:0x02040bb0 end:0x02040c34
+
+src/unnamed/arm9/0204/func_02040c34.c:
+    complete
+    .text start:0x02040c34 end:0x02040f30
+
+src/unnamed/arm9/0204/func_02040f30.cpp:
+    complete
+    .text start:0x02040f30 end:0x02041224
+
+src/unnamed/arm9/0204/func_02041224.cpp:
+    complete
+    .text start:0x02041224 end:0x020412f0
+
+src/unnamed/arm9/0204/func_020412f0.cpp:
+    complete
+    .text start:0x020412f0 end:0x0204175c
+
+src/unnamed/arm9/0204/func_0204175c.cpp:
+    complete
+    .text start:0x0204175c end:0x020417d0
+
+src/unnamed/arm9/0204/func_020417d0.c:
+    complete
+    .text start:0x020417d0 end:0x020418f0
+
+src/unnamed/arm9/0204/func_020418f0.c:
+    complete
+    .text start:0x020418f0 end:0x02041930
+
+src/unnamed/arm9/0204/func_02041930.c:
+    complete
+    .text start:0x02041930 end:0x02041a00
+
+src/unnamed/arm9/0204/func_02041a00.c:
+    complete
+    .text start:0x02041a00 end:0x02041a94
+
+src/unnamed/arm9/0204/func_02041a94.cpp:
+    complete
+    .text start:0x02041a94 end:0x02041c2c
+src/unnamed/arm9/0204/func_02041c2c.c:
+    complete
+    .text start:0x02041c2c end:0x02041c64
+
+src/unnamed/arm9/0204/func_02041c64.c:
+    complete
+    .text start:0x02041c64 end:0x02041ce0
+
+src/unnamed/arm9/0204/func_02041ce0.c:
+    complete
+    .text start:0x02041ce0 end:0x02041d28
+
+src/unnamed/arm9/0204/func_02041d28.cpp:
+    complete
+    .text start:0x02041d28 end:0x02041e14
+
+src/unnamed/arm9/0204/func_02041e14.c:
+    complete
+    .text start:0x02041e14 end:0x02042160
+
+src/unnamed/arm9/0204/func_02042160.c:
+    complete
+    .text start:0x02042160 end:0x020421b4
+
+src/unnamed/arm9/0204/func_020421b4.c:
+    complete
+    .text start:0x020421b4 end:0x02042200
+
+src/unnamed/arm9/0204/func_02042200.c:
+    complete
+    .text start:0x02042200 end:0x02042254
+
+src/unnamed/arm9/0204/func_02042254.cpp:
+    complete
+    .text start:0x02042254 end:0x020423c8
+
+src/unnamed/arm9/0204/func_020423c8.c:
+    complete
+    .text start:0x020423c8 end:0x020423dc
+
+src/unnamed/arm9/0204/func_020423dc.c:
+    complete
+    .text start:0x020423dc end:0x020424c0
+
+src/unnamed/arm9/0204/func_020424c0.cpp:
+    complete
+    .text start:0x020424c0 end:0x02042668
+
+src/unnamed/arm9/0204/func_02042668.c:
+    complete
+    .text start:0x02042668 end:0x020426f0
+
+src/unnamed/arm9/0204/func_020426f0.c:
+    complete
+    .text start:0x020426f0 end:0x020426f8
+
+src/unnamed/arm9/0204/func_020426f8.c:
+    complete
+    .text start:0x020426f8 end:0x0204271c
+
+src/unnamed/arm9/0204/func_0204271c.c:
+    complete
+    .text start:0x0204271c end:0x02042748
+
+src/unnamed/arm9/0204/func_02042748.c:
+    complete
+    .text start:0x02042748 end:0x02042778
+
+src/unnamed/arm9/0204/func_02042778.c:
+    complete
+    .text start:0x02042778 end:0x02042784
+
+src/unnamed/arm9/0204/func_02042784.c:
+    complete
+    .text start:0x02042784 end:0x020427c4
+
+src/unnamed/arm9/0204/func_020427c4.c:
+    complete
+    .text start:0x020427c4 end:0x020427f8
+
+src/unnamed/arm9/0204/func_020427f8.c:
+    complete
+    .text start:0x020427f8 end:0x02042804
+
+src/engine/save/SaveData2.cpp:
+    complete
+    .text start:0x02042804 end:0x02042fe4
+
+src/runtime/actor/ActorBase.cpp:
+    complete
+    .text start:0x02042fe4 end:0x020440e8
+
+src/data/arm9/data_02082178.c:
+    complete
+    .rodata start:0x02082178 end:0x02082190
+
+src/fListNode.cpp:
+    complete
+    .text start:0x020440e8 end:0x020443c8
+    .init start:0x02075154 end:0x02075230
+    .ctor start:0x02086bb8 end:0x02086bbc
+    .bss start:0x020a4b6c end:0x020a4bb8
+
+src/data/arm9/data_02082190.c:
+    complete
+    .rodata start:0x02082190 end:0x020821c0
+
+src/engine/model/ModelComponents.cpp:
+    complete
+    .text start:0x020443c8 end:0x0204547c
+
+src/func_0204547c.cpp:
+    complete
+    .text start:0x0204547c end:0x020458a8
+src/func_020458a8.c:
+    complete
+    .text start:0x020458a8 end:0x020458e0
+
+src/engine/model/Model4.cpp:
+    complete
+    .text start:0x020458e0 end:0x020468a0
+
+src/engine/model/dExtAnmTexPat_c_UpdateFileOffsets.cpp:
+    complete
+    .text start:0x020468a0 end:0x020469ac
+
+src/engine/animation/dExtFrameCtrl_c_UpdateFileOffsets.cpp:
+    complete
+    .text start:0x020469ac end:0x020469e0
+
+src/unnamed/arm9/0204/func_020469e0.c:
+    complete
+    .text start:0x020469e0 end:0x020469e8
+
+src/unnamed/arm9/0204/func_020469e8.c:
+    complete
+    .text start:0x020469e8 end:0x02046b64
+
+src/unnamed/arm9/0204/func_02046b64.c:
+    complete
+    .text start:0x02046b64 end:0x02046bbc
+
+src/unnamed/arm9/0204/func_02046bbc.c:
+    complete
+    .text start:0x02046bbc end:0x02046d50
+
+src/unnamed/arm9/0204/func_02046d50.c:
+    complete
+    .text start:0x02046d50 end:0x02046e28
+
+src/unnamed/arm9/0204/func_02046e28.c:
+    complete
+    .text start:0x02046e28 end:0x020470e8
+
+src/unnamed/arm9/0204/func_020470e8.c:
+    complete
+    .text start:0x020470e8 end:0x02047144
+
+src/unnamed/arm9/0204/func_02047144.cpp:
+    complete
+    .text start:0x02047144 end:0x020471ac
+
+src/func_020471ac.cpp:
+    complete
+    .text start:0x020471ac end:0x02047218
+
+src/unnamed/arm9/0204/func_02047218.c:
+    complete
+    .text start:0x02047218 end:0x02047910
+
+src/unnamed/arm9/0204/func_02047910.c:
+    complete
+    .text start:0x02047910 end:0x02048234
+
+src/func_02048234.c:
+    complete
+    .text start:0x02048234 end:0x02048528
+
+src/data/arm9/data_020821c0.c:
+    complete
+    .rodata start:0x020821c0 end:0x02082200
+
+src/engine/sound/Sound2.cpp:
+    complete
+    .text start:0x02048528 end:0x020490b0
+
+src/unnamed/arm9/0204/func_020490b0.cpp:
+    complete
+    .text start:0x020490b0 end:0x0204921c
+
+src/unnamed/arm9/0204/func_0204921c.c:
+    complete
+    .text start:0x0204921c end:0x020494cc
+
+src/unnamed/arm9/0204/func_020494cc.c:
+    complete
+    .text start:0x020494cc end:0x02049764
+
+src/unnamed/arm9/0204/func_02049764.c:
+    complete
+    .text start:0x02049764 end:0x020497a0
+
+src/unnamed/arm9/0204/func_020497a0.cpp:
+    complete
+    .text start:0x020497a0 end:0x020499bc
+
+src/unnamed/arm9/0204/func_020499bc.cpp:
+    complete
+    .text start:0x020499bc end:0x02049ba8
+
+src/unnamed/arm9/0204/func_02049ba8.c:
+    complete
+    .text start:0x02049ba8 end:0x02049c48
+
+src/unnamed/arm9/0204/func_02049c48.cpp:
+    complete
+    .text start:0x02049c48 end:0x02049cd8
+
+src/unnamed/arm9/0204/func_02049cd8.c:
+    complete
+    .text start:0x02049cd8 end:0x02049d60
+
+src/engine/particle/Particle_Manager.cpp:
+    complete
+    .text start:0x02049d60 end:0x0204a5bc
+
+src/unnamed/arm9/0204/func_0204a5bc.c:
+    complete
+    .text start:0x0204a5bc end:0x0204a5c8
+
+src/unnamed/arm9/0204/func_0204a5c8.c:
+    complete
+    .text start:0x0204a5c8 end:0x0204a730
+
+src/unnamed/arm9/0204/func_0204a730.c:
+    complete
+    .text start:0x0204a730 end:0x0204ae2c
+
+src/unnamed/arm9/0204/func_0204ae2c.c:
+    complete
+    .text start:0x0204ae2c end:0x0204af38
+
+src/SPLUtil_SetTexture_Stub.c:
+    complete
+    .text start:0x0204af38 end:0x0204af3c
+
+src/unnamed/arm9/0204/func_0204af3c.c:
+    complete
+    .text start:0x0204af3c end:0x0204b028
+
+src/unnamed/arm9/0204/func_0204b028.c:
+    complete
+    .text start:0x0204b028 end:0x0204b244
+
+src/unnamed/arm9/0204/func_0204b244.c:
+    complete
+    .text start:0x0204b244 end:0x0204b460
+
+src/SPLDraw_Child_DirectionalBillboard.c:
+    complete
+    .text start:0x0204b460 end:0x0204b81c
+
+src/SPLDraw_DirectionalBillboard.c:
+    complete
+    .text start:0x0204b81c end:0x0204bbd8
+
+src/unnamed/arm9/0204/func_0204bbd8.c:
+    complete
+    .text start:0x0204bbd8 end:0x0204be40
+
+src/unnamed/arm9/0204/func_0204be40.c:
+    complete
+    .text start:0x0204be40 end:0x0204c0a8
+
+src/unnamed/arm9/0204/func_0204c0a8.c:
+    complete
+    .text start:0x0204c0a8 end:0x0204c0e8
+
+src/unnamed/arm9/0204/func_0204c0e8.c:
+    complete
+    .text start:0x0204c0e8 end:0x0204c194
+
+src/unnamed/arm9/0204/func_0204c194.c:
+    complete
+    .text start:0x0204c194 end:0x0204c24c
+
+src/unnamed/arm9/0204/func_0204c24c.c:
+    complete
+    .text start:0x0204c24c end:0x0204c304
+
+src/unnamed/arm9/0204/func_0204c304.c:
+    complete
+    .text start:0x0204c304 end:0x0204c584
+
+src/unnamed/arm9/0204/func_0204c584.c:
+    complete
+    .text start:0x0204c584 end:0x0204d0b8
+src/SPLAnim_ChildAlpha.c:
+    complete
+    .text start:0x0204d0b8 end:0x0204d104
+
+src/SPLAnim_ChildScale.c:
+    complete
+    .text start:0x0204d104 end:0x0204d150
+
+src/SPLAnim_Texture.c:
+    complete
+    .text start:0x0204d150 end:0x0204d1b4
+
+src/SPLAnim_Alpha.c:
+    complete
+    .text start:0x0204d1b4 end:0x0204d294
+
+src/SPLAnim_Color.c:
+    complete
+    .text start:0x0204d294 end:0x0204d440
+
+src/SPLAnim_Scale.c:
+    complete
+    .text start:0x0204d440 end:0x0204d4d0
+
+src/engine/particle/Particle_Behavior.cpp:
+    complete
+    .text start:0x0204d4d0 end:0x0204d8e8
+
+src/unnamed/arm9/0204/func_0204d8e8.c:
+    complete
+    .text start:0x0204d8e8 end:0x0204d958
+
+src/unnamed/arm9/0204/func_0204d958.c:
+    complete
+    .text start:0x0204d958 end:0x0204d9a0
+
+src/unnamed/arm9/0204/func_0204d9a0.c:
+    complete
+    .text start:0x0204d9a0 end:0x0204d9f0
+
+src/SPLRandom_VecFx32_XY.c:
+    complete
+    .text start:0x0204d9f0 end:0x0204da4c
+
+src/SPLRandom_VecFx32.c:
+    complete
+    .text start:0x0204da4c end:0x0204dab4
+
+src/unnamed/arm9/0204/func_0204dab4.cpp:
+    complete
+    .text start:0x0204dab4 end:0x0204dc84
+
+src/unnamed/arm9/0204/func_0204dc84.c:
+    complete
+    .text start:0x0204dc84 end:0x0204dcc0
+
+src/unnamed/arm9/0204/func_0204dcc0.c:
+    complete
+    .text start:0x0204dcc0 end:0x0204dcfc
+
+src/engine/heap/NestedHeapIterator.cpp:
+    complete
+    .text start:0x0204dcfc end:0x0204e084
+
+src/engine/heap/ExpandingHeapAllocator.cpp:
+    complete
+    .text start:0x0204e084 end:0x0204e964
+
+src/engine/heap/SolidHeapAllocator.cpp:
+    complete
+    .text start:0x0204e964 end:0x0204eda4
+
+src/engine/sound/SoundEngine.cpp:
+    complete
+    .text start:0x0204eda4 end:0x020524e4
+
+src/MTX_Rot22_.c:
+    complete
+    .text start:0x020524e4 end:0x020524f0
+
+src/MTX_Identity33_.c:
+    complete
+    .text start:0x020524f0 end:0x02052514
+
+src/MTX_Copy33To44_.c:
+    complete
+    .text start:0x02052514 end:0x02052550
+
+src/MTX_RotX33_.c:
+    complete
+    .text start:0x02052550 end:0x0205256c
+
+src/MTX_RotY33_.c:
+    complete
+    .text start:0x0205256c end:0x02052588
+
+src/MTX_RotZ33_.c:
+    complete
+    .text start:0x02052588 end:0x020525a0
+
+src/MTX_MultVec33.c:
+    complete
+    .text start:0x020525a0 end:0x02052624
+
+src/MTX_Concat33.c:
+    complete
+    .text start:0x02052624 end:0x020527c0
+
+src/MTX_Identity43_.c:
+    complete
+    .text start:0x020527c0 end:0x020527e8
+
+src/MTX_MultVec43.c:
+    complete
+    .text start:0x02052858 end:0x02052914
+
+src/MTX_Concat43.c:
+    complete
+    .text start:0x02052914 end:0x02052b34
+
+src/MTX_Inverse43.cpp:
+    complete
+    .text start:0x02052b34 end:0x02052ec8
+
+src/MTX_Identity44_.c:
+    complete
+    .text start:0x02052ec8 end:0x02052ef4
+
+src/cstd.cpp:
+    complete
+    .text start:0x02052ef4 end:0x02053320
+
+
+src/VEC_MultAdd.c:
+    complete
+    .text start:0x02053320 end:0x020534ec
+src/VEC_Normalize.c:
+    complete
+    .text start:0x020534ec end:0x02053644
+
+src/VEC_Fx16Mag.c:
+    complete
+    .text start:0x02053644 end:0x020536e4
+
+src/VEC_Mag.c:
+    complete
+    .text start:0x020536e4 end:0x02053770
+
+src/VEC_CrossProduct.c:
+    complete
+    .text start:0x02053770 end:0x0205380c
+
+src/VEC_DotProduct.c:
+    complete
+    .text start:0x0205380c end:0x02053850
+
+src/VEC_Subtract.c:
+    complete
+    .text start:0x02053850 end:0x02053884
+
+src/VEC_Add.c:
+    complete
+    .text start:0x02053884 end:0x020538b8
+
+src/FX_AtanTable_.c:
+    complete
+    .rodata start:0x02086214 end:0x02086314
+
+src/FX_Atan2.c:
+    complete
+    .text start:0x020538b8 end:0x02053a8c
+
+src/FX_Init.c:
+    complete
+    .text start:0x02053a8c end:0x02053a90
+
+src/engine/gx/GX_Init.cpp:
+    complete
+    .text start:0x02053a90 end:0x02053d9c
+
+src/GX_InitGXState.c:
+    complete
+    .text start:0x02053d9c end:0x02053e1c
+
+src/engine/gx/GX_VramCnt.cpp:
+    complete
+    .text start:0x02053e1c end:0x02054d38
+
+src/engine/gx/GX_BgCnt.c:
+    complete
+    .text start:0x02054d38 end:0x020551f0
+
+src/engine/gx/G2x.cpp:
+    complete
+    .text start:0x020551f0 end:0x0205532c
+
+src/engine/gx/GX_g3imm.c:
+    complete
+    .text start:0x0205532c end:0x020553c0
+
+src/GXi_NopClearFifo128_.c:
+    complete
+    .text start:0x020553c0 end:0x02055454
+
+src/engine/gx/G3X.cpp:
+    complete
+    .text start:0x02055454 end:0x02055998
+
+src/engine/gx/G3i.cpp:
+    complete
+    .text start:0x02055998 end:0x02055dec
+
+src/engine/gx/GXS.cpp:
+    complete
+    .text start:0x02055dec end:0x020568cc
+
+src/data/arm9/data_02086314.c:
+    complete
+    .rodata start:0x02086314 end:0x02086324
+
+src/engine/gx/GX.cpp:
+    complete
+    .text start:0x020568cc end:0x02056c1c
+
+src/GX_SendFifo48B.c:
+    complete
+    .text start:0x02056c1c end:0x02056c40
+
+src/data/arm9/data_02099fd4.c:
+    complete
+    .data start:0x02099fd4 end:0x02099fe4
+
+src/engine/os/OS_IrqTable.cpp:
+    complete
+    .text start:0x02056c40 end:0x02056d64
+
+src/engine/os/OS_Interrupt.cpp:
+    complete
+    .text start:0x02056d64 end:0x02057014
+
+src/engine/os/OS_SpinLock.cpp:
+    complete
+    .text start:0x02057014 end:0x02057410
+
+src/engine/os/OS_Printf.c:
+    complete
+    .text start:0x02057410 end:0x02057e30
+
+src/unnamed/arm9/0205/func_02057e30.c:
+    complete
+    .text start:0x02057e30 end:0x02057e34
+
+src/engine/os/OS_Thread.cpp:
+    complete
+    .text start:0x02057e34 end:0x02058568
+
+src/OS_InitContext.c:
+    complete
+    .text start:0x02058568 end:0x020585cc
+
+src/ARMSaveContext.c:
+    complete
+    .text start:0x020585cc end:0x02058618
+
+src/ARMRestoreContext.c:
+    complete
+    .text start:0x02058618 end:0x0205865c
+
+src/engine/os/OS_Emulator.cpp:
+    complete
+    .text start:0x0205865c end:0x020587e4
+
+src/engine/os/OS_Message.cpp:
+    complete
+    .text start:0x020587e4 end:0x02058960
+
+src/engine/os/OS_Mutex.cpp:
+    complete
+    .text start:0x02058960 end:0x02058bb0
+
+src/engine/cp15/CP15.cpp:
+    .text start:0x02058bb0 end:0x02058c84
+    complete
+
+src/OS_Init.cpp:
+    .text start:0x02058c84 end:0x02058cd0
+    complete
+
+src/engine/os/OS_Arena.cpp:
+    complete
+    .text start:0x02058cd0 end:0x02059040
+
+src/engine/os/OS_Alloc.cpp:
+    complete
+    .text start:0x02059040 end:0x020593a8
+
+src/engine/cp15/CP15_TCM.cpp:
+    complete
+    .text start:0x020593a8 end:0x020593cc
+
+src/engine/cp15/CP15_ProtectionUnit.cpp:
+    complete
+    .text start:0x020593cc end:0x020593ec
+
+src/engine/cp15/OS_SetProtectionRegion1.cpp:
+    complete
+    .text start:0x020593ec end:0x020593f4
+
+src/engine/os/OS_Exception.cpp:
+    complete
+    .text start:0x020593f4 end:0x02059624
+
+src/OSi_SetTimerReserved.c:
+    complete
+    .text start:0x02059624 end:0x02059640
+
+src/engine/os/OS_Tick.cpp:
+    complete
+    .text start:0x02059640 end:0x02059824
+
+src/engine/os/OS_Alarm.cpp:
+    complete
+    .text start:0x02059824 end:0x02059cb4
+
+src/OS_InitVAlarm.cpp:
+    .text start:0x02059cb4 end:0x02059d08
+    complete
+
+src/IRQ3.cpp:
+    .text start:0x02059d08 end:0x02059d8c
+    complete
+
+src/OS_SpinWait.c:
+    complete
+    .text start:0x02059d8c end:0x02059d98
+
+src/unnamed/arm9/0205/func_02059d98.c:
+    complete
+    .text start:0x02059d98 end:0x02059dd4
+
+src/engine/os/OS_Reset.c:
+    complete
+    .text start:0x02059dd4 end:0x02059eb0
+
+src/engine/os/OS_OwnerInfo.c:
+    complete
+    .text start:0x02059eb0 end:0x02059f48
+
+src/MI_SetWramBank.c:
+    complete
+    .text start:0x02059f48 end:0x02059f58
+
+src/engine/mi/MI_Dma.cpp:
+    complete
+    .text start:0x02059f58 end:0x0205a21c
+
+src/engine/mi/MI_DmaGXCommand.cpp:
+    complete
+    .text start:0x0205a21c end:0x0205a448
+
+src/engine/mi/MI_Memory.c:
+    complete
+    .text start:0x0205a448 end:0x0205a74c
+
+src/MI_SwapWord.c:
+    complete
+    .text start:0x0205a74c end:0x0205a754
+
+src/DecompressLZ16.c:
+    complete
+    .text start:0x0205a754 end:0x0205a82c
+
+src/SND_Init.c:
+    complete
+    .text start:0x0205a82c end:0x0205a86c
+
+src/engine/snd/SND_Interface.cpp:
+    complete
+    .text start:0x0205a86c end:0x0205adf8
+
+src/engine/snd/SND_Command.cpp:
+    complete
+    .text start:0x0205adf8 end:0x0205b470
+
+src/engine/snd/SND_Alarm.cpp:
+    complete
+    .text start:0x0205b470 end:0x0205b554
+
+src/engine/snd/SND_Work.cpp:
+    complete
+    .text start:0x0205b554 end:0x0205b63c
+
+src/data/arm9/data_02086484.c:
+    complete
+    .rodata start:0x02086484 end:0x02086758
+
+src/SND_CalcChannelVolume.c:
+    complete
+    .text start:0x0205b63c end:0x0205b6b0
+
+src/engine/snd/SND_Bank.cpp:
+    complete
+    .text start:0x0205b6b0 end:0x0205b858
+
+src/PXI_Init.c:
+    complete
+    .text start:0x0205b858 end:0x0205b864
+
+src/engine/pxi/PXI_Fifo.cpp:
+    complete
+    .text start:0x0205b864 end:0x0205bbdc
+
+src/engine/fs/FS_CommandDefault.cpp:
+    complete
+    .text start:0x0205bbdc end:0x0205c5e4
+
+src/engine/fs/FS_Command.cpp:
+    complete
+    .text start:0x0205c5e4 end:0x0205c7c4
+
+src/engine/fs/FS_Archive.cpp:
+    complete
+    .text start:0x0205c7c4 end:0x0205d368
+
+src/FS_SeekFile.c:
+    complete
+    .text start:0x0205d368 end:0x0205d3d4
+
+src/FS_ReadFile.c:
+    complete
+    .text start:0x0205d3d4 end:0x0205d3e4
+
+src/FS_ReadFileAsync.cpp:
+    complete
+    .text start:0x0205d3e4 end:0x0205d4cc
+src/FS_CloseFile.c:
+    complete
+    .text start:0x0205d4cc end:0x0205d518
+
+src/FS_OpenFile.c:
+    complete
+    .text start:0x0205d518 end:0x0205d568
+
+src/FS_OpenFileFast.c:
+    complete
+    .text start:0x0205d568 end:0x0205d5e8
+
+src/FS_OpenFileDirect.c:
+    complete
+    .text start:0x0205d5e8 end:0x0205d644
+
+src/FS_ConvertPathToFileID.c:
+    complete
+    .text start:0x0205d644 end:0x0205d688
+
+src/FSi_ReadFileCore.c:
+    complete
+    .text start:0x0205d688 end:0x0205d714
+
+src/FSi_FindPath.c:
+    complete
+    .text start:0x0205d714 end:0x0205d874
+
+src/FS_InitFile.c:
+    complete
+    .text start:0x0205d874 end:0x0205d89c
+
+src/FS_Init.c:
+    complete
+    .text start:0x0205d89c end:0x0205d8d8
+
+src/FSi_AppendToList.c:
+    complete
+    .text start:0x0205d8d8 end:0x0205d920
+
+src/FSi_CutFromList.c:
+    complete
+    .text start:0x0205d920 end:0x0205d94c
+
+src/engine/fs/FS_Rom.cpp:
+    complete
+    .text start:0x0205d94c end:0x0205db88
+
+src/engine/fs/FS_Overlay.cpp:
+    complete
+    .text start:0x0205db88 end:0x0205e0f4
+
+src/DGT_Hash2CalcHmac.c:
+    complete
+    .text start:0x0205e0f4 end:0x0205e280
+
+src/unnamed/arm9/0205/func_0205e280.c:
+    complete
+    .text start:0x0205e280 end:0x0205e3d4
+
+src/unnamed/arm9/0205/func_0205e3d4.c:
+    complete
+    .text start:0x0205e3d4 end:0x0205e6e4
+
+src/unnamed/arm9/0205/func_0205e6e4.c:
+    complete
+    .text start:0x0205e6e4 end:0x0205e7e0
+
+src/unnamed/arm9/0205/func_0205e7e0.c:
+    complete
+    .text start:0x0205e7e0 end:0x0205e89c
+
+src/unnamed/arm9/0205/func_0205e89c.c:
+    complete
+    .text start:0x0205e89c end:0x0205e904
+
+src/DGT_SetOverlayTableMode.c:
+    complete
+    .text start:0x0205e904 end:0x0205e91c
+
+src/ARMMathLoadState.c:
+    complete
+    .text start:0x0205e91c end:0x0205e988
+
+src/ARMMathSaveState.c:
+    complete
+    .text start:0x0205e988 end:0x0205e9fc
+
+src/TP_CheckError.c:
+    complete
+    .text start:0x0205e9fc end:0x0205ea10
+
+src/TP_WaitBusy.c:
+    complete
+    .text start:0x0205ea10 end:0x0205ea28
+
+src/TP_GetCalibratedPoint.c:
+    complete
+    .text start:0x0205ea28 end:0x0205eb58
+
+src/TP_CalcCalibrateParam.cpp:
+    complete
+    .text start:0x0205eb58 end:0x0205edc8
+
+src/TP_GetLatestIndexInAuto.c:
+    complete
+    .text start:0x0205edc8 end:0x0205edd8
+
+src/TP_RequestSetStabilityAsync.cpp:
+    complete
+    .text start:0x0205edd8 end:0x0205eeac
+
+src/TP_RequestAutoSamplingStartAsync.cpp:
+    complete
+    .text start:0x0205eeac end:0x0205efc0
+
+src/TP_WaitCalibratedResult.c:
+    complete
+    .text start:0x0205efc0 end:0x0205efe0
+
+src/TP_GetCalibratedResult.c:
+    complete
+    .text start:0x0205efe0 end:0x0205f040
+
+src/TP_RequestSamplingAsync.cpp:
+    complete
+    .text start:0x0205f040 end:0x0205f0e0
+
+src/TP_SetCalibrateParam.cpp:
+    complete
+    .text start:0x0205f0e0 end:0x0205f1e4
+
+src/TP_GetUserInfo.c:
+    complete
+    .text start:0x0205f1e4 end:0x0205f270
+
+src/TP_Init.c:
+    complete
+    .text start:0x0205f270 end:0x0205f300
+
+src/TPi_TpCallback.c:
+    complete
+    .text start:0x0205f300 end:0x0205f5c0
+
+src/engine/spi/PM.cpp:
+    complete
+    .text start:0x0205f5c0 end:0x0205ff70
+
+src/engine/card/CARD_Common.cpp:
+    complete
+    .text start:0x0205ff70 end:0x020602bc
+
+src/CARDi_TaskThread.cpp:
+    complete
+    .text start:0x020602bc end:0x02060310
+
+src/CARDi_OnFifoRecv.c:
+    complete
+    .text start:0x02060310 end:0x02060364
+
+src/unnamed/arm9/0206/func_02060364.c:
+    complete
+    .text start:0x02060364 end:0x02060398
+
+src/unnamed/arm9/0206/func_02060398.c:
+    complete
+    .text start:0x02060398 end:0x020603c8
+
+src/CARD_IdentifyBackup.cpp:
+    complete
+    .text start:0x020603c8 end:0x0206045c
+
+src/CARD_GetBackupTotalSize.c:
+    complete
+    .text start:0x0206045c end:0x02060470
+
+src/CARD_GetCurrentBackupType.c:
+    complete
+    .text start:0x02060470 end:0x02060484
+
+src/unnamed/arm9/0206/func_02060484.cpp:
+    complete
+    .text start:0x02060484 end:0x02060558
+
+src/unnamed/arm9/0206/func_02060558.cpp:
+    complete
+    .text start:0x02060558 end:0x0206062c
+
+src/unnamed/arm9/0206/func_0206062c.cpp:
+    complete
+    .text start:0x0206062c end:0x0206071c
+
+src/unnamed/arm9/0206/func_0206071c.cpp:
+    complete
+    .text start:0x0206071c end:0x020607e8
+
+src/unnamed/arm9/0206/func_020607e8.c:
+    complete
+    .text start:0x020607e8 end:0x0206081c
+
+src/CARDi_EndTask.cpp:
+    complete
+    .text start:0x0206081c end:0x02060890
+
+src/CARD_Init.c:
+    complete
+    .text start:0x02060890 end:0x0206090c
+
+src/CARD_WaitRomAsync.c:
+    complete
+    .text start:0x0206090c end:0x02060918
+
+src/CARDi_ReadRom.cpp:
+    complete
+    .text start:0x02060918 end:0x02060a30
+
+src/CARDi_ReadRomSyncCore.c:
+    complete
+    .text start:0x02060a30 end:0x02060a64
+
+src/CARDi_ReadCard.c:
+    complete
+    .text start:0x02060a64 end:0x02060b64
+
+src/CARDi_TryReadCardDma.cpp:
+    complete
+    .text start:0x02060b64 end:0x02060cac
+
+src/CARDi_OnReadCard.cpp:
+    complete
+    .text start:0x02060cac end:0x02060d1c
+
+src/CARDi_SetCardDma.c:
+    complete
+    .text start:0x02060d1c end:0x02060d98
+
+src/CARDi_SetRomOp.c:
+    complete
+    .text start:0x02060d98 end:0x02060e38
+
+src/CARDi_ReadEnd.cpp:
+    complete
+    .text start:0x02060e38 end:0x02060ebc
+
+src/CARDi_ReadFromCache.c:
+    complete
+    .text start:0x02060ebc end:0x02060f60
+
+src/CARDi_Request.cpp:
+    complete
+    .text start:0x02060f60 end:0x020610ac
+
+src/engine/card/CARD_PullOut.cpp:
+    complete
+    .text start:0x020610ac end:0x0206116c
+
+src/WmClearFifoRecvFlag.cpp:
+    complete
+    .text start:0x0206116c end:0x02061428
+src/WM_CheckStateEx.cpp:
+    complete
+    .text start:0x02061428 end:0x020614d0
+
+src/WMi_CheckIdle.cpp:
+    complete
+    .text start:0x020614d0 end:0x02061548
+src/WM_GetSystemWork.c:
+    complete
+    .text start:0x02061548 end:0x02061558
+
+src/WM_SendCommand.cpp:
+    complete
+    .text start:0x02061558 end:0x0206165c
+
+src/WM_SetCallbackTable.c:
+    complete
+    .text start:0x0206165c end:0x02061674
+
+src/WM_Finish.c:
+    complete
+    .text start:0x02061674 end:0x020616e8
+
+src/WM_Init.cpp:
+    complete
+    .text start:0x020616e8 end:0x020618b8
+
+src/WM_GetLinkLevel.cpp:
+    complete
+    .text start:0x020618b8 end:0x02061960
+
+src/WM_GetAllowedChannel.cpp:
+    complete
+    .text start:0x02061960 end:0x020619ac
+
+src/WM_ReadMPData.cpp:
+    complete
+    .text start:0x020619ac end:0x02061ab0
+
+src/WM_GetMPReceiveBufferSize.cpp:
+    complete
+    .text start:0x02061ab0 end:0x02061b9c
+
+src/WM_GetMPSendBufferSize.cpp:
+    complete
+    .text start:0x02061b9c end:0x02061c20
+
+src/WM_ReadStatus.cpp:
+    complete
+    .text start:0x02061c20 end:0x02061c88
+
+src/WM_SetPortCallback.cpp:
+    complete
+    .text start:0x02061c88 end:0x02061ce4
+
+src/WM_SetIndCallback.cpp:
+    complete
+    .text start:0x02061ce4 end:0x02061d30
+
+src/WM_Disconnect.cpp:
+    complete
+    .text start:0x02061d30 end:0x02061e38
+
+src/WM_StartConnect.cpp:
+    complete
+    .text start:0x02061e38 end:0x02061ee4
+
+src/WM_StartScan.cpp:
+    complete
+    .text start:0x02061ee4 end:0x02061fdc
+
+src/WM_StartParent.c:
+    complete
+    .text start:0x02061fdc end:0x02062024
+
+src/WmCheckParentParameter.c:
+    complete
+    .text start:0x02062024 end:0x020620b0
+
+src/WM_SetParentParameter.cpp:
+    complete
+    .text start:0x020620b0 end:0x020621b8
+
+src/WM_End.c:
+    complete
+    .text start:0x020621b8 end:0x02062200
+
+src/WM_Reset.c:
+    complete
+    .text start:0x02062200 end:0x02062240
+
+src/WM_Initialize.c:
+    complete
+    .text start:0x02062240 end:0x020622a8
+
+src/WM_PowerOff.c:
+    complete
+    .text start:0x020622a8 end:0x020622f0
+
+src/WM_PowerOn.c:
+    complete
+    .text start:0x020622f0 end:0x02062338
+
+src/WM_Disable.c:
+    complete
+    .text start:0x02062338 end:0x02062380
+
+src/WM_Enable.c:
+    complete
+    .text start:0x02062380 end:0x020623ec
+
+src/WM_SetMPDataToPort.c:
+    complete
+    .text start:0x020623ec end:0x02062428
+
+src/WM_SetMPDataToPortEx.cpp:
+    complete
+    .text start:0x02062428 end:0x0206259c
+
+src/unnamed/arm9/0206/func_0206259c.c:
+    complete
+    .text start:0x0206259c end:0x020625fc
+
+src/WM_StartMPEx.cpp:
+    complete
+    .text start:0x020625fc end:0x02062734
+
+src/engine/wm/WM_Ds.cpp:
+    complete
+    .text start:0x02062734 end:0x020634fc
+
+src/engine/wm/WM_Etc.cpp:
+    complete
+    .text start:0x020634fc end:0x02063718
+
+src/unnamed/arm9/0206/func_02063718.c:
+    complete
+    .text start:0x02063718 end:0x02063980
+
+src/unnamed/arm9/0206/func_02063980.c:
+    complete
+    .text start:0x02063980 end:0x02063ae4
+
+src/unnamed/arm9/0206/func_02063ae4.c:
+    complete
+    .text start:0x02063ae4 end:0x02063bc4
+
+src/unnamed/arm9/0206/func_02063bc4.c:
+    complete
+    .text start:0x02063bc4 end:0x02063d3c
+
+src/unnamed/arm9/0206/func_02063d3c.c:
+    complete
+    .text start:0x02063d3c end:0x02063da0
+
+src/unnamed/arm9/0206/func_02063da0.c:
+    complete
+    .text start:0x02063da0 end:0x02063e08
+
+src/unnamed/arm9/0206/func_02063e08.c:
+    complete
+    .text start:0x02063e08 end:0x02063ea8
+
+src/unnamed/arm9/0206/func_02063ea8.c:
+    complete
+    .text start:0x02063ea8 end:0x02064470
+
+src/unnamed/arm9/0206/func_02064470.c:
+    complete
+    .text start:0x02064470 end:0x02064554
+
+src/unnamed/arm9/0206/func_02064554.c:
+    complete
+    .text start:0x02064554 end:0x02064674
+
+src/unnamed/arm9/0206/func_02064674.c:
+    complete
+    .text start:0x02064674 end:0x0206470c
+
+src/unnamed/arm9/0206/func_0206470c.c:
+    complete
+    .text start:0x0206470c end:0x020647a4
+
+src/unnamed/arm9/0206/func_020647a4.c:
+    complete
+    .text start:0x020647a4 end:0x020647d8
+
+src/unnamed/arm9/0206/func_020647d8.c:
+    complete
+    .text start:0x020647d8 end:0x020647fc
+
+src/unnamed/arm9/0206/func_020647fc.c:
+    complete
+    .text start:0x020647fc end:0x02064888
+
+src/unnamed/arm9/0206/func_02064888.c:
+    complete
+    .text start:0x02064888 end:0x0206491c
+
+src/unnamed/arm9/0206/func_0206491c.c:
+    complete
+    .text start:0x0206491c end:0x02064a28
+
+src/unnamed/arm9/0206/func_02064a28.c:
+    complete
+    .text start:0x02064a28 end:0x02064a94
+
+src/unnamed/arm9/0206/func_02064a94.c:
+    complete
+    .text start:0x02064a94 end:0x02064b2c
+
+src/unnamed/arm9/0206/func_02064b2c.c:
+    complete
+    .text start:0x02064b2c end:0x02064bac
+
+src/unnamed/arm9/0206/func_02064bac.c:
+    complete
+    .text start:0x02064bac end:0x02064c2c
+
+src/unnamed/arm9/0206/func_02064c2c.c:
+    complete
+    .text start:0x02064c2c end:0x02064cd8
+
+src/unnamed/arm9/0206/func_02064cd8.c:
+    complete
+    .text start:0x02064cd8 end:0x02064d6c
+
+src/unnamed/arm9/0206/func_02064d6c.c:
+    complete
+    .text start:0x02064d6c end:0x02064e18
+
+src/unnamed/arm9/0206/func_02064e18.c:
+    complete
+    .text start:0x02064e18 end:0x02064eac
+
+src/unnamed/arm9/0206/func_02064eac.c:
+    complete
+    .text start:0x02064eac end:0x02064f54
+
+src/unnamed/arm9/0206/func_02064f54.c:
+    complete
+    .text start:0x02064f54 end:0x02064fe8
+
+src/unnamed/arm9/0206/func_02064fe8.c:
+    complete
+    .text start:0x02064fe8 end:0x02065050
+
+src/WBT_MpChildRecvHook.c:
+    complete
+    .text start:0x02065050 end:0x020650a0
+
+src/WBT_MpChildSendHook.c:
+    complete
+    .text start:0x020650a0 end:0x020650d8
+
+src/WBT_MpParentRecvHook.c:
+    complete
+    .text start:0x020650d8 end:0x02065138
+
+src/WBT_MpParentSendHook.c:
+    complete
+    .text start:0x02065138 end:0x02065170
+
+src/WBT_End.cpp:
+    complete
+    .text start:0x02065170 end:0x02065234
+
+src/WBT_InitChild.cpp:
+    complete
+    .text start:0x02065234 end:0x020652fc
+
+src/WBT_InitParent.cpp:
+    complete
+    .text start:0x020652fc end:0x020653cc
+
+src/unnamed/arm9/0206/func_020653cc.c:
+    complete
+    .text start:0x020653cc end:0x020654d0
+
+src/unnamed/arm9/0206/func_020654d0.c:
+    complete
+    .text start:0x020654d0 end:0x02065500
+
+src/unnamed/arm9/0206/func_02065500.c:
+    complete
+    .text start:0x02065500 end:0x02065538
+
+src/unnamed/arm9/0206/func_02065538.c:
+    complete
+    .text start:0x02065538 end:0x020656d4
+
+src/WBT_PutUserData.c:
+    complete
+    .text start:0x020656d4 end:0x02065730
+
+src/WBT_GetBlock.c:
+    complete
+    .text start:0x02065730 end:0x02065788
+
+src/WBT_GetBlockInfo.c:
+    complete
+    .text start:0x02065788 end:0x020657d0
+
+src/WBT_RequestSync.c:
+    complete
+    .text start:0x020657d0 end:0x020657fc
+
+src/WBT_UnregisterBlock.cpp:
+    complete
+    .text start:0x020657fc end:0x020658c0
+
+src/WBT_RegisterBlock.cpp:
+    complete
+    .text start:0x020658c0 end:0x02065970
+
+src/WBT_NumOfRegisteredBlock.c:
+    complete
+    .text start:0x02065970 end:0x020659a0
+
+src/WBT_SetPacketSize.c:
+    complete
+    .text start:0x020659a0 end:0x020659f8
+
+src/WBT_CalcPacketbitmapSize.c:
+    complete
+    .text start:0x020659f8 end:0x02065a4c
+
+src/WBT_AidbitmapToAid.c:
+    complete
+    .text start:0x02065a4c end:0x02065a74
+
+src/WBT_GetOwnAid.c:
+    complete
+    .text start:0x02065a74 end:0x02065a94
+src/unnamed/arm9/0206/func_02065a94.c:
+    complete
+    .text start:0x02065a94 end:0x02065ad0
+
+src/unnamed/arm9/0206/func_02065ad0.c:
+    complete
+    .text start:0x02065ad0 end:0x02065ae0
+
+src/unnamed/arm9/0206/func_02065ae0.c:
+    complete
+    .text start:0x02065ae0 end:0x02065af0
+
+src/unnamed/arm9/0206/func_02065af0.cpp:
+    complete
+    .text start:0x02065af0 end:0x02065b88
+
+src/unnamed/arm9/0206/func_02065b88.c:
+    complete
+    .text start:0x02065b88 end:0x02065b94
+
+src/unnamed/arm9/0206/func_02065b94.c:
+    complete
+    .text start:0x02065b94 end:0x02065ba0
+
+src/unnamed/arm9/0206/func_02065ba0.c:
+    complete
+    .text start:0x02065ba0 end:0x02065bb0
+
+src/unnamed/arm9/0206/func_02065bb0.c:
+    complete
+    .text start:0x02065bb0 end:0x02065bc0
+
+src/unnamed/arm9/0206/func_02065bc0.c:
+    complete
+    .text start:0x02065bc0 end:0x02065bd0
+
+src/unnamed/arm9/0206/func_02065bd0.c:
+    complete
+    .text start:0x02065bd0 end:0x02065be0
+
+src/unnamed/arm9/0206/func_02065be0.c:
+    complete
+    .text start:0x02065be0 end:0x02065bf4
+
+src/unnamed/arm9/0206/func_02065bf4.c:
+    complete
+    .text start:0x02065bf4 end:0x02065c1c
+
+src/unnamed/arm9/0206/func_02065c1c.c:
+    complete
+    .text start:0x02065c1c end:0x02065c2c
+
+src/MBi_SetRecvBufferFromChild.c:
+    complete
+    .text start:0x02065c2c end:0x02065d5c
+
+src/MBi_MakeParentSendBuffer.c:
+    complete
+    .text start:0x02065d5c end:0x02065de4
+
+src/MBi_ReceiveRequestDataPiece.c:
+    complete
+    .text start:0x02065de4 end:0x02065eb8
+
+src/engine/mb/MB_Parent.cpp:
+    complete
+    .text start:0x02065eb8 end:0x020672d0
+
+src/MB_ReadMultiBootParentBssDesc.c:
+    complete
+    .text start:0x020672d0 end:0x0206736c
+
+src/IsAbleToLoad.c:
+    complete
+    .text start:0x0206736c end:0x02067530
+src/MBi_get_blockinfo.c:
+    complete
+    .text start:0x02067530 end:0x02067604
+
+src/MBi_MakeBlockInfoTable.c:
+    complete
+    .text start:0x02067604 end:0x020676e0
+
+src/MBi_SetSegmentInfo.c:
+    complete
+    .text start:0x020676e0 end:0x020678a4
+
+src/MBi_MakeDownloadFileInfo.c:
+    complete
+    .text start:0x020678a4 end:0x02067928
+
+src/MB_RegisterFile.cpp:
+    complete
+    .text start:0x02067928 end:0x02067b68
+
+src/MBi_ReadSegmentHeader.c:
+    complete
+    .text start:0x02067b68 end:0x02067bfc
+
+src/MB_ReadSegment.cpp:
+    complete
+    .text start:0x02067bfc end:0x02067e70
+
+src/MB_GetSegmentLength.c:
+    complete
+    .text start:0x02067e70 end:0x02067ee4
+
+src/MBi_calc_cksum.c:
+    complete
+    .text start:0x02067ee4 end:0x02067f2c
+
+src/MBi_BlockHeaderEnd.cpp:
+    complete
+    .text start:0x02067f2c end:0x02067f68
+
+src/engine/mb/MB_GameInfo.c:
+    complete
+    .text start:0x02067f68 end:0x0206879c
+
+src/engine/mb/MB_WmBase.cpp:
+    complete
+    .text start:0x0206879c end:0x0206a318
+
+src/engine/ctrdg/CTRDG_Common.cpp:
+    complete
+    .text start:0x0206a318 end:0x0206a600
+
+src/engine/ctrdg/CTRDG_Proc.cpp:
+    complete
+    .text start:0x0206a600 end:0x0206a928
+
+src/unnamed/arm9/0206/func_0206a928.c:
+    complete
+    .text start:0x0206a928 end:0x0206bc8c
+
+src/unnamed/arm9/0206/func_0206bc8c.c:
+    complete
+    .text start:0x0206bc8c end:0x0206bdb4
+
+src/unnamed/arm9/0206/func_0206bdb4.c:
+    complete
+    .text start:0x0206bdb4 end:0x0206c244
+
+src/unnamed/arm9/0206/func_0206c244.c:
+    complete
+    .text start:0x0206c244 end:0x0206c51c
+
+src/unnamed/arm9/0206/func_0206c51c.c:
+    complete
+    .text start:0x0206c51c end:0x0206c8b4
+
+src/unnamed/arm9/0206/func_0206c8b4.c:
+    complete
+    .text start:0x0206c8b4 end:0x0206c90c
+
+src/unnamed/arm9/0206/func_0206c90c.c:
+    complete
+    .text start:0x0206c90c end:0x0206c93c
+
+src/unnamed/arm9/0206/func_0206c93c.c:
+    complete
+    .text start:0x0206c93c end:0x0206c9f4
+
+src/data/arm9/data_02086880.c:
+    complete
+    .rodata start:0x02086880 end:0x02086894
+
+src/unnamed/arm9/0206/func_0206c9f4.c:
+    complete
+    .text start:0x0206c9f4 end:0x0206ca44
+
+src/unnamed/arm9/0206/func_0206ca44.c:
+    complete
+    .text start:0x0206ca44 end:0x0206ca7c
+
+src/unnamed/arm9/0206/func_0206ca7c.c:
+    complete
+    .text start:0x0206ca7c end:0x0206cb0c
+
+src/unnamed/arm9/0206/func_0206cb0c.c:
+    complete
+    .text start:0x0206cb0c end:0x0206cbc0
+
+src/unnamed/arm9/0206/func_0206cbc0.c:
+    complete
+    .text start:0x0206cbc0 end:0x0206ccd8
+
+src/data/arm9/data_020868a0.c:
+    complete
+    .rodata start:0x020868a0 end:0x020868d4
+
+src/cstd3.cpp:
+    complete
+    .text start:0x0206ccd8 end:0x0206ce90
+
+src/unnamed/arm9/0206/func_0206ce90.c:
+    complete
+    .text start:0x0206ce90 end:0x0206cec0
+
+src/unnamed/arm9/0206/func_0206cec0.c:
+    complete
+    .text start:0x0206cec0 end:0x0206cee0
+
+src/unnamed/arm9/0206/func_0206cee0.c:
+    complete
+    .text start:0x0206cee0 end:0x0206cf7c
+
+src/unnamed/arm9/0206/func_0206cf7c.c:
+    complete
+    .text start:0x0206cf7c end:0x0206cf98
+
+src/data/arm9/data_020869bc.c:
+    complete
+    .rodata start:0x020869bc end:0x020869dc
+
+src/engine/isd/isdoverlay.cpp:
+    complete
+    .text start:0x0206cf98 end:0x0206d9cc
+
+src/unnamed/arm9/0206/func_0206d9cc.cpp:
+    complete
+    .text start:0x0206d9cc end:0x0206da18
+
+src/unnamed/arm9/0206/func_0206da18.cpp:
+    complete
+    .text start:0x0206da18 end:0x0206da64
+
+src/engine/cp15/CP154.cpp:
+    complete
+    .text start:0x0206da64 end:0x0206dab4
+
+src/cstd4.cpp:
+    complete
+    .text start:0x0206dab4 end:0x0206ece0
+
+src/float2str.c:
+    complete
+    .text start:0x0206ece0 end:0x0206f338
+
+src/round_decimal.c:
+    complete
+    .text start:0x0206f338 end:0x0206f46c
+
+src/double2hex.c:
+    complete
+    .text start:0x0206f46c end:0x0206f820
+
+src/longlong2str.c:
+    complete
+    .text start:0x0206f820 end:0x0206fb08
+
+src/long2str.c:
+    complete
+    .text start:0x0206fb08 end:0x0206fd6c
+
+src/parse_format.c:
+    complete
+    .text start:0x0206fd6c end:0x02070348
+
+src/cstd6.cpp:
+    complete
+    .text start:0x02070348 end:0x020707a4
+
+src/copysign.c:
+    complete
+    .text start:0x020707a4 end:0x020707cc
+
+src/fabs.c:
+    complete
+    .text start:0x020707cc end:0x020707f4
+
+src/frexp.c:
+    complete
+    .text start:0x020707f4 end:0x020708b4
+
+src/ldexp.c:
+    complete
+    .text start:0x020708b4 end:0x02070b98
+
+src/lib/msl/ansi_fp.c:
+    complete
+    .text start:0x02070b98 end:0x02071784
+    .data start:0x0209a628 end:0x0209a6fc
+
+src/_ExitProcess.c:
+    complete
+    .text start:0x02071784 end:0x02071790
+
+src/unnamed/arm9/0207/func_02071790.c:
+    complete
+    .text start:0x02071790 end:0x020717c0
+
+src/__rethrow.c:
+    complete
+    .text start:0x020717c0 end:0x0207180c
+
+src/unnamed/arm9/0207/func_0207180c.c:
+    complete
+    .text start:0x0207180c end:0x02071844
+
+src/unnamed/arm9/0207/func_02071844.c:
+    complete
+    .text start:0x02071844 end:0x02071864
+
+src/unnamed/arm9/0207/func_02071864.c:
+    complete
+    .text start:0x02071864 end:0x02071910
+
+src/unnamed/arm9/0207/func_02071910.c:
+    complete
+    .text start:0x02071910 end:0x02071974
+
+src/sys_writec.c:
+    complete
+    .text start:0x02071974 end:0x02071988
+
+src/sys_readc.c:
+    complete
+    .text start:0x02071988 end:0x0207199c
+
+src/sys_exit.c:
+    complete
+    .text start:0x0207199c end:0x020719ac
+
+src/__close_console.c:
+    complete
+    .text start:0x020719ac end:0x020719b4
+
+src/__write_console.c:
+    complete
+    .text start:0x020719b4 end:0x020719ec
+
+src/__read_console.c:
+    complete
+    .text start:0x020719ec end:0x02071a50
+
+src/unnamed/arm9/0207/func_02071a50.c:
+    complete
+    .text start:0x02071a50 end:0x02071af8
+
+src/ReadSignedVarInt.c:
+    complete
+    .text start:0x02071af8 end:0x02071ba0
+
+src/__end__catch.c:
+    complete
+    .text start:0x02071ba0 end:0x02071be8
+
+src/unnamed/arm9/0207/func_02071be8.cpp:
+    complete
+    .text start:0x02071be8 end:0x02071ccc
+
+src/unnamed/arm9/0207/func_02071ccc.c:
+    complete
+    .text start:0x02071ccc end:0x02071d3c
+
+src/unnamed/arm9/0207/func_02071d3c.cpp:
+    complete
+    .text start:0x02071d3c end:0x02071f1c
+
+src/unnamed/arm9/0207/func_02071f1c.c:
+    complete
+    .text start:0x02071f1c end:0x02071f88
+
+src/unnamed/arm9/0207/func_02071f88.c:
+    complete
+    .text start:0x02071f88 end:0x02072014
+
+src/unnamed/arm9/0207/func_02072014.cpp:
+    complete
+    .text start:0x02072014 end:0x02072168
+
+src/unnamed/arm9/0207/func_02072168.cpp:
+    complete
+    .text start:0x02072168 end:0x020729f4
+
+src/unnamed/arm9/0207/func_020729f4.c:
+    complete
+    .text start:0x020729f4 end:0x02072d90
+
+src/unnamed/arm9/0207/func_02072d90.c:
+    complete
+    .text start:0x02072d90 end:0x02072dac
+
+src/unnamed/arm9/0207/func_02072dac.c:
+    complete
+    .text start:0x02072dac end:0x02072ed0
+
+src/unnamed/arm9/0207/func_02072ed0.c:
+    complete
+    .text start:0x02072ed0 end:0x02072f3c
+
+src/__destroy_global_chain.c:
+    complete
+    .text start:0x02072f3c end:0x02072f94
+
+src/__call_static_initializers.c:
+    complete
+    .text start:0x02072f94 end:0x02072fcc
+
+src/__throw_catch_compare.c:
+    complete
+    .text start:0x02072fcc end:0x020731dc
+
+src/__register_global_object.c:
+    complete
+    .text start:0x020731dc end:0x020731fc
+
+src/lib/runtime/NMWException.cpp:
+    complete
+    .text start:0x020731fc end:0x0207322c
+
+src/unnamed/arm9/0207/func_0207322c.c:
+    complete
+    .text start:0x0207322c end:0x02073238
+
+src/unnamed/arm9/0207/func_02073238.c:
+    complete
+    .text start:0x02073238 end:0x02073244
+
+src/__cxa_vec_delete.cpp:
+    complete
+    .text start:0x02073244 end:0x0207328c
+
+src/lib/runtime/__cxa_vec_cleanup.cpp:
+    complete
+    .text start:0x0207328c end:0x02073300
+
+src/unnamed/arm9/0207/func_02073300.cpp:
+    complete
+    .text start:0x02073300 end:0x020733a8
+
+src/lib/runtime/__cxa_vec_ctor.cpp:
+    complete
+    .text start:0x020733a8 end:0x02073470
+
+src/lib/runtime/__cxa_vec_new.cpp:
+    complete
+    .text start:0x02073470 end:0x02073534
+
+src/unnamed/arm9/0207/func_02073534.cpp:
+    complete
+    .text start:0x02073534 end:0x0207359c
+
+src/typeinfo.cpp:
+    complete
+    .text start:0x0207359c end:0x020736f4
+

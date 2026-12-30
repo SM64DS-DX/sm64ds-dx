@@ -1,0 +1,2384 @@
+{
+ "src/engine/sound/SoundEngine.cpp": [
+  [
+   514,
+   "o->origin = ((extern int (*)(NNSSndFader *o, int a, int b))func_02052458)(o, a, b);",
+   "    o->origin = ((int (*)(NNSSndFader *o, int a, int b))func_02052458)(o, a, b);"
+  ],
+  [
+   989,
+   "int r5 = ((extern int(*)(unsigned int i))func_02050a5c)(a0);",
+   "    int r5 = ((int(*)(unsigned int i))func_02050a5c)(a0);"
+  ],
+  [
+   992,
+   "r4 = ((extern void*(*)(void *owner, unsigned int elemSize, unsigned int p2, unsigned int p3, unsigned int p4))func_020511d4)(owner, r5 + 0x20, a1, a2, a3);",
+   "    r4 = ((void*(*)(void *owner, unsigned int elemSize, unsigned int p2, unsigned int p3, unsigned int p4))func_020511d4)(owner, r5 + 0x20, a1, a2, a3);"
+  ],
+  [
+   994,
+   "if (r5 != ((extern int(*)(unsigned int a, void* b, int c, int d))func_020509d8)(a0, r4, r5, 0)) return 0;",
+   "    if (r5 != ((int(*)(unsigned int a, void* b, int c, int d))func_020509d8)(a0, r4, r5, 0)) return 0;"
+  ],
+  [
+   1066,
+   "((extern void(*)(void *a, int c, int d))func_02051454)(a, c, d);",
+   "    ((void(*)(void *a, int c, int d))func_02051454)(a, c, d);"
+  ],
+  [
+   1072,
+   "((extern void(*)(void *a, int c, int d))func_02051454)(a, c, d);",
+   "    ((void(*)(void *a, int c, int d))func_02051454)(a, c, d);"
+  ],
+  [
+   1647,
+   "((extern void (*)(int val, int *dst, int len))MIi_CpuClear32)(a, (int *)g->fc, g->f14);",
+   "    ((void (*)(int val, int *dst, int len))MIi_CpuClear32)(a, (int *)g->fc, g->f14);"
+  ],
+  [
+   1649,
+   "((extern void (*)(int val, int *dst, int len))MIi_CpuClear32)(b, (int *)g->f10, g->f14);",
+   "    ((void (*)(int val, int *dst, int len))MIi_CpuClear32)(b, (int *)g->f10, g->f14);"
+  ],
+  [
+   1702,
+   "((extern void (*)(void *p))func_0204f15c)((void *)o->f2c);",
+   "    ((void (*)(void *p))func_0204f15c)((void *)o->f2c);"
+  ],
+  [
+   1716,
+   "((extern void (*)(struct C *o))func_0204fde8)(o);",
+   "        ((void (*)(struct C *o))func_0204fde8)(o);"
+  ],
+  [
+   1835,
+   "((extern void (*)(char *p))func_0204f2d4)((char *)node);",
+   "            ((void (*)(char *p))func_0204f2d4)((char *)node);"
+  ],
+  [
+   1838,
+   "((extern int (*)(int *p))func_02052438)((int *)&node->fader);",
+   "            ((int (*)(int *p))func_02052438)((int *)&node->fader);"
+  ],
+  [
+   1841,
+   "t3 = data_02086384[((extern int (*)(int *p))func_02052458)((int *)&node->fader) >> 8];",
+   "            t3 = data_02086384[((int (*)(int *p))func_02052458)((int *)&node->fader) >> 8];"
+  ],
+  [
+   1853,
+   "if (((extern int (*)(int *o))func_02052420)((int *)&node->fader)) {",
+   "                if (((int (*)(int *o))func_02052420)((int *)&node->fader)) {"
+  ],
+  [
+   1854,
+   "((extern void (*)(unsigned char *c))func_0204f3e0)((unsigned char *)node);",
+   "                    ((void (*)(unsigned char *c))func_0204f3e0)((unsigned char *)node);"
+  ],
+  [
+   2170,
+   "((extern void(*)(unsigned char* c))func_0204f3e0)((unsigned char*)node);",
+   "        ((void(*)(unsigned char* c))func_0204f3e0)((unsigned char*)node);"
+  ],
+  [
+   2174,
+   "((extern void(*)(char* self))func_0204f400)(node);",
+   "    ((void(*)(char* self))func_0204f400)(node);"
+  ]
+ ],
+ "src/engine/view/d_camera.cpp": [
+  [
+   1485,
+   "extern Matrix4x3 data_020a0e68;",
+   "#undef data_020a0e68\nextern Matrix4x3 hostfix_data_020a0e68_1 __asm__(\"data_020a0e68\");\n#define data_020a0e68 hostfix_data_020a0e68_1"
+  ],
+  [
+   1638,
+   "}",
+   "}\n#undef data_020a0e68"
+  ],
+  [
+   3204,
+   "int MovePointAlongSpline(Vector3 *pos, s16 *segment, s32 *progress, CutsceneSpline *spline) {",
+   "int hostfix_MovePointAlongSpline_2(Vector3 *pos, s16 *segment, s32 *progress, CutsceneSpline *spline) __asm__(\"_Z20MovePointAlongSplineP7Vector3PsPiP14CutsceneSpline\"); int hostfix_MovePointAlongSpline_2(Vector3 *pos, s16 *segment, s32 *progress, CutsceneSpline *spline) {"
+  ]
+ ],
+ "src/game/actors/d_a_coin.cpp": [
+  [
+   417,
+   "extern signed char gCurrentSublevel;",
+   "    extern signed char hostfix_gCurrentSublevel_1 __asm__(\"gCurrentSublevel\"); auto &gCurrentSublevel = hostfix_gCurrentSublevel_1;"
+  ],
+  [
+   833,
+   "extern Matrix4x3 IDENTITY_MATRIX4X3;",
+   "    extern Matrix4x3 hostfix_IDENTITY_MATRIX4X3_2 __asm__(\"IDENTITY_MATRIX4X3\"); auto &IDENTITY_MATRIX4X3 = hostfix_IDENTITY_MATRIX4X3_2;"
+  ],
+  [
+   838,
+   "extern FileEntry* data_ov002_020ff06c[];",
+   "    extern char hostfix_data_ov002_020ff06c_3[] __asm__(\"data_ov002_020ff06c\"); auto data_ov002_020ff06c = (FileEntry* *)hostfix_data_ov002_020ff06c_3;"
+  ],
+  [
+   839,
+   "extern FileEntry* data_ov002_020ff060[];",
+   "    extern char hostfix_data_ov002_020ff060_4[] __asm__(\"data_ov002_020ff060\"); auto data_ov002_020ff060 = (FileEntry* *)hostfix_data_ov002_020ff060_4;"
+  ],
+  [
+   840,
+   "extern void* data_ov002_0210d9a8;",
+   "    extern void* hostfix_data_ov002_0210d9a8_5 __asm__(\"data_ov002_0210d9a8\"); auto &data_ov002_0210d9a8 = hostfix_data_ov002_0210d9a8_5;"
+  ]
+ ],
+ "src/game/actors/d_a_demo.cpp": [
+  [
+   3738,
+   "StaffRollCue data_ov002_02110f34[13] = {",
+   "StaffRollCue hostfix_data_ov002_02110f34_1[13] __asm__(\"data_ov002_02110f34\") = {"
+  ],
+  [
+   3761,
+   "StaffRollStep data_ov002_02110e4c[3] = {&StaffRoll::func_ov002_020f378c,",
+   "StaffRollStep hostfix_data_ov002_02110e4c_2[3] __asm__(\"data_ov002_02110e4c\") = {&StaffRoll::func_ov002_020f378c,"
+  ],
+  [
+   3769,
+   "StaffRollStep data_ov002_02110ebc[6] = {",
+   "StaffRollStep hostfix_data_ov002_02110ebc_3[6] __asm__(\"data_ov002_02110ebc\") = {"
+  ]
+ ],
+ "src/game/actors/d_a_gmch.cpp": [
+  [
+   618,
+   "extern int data_0209e650[];",
+   "    extern int hostfix_data_0209e650_1[] __asm__(\"data_0209e650\"); auto &data_0209e650 = hostfix_data_0209e650_1;"
+  ],
+  [
+   673,
+   "extern int data_0209e650[];",
+   "    extern int hostfix_data_0209e650_2[] __asm__(\"data_0209e650\"); auto &data_0209e650 = hostfix_data_0209e650_2;"
+  ]
+ ],
+ "src/game/actors/d_a_mip.cpp": [
+  [
+   1032,
+   "extern int data_020a0e68[];",
+   "    extern int hostfix_data_020a0e68_1[] __asm__(\"data_020a0e68\"); auto &data_020a0e68 = hostfix_data_020a0e68_1;"
+  ],
+  [
+   1170,
+   "extern int data_020a0e68;",
+   "    extern int hostfix_data_020a0e68_2 __asm__(\"data_020a0e68\"); auto &data_020a0e68 = hostfix_data_020a0e68_2;"
+  ]
+ ],
+ "src/game/actors/d_a_mky.cpp": [
+  [
+   175,
+   "extern int gMonkeyRunAnimationFile[];",
+   "    extern int hostfix_gMonkeyRunAnimationFile_25[] __asm__(\"gMonkeyRunAnimationFile\"); auto &gMonkeyRunAnimationFile = hostfix_gMonkeyRunAnimationFile_25;"
+  ],
+  [
+   183,
+   "extern int data_ov030_02115cf0[];",
+   "    extern int hostfix_data_ov030_02115cf0_20[] __asm__(\"data_ov030_02115cf0\"); auto &data_ov030_02115cf0 = hostfix_data_ov030_02115cf0_20;"
+  ],
+  [
+   184,
+   "extern int gMonkeyWait2AnimationFile[];",
+   "    extern int hostfix_gMonkeyWait2AnimationFile_23[] __asm__(\"gMonkeyWait2AnimationFile\"); auto &gMonkeyWait2AnimationFile = hostfix_gMonkeyWait2AnimationFile_23;"
+  ],
+  [
+   185,
+   "extern int gMonkeyWait3AnimationFile[];",
+   "    extern int hostfix_gMonkeyWait3AnimationFile_24[] __asm__(\"gMonkeyWait3AnimationFile\"); auto &gMonkeyWait3AnimationFile = hostfix_gMonkeyWait3AnimationFile_24;"
+  ],
+  [
+   203,
+   "extern int data_ov030_02115cf0[];",
+   "    extern int hostfix_data_ov030_02115cf0_9[] __asm__(\"data_ov030_02115cf0\"); auto &data_ov030_02115cf0 = hostfix_data_ov030_02115cf0_9;"
+  ],
+  [
+   204,
+   "extern int gMonkeyWait2AnimationFile[];",
+   "    extern int hostfix_gMonkeyWait2AnimationFile_15[] __asm__(\"gMonkeyWait2AnimationFile\"); auto &gMonkeyWait2AnimationFile = hostfix_gMonkeyWait2AnimationFile_15;"
+  ],
+  [
+   205,
+   "extern int gMonkeyWait3AnimationFile[];",
+   "    extern int hostfix_gMonkeyWait3AnimationFile_16[] __asm__(\"gMonkeyWait3AnimationFile\"); auto &gMonkeyWait3AnimationFile = hostfix_gMonkeyWait3AnimationFile_16;"
+  ],
+  [
+   206,
+   "extern int gMonkeyWait4AnimationFile[];",
+   "    extern int hostfix_gMonkeyWait4AnimationFile_17[] __asm__(\"gMonkeyWait4AnimationFile\"); auto &gMonkeyWait4AnimationFile = hostfix_gMonkeyWait4AnimationFile_17;"
+  ],
+  [
+   369,
+   "extern char data_ov030_02115ddc[];",
+   "    extern char hostfix_data_ov030_02115ddc_19[] __asm__(\"data_ov030_02115ddc\"); auto &data_ov030_02115ddc = hostfix_data_ov030_02115ddc_19;"
+  ],
+  [
+   450,
+   "extern struct S gMonkeyRunAnimationFile;",
+   "    extern char hostfix_gMonkeyRunAnimationFile_1[] __asm__(\"gMonkeyRunAnimationFile\"); auto &gMonkeyRunAnimationFile = *(struct S *)hostfix_gMonkeyRunAnimationFile_1;"
+  ],
+  [
+   495,
+   "extern void *gMonkeyWait2AnimationFile[];",
+   "    extern void *hostfix_gMonkeyWait2AnimationFile_2[] __asm__(\"gMonkeyWait2AnimationFile\"); auto &gMonkeyWait2AnimationFile = hostfix_gMonkeyWait2AnimationFile_2;"
+  ],
+  [
+   496,
+   "extern void *gMonkeyWait3AnimationFile[];",
+   "    extern void *hostfix_gMonkeyWait3AnimationFile_3[] __asm__(\"gMonkeyWait3AnimationFile\"); auto &gMonkeyWait3AnimationFile = hostfix_gMonkeyWait3AnimationFile_3;"
+  ],
+  [
+   497,
+   "extern void *gMonkeyJumpStAnimationFile[];",
+   "    extern void *hostfix_gMonkeyJumpStAnimationFile_21[] __asm__(\"gMonkeyJumpStAnimationFile\"); auto &gMonkeyJumpStAnimationFile = hostfix_gMonkeyJumpStAnimationFile_21;"
+  ],
+  [
+   498,
+   "extern void *gMonkeyJumpEdAnimationFile[];",
+   "    extern void *hostfix_gMonkeyJumpEdAnimationFile_12[] __asm__(\"gMonkeyJumpEdAnimationFile\"); auto &gMonkeyJumpEdAnimationFile = hostfix_gMonkeyJumpEdAnimationFile_12;"
+  ],
+  [
+   499,
+   "extern void *gMonkeyRunAnimationFile[];",
+   "    extern void *hostfix_gMonkeyRunAnimationFile_4[] __asm__(\"gMonkeyRunAnimationFile\"); auto &gMonkeyRunAnimationFile = hostfix_gMonkeyRunAnimationFile_4;"
+  ],
+  [
+   643,
+   "extern struct G gMonkeyRunAnimationFile;",
+   "    extern char hostfix_gMonkeyRunAnimationFile_5[] __asm__(\"gMonkeyRunAnimationFile\"); auto &gMonkeyRunAnimationFile = *(struct G *)hostfix_gMonkeyRunAnimationFile_5;"
+  ],
+  [
+   687,
+   "extern void *gMonkeyJumpStAnimationFile[];",
+   "    extern void *hostfix_gMonkeyJumpStAnimationFile_11[] __asm__(\"gMonkeyJumpStAnimationFile\"); auto &gMonkeyJumpStAnimationFile = hostfix_gMonkeyJumpStAnimationFile_11;"
+  ],
+  [
+   995,
+   "extern int gMonkeyHoldAnimationFile[];",
+   "    extern int hostfix_gMonkeyHoldAnimationFile_10[] __asm__(\"gMonkeyHoldAnimationFile\"); auto &gMonkeyHoldAnimationFile = hostfix_gMonkeyHoldAnimationFile_10;"
+  ],
+  [
+   1173,
+   "extern char gMonkeyHoldAnimationFile[];",
+   "    extern char hostfix_gMonkeyHoldAnimationFile_6[] __asm__(\"gMonkeyHoldAnimationFile\"); auto &gMonkeyHoldAnimationFile = hostfix_gMonkeyHoldAnimationFile_6;"
+  ],
+  [
+   1197,
+   "extern int gMonkeyRunAnimationFile[];",
+   "    extern int hostfix_gMonkeyRunAnimationFile_22[] __asm__(\"gMonkeyRunAnimationFile\"); auto &gMonkeyRunAnimationFile = hostfix_gMonkeyRunAnimationFile_22;"
+  ],
+  [
+   1218,
+   "extern void *gMonkeyJumpStAnimationFile;",
+   "    extern void *hostfix_gMonkeyJumpStAnimationFile_7 __asm__(\"gMonkeyJumpStAnimationFile\"); auto &gMonkeyJumpStAnimationFile = hostfix_gMonkeyJumpStAnimationFile_7;"
+  ],
+  [
+   1252,
+   "extern void *gMonkeyRunAnimationFile;",
+   "    extern void *hostfix_gMonkeyRunAnimationFile_8 __asm__(\"gMonkeyRunAnimationFile\"); auto &gMonkeyRunAnimationFile = hostfix_gMonkeyRunAnimationFile_8;"
+  ],
+  [
+   1338,
+   "extern int gMonkeyRunAnimationFile[];",
+   "    extern int hostfix_gMonkeyRunAnimationFile_13[] __asm__(\"gMonkeyRunAnimationFile\"); auto &gMonkeyRunAnimationFile = hostfix_gMonkeyRunAnimationFile_13;"
+  ],
+  [
+   1380,
+   "extern StateFunctions data_ov030_02115e0c[];",
+   "    extern StateFunctions hostfix_data_ov030_02115e0c_18[] __asm__(\"data_ov030_02115e0c\"); auto &data_ov030_02115e0c = hostfix_data_ov030_02115e0c_18;"
+  ],
+  [
+   1581,
+   "MkyAnimFilePtr data_ov030_02115cf0(ASSET_MONKEY_WAIT1_BCA);",
+   "#undef data_ov030_02115cf0\nMkyAnimFilePtr hostfix_data_ov030_02115cf0_14 __asm__(\"data_ov030_02115cf0\")(ASSET_MONKEY_WAIT1_BCA);\n#define data_ov030_02115cf0 hostfix_data_ov030_02115cf0_14"
+  ],
+  [
+   1586,
+   "/* Eleven {enter, update} pairs. Brace-init is what makes __sinit copy the",
+   "/* Eleven {enter, update} pairs. Brace-init is what makes __sinit copy the\n#undef data_ov030_02115cf0"
+  ]
+ ],
+ "src/game/actors/d_a_onms.cpp": [
+  [
+   111,
+   "s16 FX_SinCosTable_[];",
+   "extern s16 FX_SinCosTable_[];"
+  ]
+ ],
+ "src/game/actors/d_a_propeller_heyho.cpp": [
+  [
+   429,
+   "extern daPropeller_Heyho_c::State data_ov070_0212359c;",
+   "#undef data_ov070_0212359c\nextern daPropeller_Heyho_c::State hostfix_data_ov070_0212359c_1 __asm__(\"data_ov070_0212359c\");\n#define data_ov070_0212359c hostfix_data_ov070_0212359c_1"
+  ],
+  [
+   492,
+   "}",
+   "}\n#undef data_ov070_0212359c"
+  ],
+  [
+   523,
+   "extern daPropeller_Heyho_c::State data_ov070_0212359c;",
+   "#undef data_ov070_0212359c\nextern daPropeller_Heyho_c::State hostfix_data_ov070_0212359c_2 __asm__(\"data_ov070_0212359c\");\n#define data_ov070_0212359c hostfix_data_ov070_0212359c_2"
+  ],
+  [
+   524,
+   "extern daPropeller_Heyho_c::State data_ov070_021235cc;",
+   "#undef data_ov070_021235cc\nextern daPropeller_Heyho_c::State hostfix_data_ov070_021235cc_3 __asm__(\"data_ov070_021235cc\");\n#define data_ov070_021235cc hostfix_data_ov070_021235cc_3"
+  ],
+  [
+   619,
+   "}",
+   "}\n#undef data_ov070_0212359c\n#undef data_ov070_021235cc"
+  ],
+  [
+   649,
+   "extern daPropeller_Heyho_c::State data_ov070_0212359c;",
+   "#undef data_ov070_0212359c\nextern daPropeller_Heyho_c::State hostfix_data_ov070_0212359c_4 __asm__(\"data_ov070_0212359c\");\n#define data_ov070_0212359c hostfix_data_ov070_0212359c_4"
+  ],
+  [
+   706,
+   "}",
+   "    }\n#undef data_ov070_0212359c"
+  ],
+  [
+   804,
+   "extern daPropeller_Heyho_c::State data_ov070_0212359c;",
+   "#undef data_ov070_0212359c\nextern daPropeller_Heyho_c::State hostfix_data_ov070_0212359c_5 __asm__(\"data_ov070_0212359c\");\n#define data_ov070_0212359c hostfix_data_ov070_0212359c_5"
+  ],
+  [
+   818,
+   "}",
+   "    }\n#undef data_ov070_0212359c"
+  ],
+  [
+   844,
+   "extern daPropeller_Heyho_c::State data_ov070_0212359c;",
+   "#undef data_ov070_0212359c\nextern daPropeller_Heyho_c::State hostfix_data_ov070_0212359c_6 __asm__(\"data_ov070_0212359c\");\n#define data_ov070_0212359c hostfix_data_ov070_0212359c_6"
+  ],
+  [
+   874,
+   "}",
+   "    }\n#undef data_ov070_0212359c"
+  ]
+ ],
+ "src/game/player/d_a_ply_methods.cpp": [
+  [
+   961,
+   "extern char data_0209f49c[];",
+   "    extern char hostfix_data_0209f49c_1[] __asm__(\"data_0209f49c\"); auto &data_0209f49c = hostfix_data_0209f49c_1;"
+  ],
+  [
+   1171,
+   "extern void func_ov002_020d5cec(void);",
+   "    extern void hostfix_func_ov002_020d5cec_142(void) __asm__(\"func_ov002_020d5cec\"); auto &func_ov002_020d5cec = hostfix_func_ov002_020d5cec_142;"
+  ],
+  [
+   1332,
+   "extern char *gCamera;",
+   "    extern char *hostfix_gCamera_2 __asm__(\"gCamera\"); auto &gCamera = hostfix_gCamera_2;"
+  ],
+  [
+   1447,
+   "extern char data_ov002_02110804[];",
+   "    extern char hostfix_data_ov002_02110804_255[] __asm__(\"data_ov002_02110804\"); auto &data_ov002_02110804 = hostfix_data_ov002_02110804_255;"
+  ],
+  [
+   1887,
+   "extern struct Entry18 data_0209f4a0[];",
+   "    extern struct Entry18 hostfix_data_0209f4a0_3[] __asm__(\"data_0209f4a0\"); auto &data_0209f4a0 = hostfix_data_0209f4a0_3;"
+  ],
+  [
+   1957,
+   "extern dCamera_c *gCamera;",
+   "    extern dCamera_c *hostfix_gCamera_4 __asm__(\"gCamera\"); auto &gCamera = hostfix_gCamera_4;"
+  ],
+  [
+   2026,
+   "extern void Vec3_RotateYAndTranslate(void*, void*, short angle, void*);",
+   "    extern void hostfix_Vec3_RotateYAndTranslate_5(void*, void*, short angle, void*) __asm__(\"Vec3_RotateYAndTranslate\"); auto &Vec3_RotateYAndTranslate = hostfix_Vec3_RotateYAndTranslate_5;"
+  ],
+  [
+   2326,
+   "extern int Vec3_HorzAngle(const Vector3 *v0, const Vector3 *v1);",
+   "    extern int hostfix_Vec3_HorzAngle_6(const Vector3 *v0, const Vector3 *v1) __asm__(\"Vec3_HorzAngle\"); auto &Vec3_HorzAngle = hostfix_Vec3_HorzAngle_6;"
+  ],
+  [
+   2431,
+   "extern int Vec3_HorzLen(void*);",
+   "    extern int hostfix_Vec3_HorzLen_7(void*) __asm__(\"Vec3_HorzLen\"); auto &Vec3_HorzLen = hostfix_Vec3_HorzLen_7;"
+  ],
+  [
+   2530,
+   "extern int Vec3_HorzLen(void*);",
+   "    extern int hostfix_Vec3_HorzLen_8(void*) __asm__(\"Vec3_HorzLen\"); auto &Vec3_HorzLen = hostfix_Vec3_HorzLen_8;"
+  ],
+  [
+   2531,
+   "extern void ApproachAngle(void*, short target, int divisor, int band, int maxStep);",
+   "    extern void hostfix_ApproachAngle_9(void*, short target, int divisor, int band, int maxStep) __asm__(\"ApproachAngle\"); auto &ApproachAngle = hostfix_ApproachAngle_9;"
+  ],
+  [
+   2532,
+   "extern short data_0209f4a0[];",
+   "    extern short hostfix_data_0209f4a0_10[] __asm__(\"data_0209f4a0\"); auto &data_0209f4a0 = hostfix_data_0209f4a0_10;"
+  ],
+  [
+   3081,
+   "extern s16 data_0209f4a0[];",
+   "    extern s16 hostfix_data_0209f4a0_11[] __asm__(\"data_0209f4a0\"); auto &data_0209f4a0 = hostfix_data_0209f4a0_11;"
+  ],
+  [
+   3124,
+   "extern int func_ov002_020cf700(void*);",
+   "    extern int hostfix_func_ov002_020cf700_80(void*) __asm__(\"func_ov002_020cf700\"); auto &func_ov002_020cf700 = hostfix_func_ov002_020cf700_80;"
+  ],
+  [
+   3180,
+   "extern void Vec3_RotateYAndTranslate(void*, const Vector3 *origin, int angle, const Vector3 *offset);",
+   "    extern void hostfix_Vec3_RotateYAndTranslate_12(void*, const Vector3 *origin, int angle, const Vector3 *offset) __asm__(\"Vec3_RotateYAndTranslate\"); auto &Vec3_RotateYAndTranslate = hostfix_Vec3_RotateYAndTranslate_12;"
+  ],
+  [
+   3843,
+   "extern void Vec3_RotateYAndTranslate(void *, void *, int ang, void *);",
+   "    extern void hostfix_Vec3_RotateYAndTranslate_13(void *, void *, int ang, void *) __asm__(\"Vec3_RotateYAndTranslate\"); auto &Vec3_RotateYAndTranslate = hostfix_Vec3_RotateYAndTranslate_13;"
+  ],
+  [
+   3865,
+   "extern int Vec3_HorzLen(void*);",
+   "    extern int hostfix_Vec3_HorzLen_14(void*) __asm__(\"Vec3_HorzLen\"); auto &Vec3_HorzLen = hostfix_Vec3_HorzLen_14;"
+  ],
+  [
+   4094,
+   "extern void func_ov002_020d2e74(void*);",
+   "    extern void hostfix_func_ov002_020d2e74_113(void*) __asm__(\"func_ov002_020d2e74\"); auto &func_ov002_020d2e74 = hostfix_func_ov002_020d2e74_113;"
+  ],
+  [
+   4158,
+   "extern char *gCamera;",
+   "    extern char *hostfix_gCamera_15 __asm__(\"gCamera\"); auto &gCamera = hostfix_gCamera_15;"
+  ],
+  [
+   4188,
+   "extern int *gCamera;",
+   "    extern int *hostfix_gCamera_16 __asm__(\"gCamera\"); auto &gCamera = hostfix_gCamera_16;"
+  ],
+  [
+   4316,
+   "extern void Vec3_RotateYAndTranslate(void*, void*, short angle, void*);",
+   "    extern void hostfix_Vec3_RotateYAndTranslate_17(void*, void*, short angle, void*) __asm__(\"Vec3_RotateYAndTranslate\"); auto &Vec3_RotateYAndTranslate = hostfix_Vec3_RotateYAndTranslate_17;"
+  ],
+  [
+   4317,
+   "extern void func_02012694(unsigned int id, const Vector3 *v);",
+   "    extern void hostfix_func_02012694_18(unsigned int id, const Vector3 *v) __asm__(\"func_02012694\"); auto &func_02012694 = hostfix_func_02012694_18;"
+  ],
+  [
+   4415,
+   "extern u32 gNextActorUpdateMask;",
+   "    extern u32 hostfix_gNextActorUpdateMask_19 __asm__(\"gNextActorUpdateMask\"); auto &gNextActorUpdateMask = hostfix_gNextActorUpdateMask_19;"
+  ],
+  [
+   4416,
+   "extern char *gCamera;",
+   "    extern char *hostfix_gCamera_20 __asm__(\"gCamera\"); auto &gCamera = hostfix_gCamera_20;"
+  ],
+  [
+   4437,
+   "extern short Vec3_HorzAngle(const void *v0, const void *v1);",
+   "    extern short hostfix_Vec3_HorzAngle_21(const void *v0, const void *v1) __asm__(\"Vec3_HorzAngle\"); auto &Vec3_HorzAngle = hostfix_Vec3_HorzAngle_21;"
+  ],
+  [
+   4438,
+   "extern int ApproachAngle(void*, short targetAngle, short invFactor, short maxDelta, short minDelta);",
+   "    extern int hostfix_ApproachAngle_22(void*, short targetAngle, short invFactor, short maxDelta, short minDelta) __asm__(\"ApproachAngle\"); auto &ApproachAngle = hostfix_ApproachAngle_22;"
+  ],
+  [
+   4467,
+   "extern void func_0201f32c(s16 a);",
+   "    extern void hostfix_func_0201f32c_23(s16 a) __asm__(\"func_0201f32c\"); auto &func_0201f32c = hostfix_func_0201f32c_23;"
+  ],
+  [
+   4469,
+   "extern char *gCamera;",
+   "    extern char *hostfix_gCamera_24 __asm__(\"gCamera\"); auto &gCamera = hostfix_gCamera_24;"
+  ],
+  [
+   4599,
+   "extern void Vec3_RotateYAndTranslate(void*, const Vector3 *in, int angle, const Vector3 *src);",
+   "    extern void hostfix_Vec3_RotateYAndTranslate_25(void*, const Vector3 *in, int angle, const Vector3 *src) __asm__(\"Vec3_RotateYAndTranslate\"); auto &Vec3_RotateYAndTranslate = hostfix_Vec3_RotateYAndTranslate_25;"
+  ],
+  [
+   4714,
+   "extern u8 data_0209f49e[];",
+   "    extern u8 hostfix_data_0209f49e_26[] __asm__(\"data_0209f49e\"); auto &data_0209f49e = hostfix_data_0209f49e_26;"
+  ],
+  [
+   4794,
+   "extern u16 data_0209f49e[];",
+   "    extern u16 hostfix_data_0209f49e_27[] __asm__(\"data_0209f49e\"); auto &data_0209f49e = hostfix_data_0209f49e_27;"
+  ],
+  [
+   4931,
+   "extern void Vec3_RotateYAndTranslate(void*, void*, s16 angle, void*);",
+   "    extern void hostfix_Vec3_RotateYAndTranslate_28(void*, void*, s16 angle, void*) __asm__(\"Vec3_RotateYAndTranslate\"); auto &Vec3_RotateYAndTranslate = hostfix_Vec3_RotateYAndTranslate_28;"
+  ],
+  [
+   5024,
+   "extern int func_ov002_020d5cec(void *);",
+   "    extern int hostfix_func_ov002_020d5cec_29(void *) __asm__(\"func_ov002_020d5cec\"); auto &func_ov002_020d5cec = hostfix_func_ov002_020d5cec_29;"
+  ],
+  [
+   5233,
+   "extern char *gCamera;",
+   "    extern char *hostfix_gCamera_30 __asm__(\"gCamera\"); auto &gCamera = hostfix_gCamera_30;"
+  ],
+  [
+   5603,
+   "extern dCamera_c *gCamera;",
+   "    extern dCamera_c *hostfix_gCamera_31 __asm__(\"gCamera\"); auto &gCamera = hostfix_gCamera_31;"
+  ],
+  [
+   5694,
+   "extern void *gCamera[];",
+   "    extern void *hostfix_gCamera_32[] __asm__(\"gCamera\"); auto &gCamera = hostfix_gCamera_32;"
+  ],
+  [
+   5756,
+   "extern dCamera_c *gCamera;",
+   "    extern dCamera_c *hostfix_gCamera_33 __asm__(\"gCamera\"); auto &gCamera = hostfix_gCamera_33;"
+  ],
+  [
+   5980,
+   "extern u8 gPrevReturnState;",
+   "    extern u8 hostfix_gPrevReturnState_34 __asm__(\"gPrevReturnState\"); auto &gPrevReturnState = hostfix_gPrevReturnState_34;"
+  ],
+  [
+   6055,
+   "extern u8 gPrevReturnState;",
+   "    extern u8 hostfix_gPrevReturnState_35 __asm__(\"gPrevReturnState\"); auto &gPrevReturnState = hostfix_gPrevReturnState_35;"
+  ],
+  [
+   6188,
+   "extern u8 gPrevReturnState;",
+   "    extern u8 hostfix_gPrevReturnState_36 __asm__(\"gPrevReturnState\"); auto &gPrevReturnState = hostfix_gPrevReturnState_36;"
+  ],
+  [
+   6211,
+   "extern unsigned char gPrevReturnState;",
+   "    extern unsigned char hostfix_gPrevReturnState_37 __asm__(\"gPrevReturnState\"); auto &gPrevReturnState = hostfix_gPrevReturnState_37;"
+  ],
+  [
+   6289,
+   "extern dCamera_c *gCamera;",
+   "    extern dCamera_c *hostfix_gCamera_38 __asm__(\"gCamera\"); auto &gCamera = hostfix_gCamera_38;"
+  ],
+  [
+   6623,
+   "extern void Vec3_RotateYAndTranslate(void*, const Vector3*, int, const Vector3*);",
+   "    extern void hostfix_Vec3_RotateYAndTranslate_39(void*, const Vector3*, int, const Vector3*) __asm__(\"Vec3_RotateYAndTranslate\"); auto &Vec3_RotateYAndTranslate = hostfix_Vec3_RotateYAndTranslate_39;"
+  ],
+  [
+   6656,
+   "extern void Vec3_RotateYAndTranslate(void*, void*, int, void*);",
+   "    extern void hostfix_Vec3_RotateYAndTranslate_40(void*, void*, int, void*) __asm__(\"Vec3_RotateYAndTranslate\"); auto &Vec3_RotateYAndTranslate = hostfix_Vec3_RotateYAndTranslate_40;"
+  ],
+  [
+   7079,
+   "extern void *gCamera[];",
+   "    extern void *hostfix_gCamera_41[] __asm__(\"gCamera\"); auto &gCamera = hostfix_gCamera_41;"
+  ],
+  [
+   7488,
+   "extern void Vec3_RotateYAndTranslate(void*, void*, short angle, void*);",
+   "    extern void hostfix_Vec3_RotateYAndTranslate_42(void*, void*, short angle, void*) __asm__(\"Vec3_RotateYAndTranslate\"); auto &Vec3_RotateYAndTranslate = hostfix_Vec3_RotateYAndTranslate_42;"
+  ],
+  [
+   7489,
+   "extern short Vec3_HorzAngle(const void *v0, const void *v1);",
+   "    extern short hostfix_Vec3_HorzAngle_43(const void *v0, const void *v1) __asm__(\"Vec3_HorzAngle\"); auto &Vec3_HorzAngle = hostfix_Vec3_HorzAngle_43;"
+  ],
+  [
+   7573,
+   "extern char data_0209f49c[];",
+   "    extern char hostfix_data_0209f49c_44[] __asm__(\"data_0209f49c\"); auto &data_0209f49c = hostfix_data_0209f49c_44;"
+  ],
+  [
+   7574,
+   "extern char data_020a0e5a[];",
+   "    extern char hostfix_data_020a0e5a_45[] __asm__(\"data_020a0e5a\"); auto &data_020a0e5a = hostfix_data_020a0e5a_45;"
+  ],
+  [
+   7629,
+   "extern u8 data_0209f49e[];",
+   "    extern u8 hostfix_data_0209f49e_46[] __asm__(\"data_0209f49e\"); auto &data_0209f49e = hostfix_data_0209f49e_46;"
+  ],
+  [
+   7630,
+   "extern dCamera_c *gCamera;",
+   "    extern dCamera_c *hostfix_gCamera_47 __asm__(\"gCamera\"); auto &gCamera = hostfix_gCamera_47;"
+  ],
+  [
+   7837,
+   "extern dCamera_c *gCamera;",
+   "    extern dCamera_c *hostfix_gCamera_48 __asm__(\"gCamera\"); auto &gCamera = hostfix_gCamera_48;"
+  ],
+  [
+   7921,
+   "extern u16 data_0209f49c[];",
+   "    extern u16 hostfix_data_0209f49c_49[] __asm__(\"data_0209f49c\"); auto &data_0209f49c = hostfix_data_0209f49c_49;"
+  ],
+  [
+   7922,
+   "extern u16 data_0209f49e[];",
+   "    extern u16 hostfix_data_0209f49e_50[] __asm__(\"data_0209f49e\"); auto &data_0209f49e = hostfix_data_0209f49e_50;"
+  ],
+  [
+   7971,
+   "extern struct CameraRaw *gCamera;",
+   "    extern struct CameraRaw *hostfix_gCamera_51 __asm__(\"gCamera\"); auto &gCamera = hostfix_gCamera_51;"
+  ],
+  [
+   8073,
+   "extern void Vec3_RotateYAndTranslate(void *, void *, s16 angle, void *);",
+   "    extern void hostfix_Vec3_RotateYAndTranslate_52(void *, void *, s16 angle, void *) __asm__(\"Vec3_RotateYAndTranslate\"); auto &Vec3_RotateYAndTranslate = hostfix_Vec3_RotateYAndTranslate_52;"
+  ],
+  [
+   8074,
+   "extern void ApproachAngle(void *, s16 target, s32 divisor, s32 band, s32 maxStep);",
+   "    extern void hostfix_ApproachAngle_53(void *, s16 target, s32 divisor, s32 band, s32 maxStep) __asm__(\"ApproachAngle\"); auto &ApproachAngle = hostfix_ApproachAngle_53;"
+  ],
+  [
+   8076,
+   "extern u16 data_0209f49e[];",
+   "    extern u16 hostfix_data_0209f49e_54[] __asm__(\"data_0209f49e\"); auto &data_0209f49e = hostfix_data_0209f49e_54;"
+  ],
+  [
+   8077,
+   "extern u16 data_0209f49c[];",
+   "    extern u16 hostfix_data_0209f49c_55[] __asm__(\"data_0209f49c\"); auto &data_0209f49c = hostfix_data_0209f49c_55;"
+  ],
+  [
+   8078,
+   "extern u8 data_0209f4ac[];",
+   "    extern u8 hostfix_data_0209f4ac_56[] __asm__(\"data_0209f4ac\"); auto &data_0209f4ac = hostfix_data_0209f4ac_56;"
+  ],
+  [
+   8462,
+   "extern void ApproachAngle(void*, short target, int divisor, int band, int maxStep);",
+   "    extern void hostfix_ApproachAngle_57(void*, short target, int divisor, int band, int maxStep) __asm__(\"ApproachAngle\"); auto &ApproachAngle = hostfix_ApproachAngle_57;"
+  ],
+  [
+   8463,
+   "extern s16 data_0209f4a0[];",
+   "    extern s16 hostfix_data_0209f4a0_58[] __asm__(\"data_0209f4a0\"); auto &data_0209f4a0 = hostfix_data_0209f4a0_58;"
+  ],
+  [
+   8464,
+   "extern u16 data_0209f49e[];",
+   "    extern u16 hostfix_data_0209f49e_59[] __asm__(\"data_0209f49e\"); auto &data_0209f49e = hostfix_data_0209f49e_59;"
+  ],
+  [
+   8465,
+   "extern u16 data_0209f49c[];",
+   "    extern u16 hostfix_data_0209f49c_60[] __asm__(\"data_0209f49c\"); auto &data_0209f49c = hostfix_data_0209f49c_60;"
+  ],
+  [
+   8578,
+   "extern s32 ApproachAngle(void*, s16 from, s16 start, s16 speed, s16 max);",
+   "    extern s32 hostfix_ApproachAngle_61(void*, s16 from, s16 start, s16 speed, s16 max) __asm__(\"ApproachAngle\"); auto &ApproachAngle = hostfix_ApproachAngle_61;"
+  ],
+  [
+   8656,
+   "extern int gCamera[];",
+   "    extern int hostfix_gCamera_62[] __asm__(\"gCamera\"); auto &gCamera = hostfix_gCamera_62;"
+  ],
+  [
+   8688,
+   "extern int func_ov002_020eeca8(void*, void*);",
+   "    extern int hostfix_func_ov002_020eeca8_63(void*, void*) __asm__(\"func_ov002_020eeca8\"); auto &func_ov002_020eeca8 = hostfix_func_ov002_020eeca8_63;"
+  ],
+  [
+   8689,
+   "extern void ApproachAngle(void*, int target, int a, int b, int d);",
+   "    extern void hostfix_ApproachAngle_64(void*, int target, int a, int b, int d) __asm__(\"ApproachAngle\"); auto &ApproachAngle = hostfix_ApproachAngle_64;"
+  ],
+  [
+   8690,
+   "extern struct S18b2 data_0209f4a0[];",
+   "    extern struct S18b2 hostfix_data_0209f4a0_65[] __asm__(\"data_0209f4a0\"); auto &data_0209f4a0 = hostfix_data_0209f4a0_65;"
+  ],
+  [
+   8777,
+   "extern void ApproachAngle(void*, short, int, int, int);",
+   "    extern void hostfix_ApproachAngle_66(void*, short, int, int, int) __asm__(\"ApproachAngle\"); auto &ApproachAngle = hostfix_ApproachAngle_66;"
+  ],
+  [
+   8780,
+   "extern unsigned char data_0209f49e;",
+   "    extern unsigned char hostfix_data_0209f49e_67 __asm__(\"data_0209f49e\"); auto &data_0209f49e = hostfix_data_0209f49e_67;"
+  ],
+  [
+   8781,
+   "extern short data_0209f4a0;",
+   "    extern short hostfix_data_0209f4a0_68 __asm__(\"data_0209f4a0\"); auto &data_0209f4a0 = hostfix_data_0209f4a0_68;"
+  ],
+  [
+   8782,
+   "extern void func_ov002_020cd190(void*);",
+   "    extern void hostfix_func_ov002_020cd190_69(void*) __asm__(\"func_ov002_020cd190\"); auto &func_ov002_020cd190 = hostfix_func_ov002_020cd190_69;"
+  ],
+  [
+   8881,
+   "extern void func_ov002_020cd190(void*);",
+   "    extern void hostfix_func_ov002_020cd190_256(void*) __asm__(\"func_ov002_020cd190\"); auto &func_ov002_020cd190 = hostfix_func_ov002_020cd190_256;"
+  ],
+  [
+   9073,
+   "extern void Vec3_RotateYAndTranslate(void*, void*, short, void*);",
+   "    extern void hostfix_Vec3_RotateYAndTranslate_70(void*, void*, short, void*) __asm__(\"Vec3_RotateYAndTranslate\"); auto &Vec3_RotateYAndTranslate = hostfix_Vec3_RotateYAndTranslate_70;"
+  ],
+  [
+   9336,
+   "extern struct S18b data_0209f49e[];",
+   "    extern struct S18b hostfix_data_0209f49e_71[] __asm__(\"data_0209f49e\"); auto &data_0209f49e = hostfix_data_0209f49e_71;"
+  ],
+  [
+   9401,
+   "extern int gCamera[];",
+   "    extern int hostfix_gCamera_72[] __asm__(\"gCamera\"); auto &gCamera = hostfix_gCamera_72;"
+  ],
+  [
+   9594,
+   "extern struct CameraRaw *gCamera;",
+   "    extern struct CameraRaw *hostfix_gCamera_73 __asm__(\"gCamera\"); auto &gCamera = hostfix_gCamera_73;"
+  ],
+  [
+   9794,
+   "extern dCamera_c *gCamera;",
+   "    extern dCamera_c *hostfix_gCamera_74 __asm__(\"gCamera\"); auto &gCamera = hostfix_gCamera_74;"
+  ],
+  [
+   9825,
+   "extern int ApproachAngle(void *, int, int, int, int);",
+   "    extern int hostfix_ApproachAngle_75(void *, int, int, int, int) __asm__(\"ApproachAngle\"); auto &ApproachAngle = hostfix_ApproachAngle_75;"
+  ],
+  [
+   9826,
+   "extern short data_0209f4a0[];",
+   "    extern short hostfix_data_0209f4a0_76[] __asm__(\"data_0209f4a0\"); auto &data_0209f4a0 = hostfix_data_0209f4a0_76;"
+  ],
+  [
+   9845,
+   "extern u16 data_0209f49c[];",
+   "    extern u16 hostfix_data_0209f49c_77[] __asm__(\"data_0209f49c\"); auto &data_0209f49c = hostfix_data_0209f49c_77;"
+  ],
+  [
+   9846,
+   "extern u16 data_0209f49e[];",
+   "    extern u16 hostfix_data_0209f49e_78[] __asm__(\"data_0209f49e\"); auto &data_0209f49e = hostfix_data_0209f49e_78;"
+  ],
+  [
+   9847,
+   "extern s16 data_0209f4a0[];",
+   "    extern s16 hostfix_data_0209f4a0_79[] __asm__(\"data_0209f4a0\"); auto &data_0209f4a0 = hostfix_data_0209f4a0_79;"
+  ],
+  [
+   9944,
+   "extern int func_ov002_020cf700(void*);",
+   "    extern int hostfix_func_ov002_020cf700_257(void*) __asm__(\"func_ov002_020cf700\"); auto &func_ov002_020cf700 = hostfix_func_ov002_020cf700_257;"
+  ],
+  [
+   9953,
+   "extern s16 data_0209f4a0[];",
+   "    extern s16 hostfix_data_0209f4a0_81[] __asm__(\"data_0209f4a0\"); auto &data_0209f4a0 = hostfix_data_0209f4a0_81;"
+  ],
+  [
+   10541,
+   "extern u16 data_0209f49e[];",
+   "    extern u16 hostfix_data_0209f49e_82[] __asm__(\"data_0209f49e\"); auto &data_0209f49e = hostfix_data_0209f49e_82;"
+  ],
+  [
+   10542,
+   "extern s16 data_0209f4a0[];",
+   "    extern s16 hostfix_data_0209f4a0_83[] __asm__(\"data_0209f4a0\"); auto &data_0209f4a0 = hostfix_data_0209f4a0_83;"
+  ],
+  [
+   10647,
+   "extern unsigned char data_0209f49e[];",
+   "    extern unsigned char hostfix_data_0209f49e_84[] __asm__(\"data_0209f49e\"); auto &data_0209f49e = hostfix_data_0209f49e_84;"
+  ],
+  [
+   10698,
+   "extern void ApproachAngle(s16* cur, s16 target, int divisor, int band, int maxStep);",
+   "    extern void hostfix_ApproachAngle_85(s16* cur, s16 target, int divisor, int band, int maxStep) __asm__(\"ApproachAngle\"); auto &ApproachAngle = hostfix_ApproachAngle_85;"
+  ],
+  [
+   10699,
+   "extern s16 data_0209f4a0[];",
+   "    extern s16 hostfix_data_0209f4a0_86[] __asm__(\"data_0209f4a0\"); auto &data_0209f4a0 = hostfix_data_0209f4a0_86;"
+  ],
+  [
+   10700,
+   "extern u16 data_0209f49c[];",
+   "    extern u16 hostfix_data_0209f49c_87[] __asm__(\"data_0209f49c\"); auto &data_0209f49c = hostfix_data_0209f49c_87;"
+  ],
+  [
+   10791,
+   "extern unsigned char data_0209f49e[];",
+   "    extern unsigned char hostfix_data_0209f49e_88[] __asm__(\"data_0209f49e\"); auto &data_0209f49e = hostfix_data_0209f49e_88;"
+  ],
+  [
+   10811,
+   "extern u8 data_0209f49e[];",
+   "    extern u8 hostfix_data_0209f49e_89[] __asm__(\"data_0209f49e\"); auto &data_0209f49e = hostfix_data_0209f49e_89;"
+  ],
+  [
+   10834,
+   "extern u16 data_0209f49c[];",
+   "    extern u16 hostfix_data_0209f49c_90[] __asm__(\"data_0209f49c\"); auto &data_0209f49c = hostfix_data_0209f49c_90;"
+  ],
+  [
+   10835,
+   "extern s16 data_0209f4a0[];",
+   "    extern s16 hostfix_data_0209f4a0_91[] __asm__(\"data_0209f4a0\"); auto &data_0209f4a0 = hostfix_data_0209f4a0_91;"
+  ],
+  [
+   10903,
+   "extern unsigned char data_0209f49c[];",
+   "    extern unsigned char hostfix_data_0209f49c_92[] __asm__(\"data_0209f49c\"); auto &data_0209f49c = hostfix_data_0209f49c_92;"
+  ],
+  [
+   10927,
+   "extern void ApproachAngle(short* cur, short target, int divisor, int band, int maxStep);",
+   "    extern void hostfix_ApproachAngle_93(short* cur, short target, int divisor, int band, int maxStep) __asm__(\"ApproachAngle\"); auto &ApproachAngle = hostfix_ApproachAngle_93;"
+  ],
+  [
+   10928,
+   "extern u16 data_0209f49e[];",
+   "    extern u16 hostfix_data_0209f49e_94[] __asm__(\"data_0209f49e\"); auto &data_0209f49e = hostfix_data_0209f49e_94;"
+  ],
+  [
+   10929,
+   "extern s16 data_0209f4a0[];",
+   "    extern s16 hostfix_data_0209f4a0_95[] __asm__(\"data_0209f4a0\"); auto &data_0209f4a0 = hostfix_data_0209f4a0_95;"
+  ],
+  [
+   10930,
+   "extern u8 data_0209f4ac[];",
+   "    extern u8 hostfix_data_0209f4ac_96[] __asm__(\"data_0209f4ac\"); auto &data_0209f4ac = hostfix_data_0209f4ac_96;"
+  ],
+  [
+   10931,
+   "extern u16 data_0209f49c[];",
+   "    extern u16 hostfix_data_0209f49c_97[] __asm__(\"data_0209f49c\"); auto &data_0209f49c = hostfix_data_0209f49c_97;"
+  ],
+  [
+   11043,
+   "extern void ApproachAngle(short* cur, short target, int divisor, int band, int maxStep);",
+   "    extern void hostfix_ApproachAngle_98(short* cur, short target, int divisor, int band, int maxStep) __asm__(\"ApproachAngle\"); auto &ApproachAngle = hostfix_ApproachAngle_98;"
+  ],
+  [
+   11044,
+   "extern s16 data_0209f4a0[];",
+   "    extern s16 hostfix_data_0209f4a0_99[] __asm__(\"data_0209f4a0\"); auto &data_0209f4a0 = hostfix_data_0209f4a0_99;"
+  ],
+  [
+   11045,
+   "extern u8 data_0209f4ac[];",
+   "    extern u8 hostfix_data_0209f4ac_100[] __asm__(\"data_0209f4ac\"); auto &data_0209f4ac = hostfix_data_0209f4ac_100;"
+  ],
+  [
+   11046,
+   "extern u16 data_0209f49c[];",
+   "    extern u16 hostfix_data_0209f49c_101[] __asm__(\"data_0209f49c\"); auto &data_0209f49c = hostfix_data_0209f49c_101;"
+  ],
+  [
+   11047,
+   "extern u16 data_0209f49e[];",
+   "    extern u16 hostfix_data_0209f49e_102[] __asm__(\"data_0209f49e\"); auto &data_0209f49e = hostfix_data_0209f49e_102;"
+  ],
+  [
+   11209,
+   "extern Rec18 data_0209f4ac[];",
+   "    extern Rec18 hostfix_data_0209f4ac_103[] __asm__(\"data_0209f4ac\"); auto &data_0209f4ac = hostfix_data_0209f4ac_103;"
+  ],
+  [
+   11210,
+   "extern Rec18 data_0209f49c[];",
+   "    extern Rec18 hostfix_data_0209f49c_104[] __asm__(\"data_0209f49c\"); auto &data_0209f49c = hostfix_data_0209f49c_104;"
+  ],
+  [
+   11211,
+   "extern Rec18 data_0209f4a0[];",
+   "    extern Rec18 hostfix_data_0209f4a0_105[] __asm__(\"data_0209f4a0\"); auto &data_0209f4a0 = hostfix_data_0209f4a0_105;"
+  ],
+  [
+   11213,
+   "extern void func_0201251c(int a, int b, int c, int d);",
+   "    extern void hostfix_func_0201251c_106(int a, int b, int c, int d) __asm__(\"func_0201251c\"); auto &func_0201251c = hostfix_func_0201251c_106;"
+  ],
+  [
+   11382,
+   "extern void func_ov002_020bcdf0(void *);",
+   "    extern void hostfix_func_ov002_020bcdf0_107(void *) __asm__(\"func_ov002_020bcdf0\"); auto &func_ov002_020bcdf0 = hostfix_func_ov002_020bcdf0_107;"
+  ],
+  [
+   11383,
+   "extern void func_ov002_020d2e74(void *);",
+   "    extern void hostfix_func_ov002_020d2e74_258(void *) __asm__(\"func_ov002_020d2e74\"); auto &func_ov002_020d2e74 = hostfix_func_ov002_020d2e74_258;"
+  ],
+  [
+   11385,
+   "extern unsigned char data_0209f49c[];",
+   "    extern unsigned char hostfix_data_0209f49c_108[] __asm__(\"data_0209f49c\"); auto &data_0209f49c = hostfix_data_0209f49c_108;"
+  ],
+  [
+   11388,
+   "extern unsigned char data_0209f49e[];",
+   "    extern unsigned char hostfix_data_0209f49e_109[] __asm__(\"data_0209f49e\"); auto &data_0209f49e = hostfix_data_0209f49e_109;"
+  ],
+  [
+   11673,
+   "extern struct E18 data_0209f4a0[];",
+   "    extern struct E18 hostfix_data_0209f4a0_110[] __asm__(\"data_0209f4a0\"); auto &data_0209f4a0 = hostfix_data_0209f4a0_110;"
+  ],
+  [
+   11674,
+   "extern struct E18 data_0209f49e[];",
+   "    extern struct E18 hostfix_data_0209f49e_111[] __asm__(\"data_0209f49e\"); auto &data_0209f49e = hostfix_data_0209f49e_111;"
+  ],
+  [
+   11675,
+   "extern char *gCamera;",
+   "    extern char *hostfix_gCamera_112 __asm__(\"gCamera\"); auto &gCamera = hostfix_gCamera_112;"
+  ],
+  [
+   11696,
+   "extern void Vec3_RotateYAndTranslate(Vector3 * out, const Vector3 *base, s16 ang,",
+   "    extern void hostfix_Vec3_RotateYAndTranslate_114(Vector3 * out, const Vector3 *base, s16 ang, const Vector3 *off) __asm__(\"Vec3_RotateYAndTranslate\"); auto &Vec3_RotateYAndTranslate = hostfix_Vec3_RotateYAndTranslate_114;"
+  ],
+  [
+   11697,
+   "const Vector3 *off);",
+   ""
+  ],
+  [
+   11758,
+   "extern Entry24 data_0209f49c[];",
+   "    extern Entry24 hostfix_data_0209f49c_115[] __asm__(\"data_0209f49c\"); auto &data_0209f49c = hostfix_data_0209f49c_115;"
+  ],
+  [
+   11904,
+   "extern void ApproachAngle(s16* cur, s16 target, int divisor, int band, int maxStep);",
+   "    extern void hostfix_ApproachAngle_116(s16* cur, s16 target, int divisor, int band, int maxStep) __asm__(\"ApproachAngle\"); auto &ApproachAngle = hostfix_ApproachAngle_116;"
+  ],
+  [
+   11906,
+   "extern u16 data_0209f49e[];",
+   "    extern u16 hostfix_data_0209f49e_117[] __asm__(\"data_0209f49e\"); auto &data_0209f49e = hostfix_data_0209f49e_117;"
+  ],
+  [
+   11907,
+   "extern s16 data_0209f4a0[];",
+   "    extern s16 hostfix_data_0209f4a0_118[] __asm__(\"data_0209f4a0\"); auto &data_0209f4a0 = hostfix_data_0209f4a0_118;"
+  ],
+  [
+   11960,
+   "extern unsigned char data_0209f49e[];",
+   "    extern unsigned char hostfix_data_0209f49e_119[] __asm__(\"data_0209f49e\"); auto &data_0209f49e = hostfix_data_0209f49e_119;"
+  ],
+  [
+   11961,
+   "extern unsigned char data_0209f49c[];",
+   "    extern unsigned char hostfix_data_0209f49c_120[] __asm__(\"data_0209f49c\"); auto &data_0209f49c = hostfix_data_0209f49c_120;"
+  ],
+  [
+   12014,
+   "extern void ApproachAngle(short* cur, short target, int divisor, int band, int maxStep);",
+   "    extern void hostfix_ApproachAngle_121(short* cur, short target, int divisor, int band, int maxStep) __asm__(\"ApproachAngle\"); auto &ApproachAngle = hostfix_ApproachAngle_121;"
+  ],
+  [
+   12016,
+   "extern s16 data_0209f4a0[];",
+   "    extern s16 hostfix_data_0209f4a0_122[] __asm__(\"data_0209f4a0\"); auto &data_0209f4a0 = hostfix_data_0209f4a0_122;"
+  ],
+  [
+   12111,
+   "extern short data_0209f4a0[];",
+   "    extern short hostfix_data_0209f4a0_123[] __asm__(\"data_0209f4a0\"); auto &data_0209f4a0 = hostfix_data_0209f4a0_123;"
+  ],
+  [
+   12120,
+   "extern unsigned char data_0209f4ac[];",
+   "    extern unsigned char hostfix_data_0209f4ac_124[] __asm__(\"data_0209f4ac\"); auto &data_0209f4ac = hostfix_data_0209f4ac_124;"
+  ],
+  [
+   12129,
+   "extern int ApproachAngle(short *cur, short target, int divisor, int band, int maxStep);",
+   "    extern int hostfix_ApproachAngle_125(short *cur, short target, int divisor, int band, int maxStep) __asm__(\"ApproachAngle\"); auto &ApproachAngle = hostfix_ApproachAngle_125;"
+  ],
+  [
+   12130,
+   "extern short data_0209f4a0[];",
+   "    extern short hostfix_data_0209f4a0_126[] __asm__(\"data_0209f4a0\"); auto &data_0209f4a0 = hostfix_data_0209f4a0_126;"
+  ],
+  [
+   12131,
+   "extern char data_0209f49c[];",
+   "    extern char hostfix_data_0209f49c_127[] __asm__(\"data_0209f49c\"); auto &data_0209f49c = hostfix_data_0209f49c_127;"
+  ],
+  [
+   12132,
+   "extern unsigned char data_0209f4ac[];",
+   "    extern unsigned char hostfix_data_0209f4ac_128[] __asm__(\"data_0209f4ac\"); auto &data_0209f4ac = hostfix_data_0209f4ac_128;"
+  ],
+  [
+   12322,
+   "extern short data_0209f4a0;",
+   "    extern short hostfix_data_0209f4a0_129 __asm__(\"data_0209f4a0\"); auto &data_0209f4a0 = hostfix_data_0209f4a0_129;"
+  ],
+  [
+   12324,
+   "extern unsigned char data_0209f4ac;",
+   "    extern unsigned char hostfix_data_0209f4ac_130 __asm__(\"data_0209f4ac\"); auto &data_0209f4ac = hostfix_data_0209f4ac_130;"
+  ],
+  [
+   12325,
+   "extern int data_ov002_0210e160[];",
+   "    extern int hostfix_data_ov002_0210e160_260[] __asm__(\"data_ov002_0210e160\"); auto &data_ov002_0210e160 = hostfix_data_ov002_0210e160_260;"
+  ],
+  [
+   12423,
+   "extern s16 data_0209f4a0[];",
+   "    extern s16 hostfix_data_0209f4a0_131[] __asm__(\"data_0209f4a0\"); auto &data_0209f4a0 = hostfix_data_0209f4a0_131;"
+  ],
+  [
+   12424,
+   "extern u8 data_0209f4ac[];",
+   "    extern u8 hostfix_data_0209f4ac_132[] __asm__(\"data_0209f4ac\"); auto &data_0209f4ac = hostfix_data_0209f4ac_132;"
+  ],
+  [
+   12425,
+   "extern u16 data_0209f49c[];",
+   "    extern u16 hostfix_data_0209f49c_133[] __asm__(\"data_0209f49c\"); auto &data_0209f49c = hostfix_data_0209f49c_133;"
+  ],
+  [
+   12477,
+   "extern unsigned char data_0209f4ac;",
+   "    extern unsigned char hostfix_data_0209f4ac_134 __asm__(\"data_0209f4ac\"); auto &data_0209f4ac = hostfix_data_0209f4ac_134;"
+  ],
+  [
+   12479,
+   "extern short data_0209f4a0;",
+   "    extern short hostfix_data_0209f4a0_135 __asm__(\"data_0209f4a0\"); auto &data_0209f4a0 = hostfix_data_0209f4a0_135;"
+  ],
+  [
+   12591,
+   "extern void func_0201251c(int a, int b, int c, int d);",
+   "    extern void hostfix_func_0201251c_136(int a, int b, int c, int d) __asm__(\"func_0201251c\"); auto &func_0201251c = hostfix_func_0201251c_136;"
+  ],
+  [
+   12646,
+   "extern dCamera_c *gCamera;",
+   "    extern dCamera_c *hostfix_gCamera_137 __asm__(\"gCamera\"); auto &gCamera = hostfix_gCamera_137;"
+  ],
+  [
+   12873,
+   "extern u16 data_0209f49e[];",
+   "    extern u16 hostfix_data_0209f49e_138[] __asm__(\"data_0209f49e\"); auto &data_0209f49e = hostfix_data_0209f49e_138;"
+  ],
+  [
+   12874,
+   "extern s16 data_0209f4a0[];",
+   "    extern s16 hostfix_data_0209f4a0_139[] __asm__(\"data_0209f4a0\"); auto &data_0209f4a0 = hostfix_data_0209f4a0_139;"
+  ],
+  [
+   12875,
+   "extern void func_02012694(unsigned int id, const void *v);",
+   "    extern void hostfix_func_02012694_140(unsigned int id, const void *v) __asm__(\"func_02012694\"); auto &func_02012694 = hostfix_func_02012694_140;"
+  ],
+  [
+   12880,
+   "extern void ApproachAngle(short *cur, short target, int divisor, int band, int maxStep);",
+   "    extern void hostfix_ApproachAngle_141(short *cur, short target, int divisor, int band, int maxStep) __asm__(\"ApproachAngle\"); auto &ApproachAngle = hostfix_ApproachAngle_141;"
+  ],
+  [
+   13154,
+   "extern int func_ov002_020d600c(void* p);",
+   "    extern int hostfix_func_ov002_020d600c_143(void* p) __asm__(\"func_ov002_020d600c\"); auto &func_ov002_020d600c = hostfix_func_ov002_020d600c_143;"
+  ],
+  [
+   13261,
+   "extern int data_ov002_0210e160[];",
+   "    extern int hostfix_data_ov002_0210e160_259[] __asm__(\"data_ov002_0210e160\"); auto &data_ov002_0210e160 = hostfix_data_ov002_0210e160_259;"
+  ],
+  [
+   13334,
+   "extern void Vec3_RotateYAndTranslate(Vector3 *res, Vector3 *trans, short angY, Vector3 *add);",
+   "    extern void hostfix_Vec3_RotateYAndTranslate_144(Vector3 *res, Vector3 *trans, short angY, Vector3 *add) __asm__(\"Vec3_RotateYAndTranslate\"); auto &Vec3_RotateYAndTranslate = hostfix_Vec3_RotateYAndTranslate_144;"
+  ],
+  [
+   13477,
+   "extern int data_0209ee90[];",
+   "    extern int hostfix_data_0209ee90_145[] __asm__(\"data_0209ee90\"); auto &data_0209ee90 = hostfix_data_0209ee90_145;"
+  ],
+  [
+   13478,
+   "extern int func_ov002_020d5ab4(void*);",
+   "    extern int hostfix_func_ov002_020d5ab4_146(void*) __asm__(\"func_ov002_020d5ab4\"); auto &func_ov002_020d5ab4 = hostfix_func_ov002_020d5ab4_146;"
+  ],
+  [
+   13643,
+   "extern void Vec3_RotateYAndTranslate(int* out, int* in, s16 angle, int* src);",
+   "    extern void hostfix_Vec3_RotateYAndTranslate_147(int* out, int* in, s16 angle, int* src) __asm__(\"Vec3_RotateYAndTranslate\"); auto &Vec3_RotateYAndTranslate = hostfix_Vec3_RotateYAndTranslate_147;"
+  ],
+  [
+   13796,
+   "extern int VEC_Distance(int *a, int *b);",
+   "    extern int hostfix_VEC_Distance_148(int *a, int *b) __asm__(\"VEC_Distance\"); auto &VEC_Distance = hostfix_VEC_Distance_148;"
+  ],
+  [
+   13874,
+   "extern short Vec3_HorzAngle(const void* a, const void* b);",
+   "    extern short hostfix_Vec3_HorzAngle_149(const void* a, const void* b) __asm__(\"Vec3_HorzAngle\"); auto &Vec3_HorzAngle = hostfix_Vec3_HorzAngle_149;"
+  ],
+  [
+   13924,
+   "extern struct G data_ov002_0210eb88;",
+   "    extern struct G hostfix_data_ov002_0210eb88_254 __asm__(\"data_ov002_0210eb88\"); auto &data_ov002_0210eb88 = hostfix_data_ov002_0210eb88_254;"
+  ],
+  [
+   13943,
+   "extern struct P2 data_ov002_0210eb88;",
+   "    extern struct P2 hostfix_data_ov002_0210eb88_150 __asm__(\"data_ov002_0210eb88\"); auto &data_ov002_0210eb88 = hostfix_data_ov002_0210eb88_150;"
+  ],
+  [
+   14053,
+   "extern void Vec3_MulScalarInPlace(void*, int);",
+   "    extern void hostfix_Vec3_MulScalarInPlace_151(void*, int) __asm__(\"Vec3_MulScalarInPlace\"); auto &Vec3_MulScalarInPlace = hostfix_Vec3_MulScalarInPlace_151;"
+  ],
+  [
+   14054,
+   "extern int func_ov002_020d5cec(void *);",
+   "    extern int hostfix_func_ov002_020d5cec_152(void *) __asm__(\"func_ov002_020d5cec\"); auto &func_ov002_020d5cec = hostfix_func_ov002_020d5cec_152;"
+  ],
+  [
+   14057,
+   "extern void ApproachAngle(void*, short, int, int, int);",
+   "    extern void hostfix_ApproachAngle_153(void*, short, int, int, int) __asm__(\"ApproachAngle\"); auto &ApproachAngle = hostfix_ApproachAngle_153;"
+  ],
+  [
+   14058,
+   "extern int data_ov002_0210e3d8[];",
+   "    extern int hostfix_data_ov002_0210e3d8_252[] __asm__(\"data_ov002_0210e3d8\"); auto &data_ov002_0210e3d8 = hostfix_data_ov002_0210e3d8_252;"
+  ],
+  [
+   14481,
+   "extern void Vec3_RotateYAndTranslate(int *out, int *in, short angle, int *src);",
+   "    extern void hostfix_Vec3_RotateYAndTranslate_154(int *out, int *in, short angle, int *src) __asm__(\"Vec3_RotateYAndTranslate\"); auto &Vec3_RotateYAndTranslate = hostfix_Vec3_RotateYAndTranslate_154;"
+  ],
+  [
+   14561,
+   "extern short Vec3_HorzAngle(const void *v0, const void *v1);",
+   "    extern short hostfix_Vec3_HorzAngle_155(const void *v0, const void *v1) __asm__(\"Vec3_HorzAngle\"); auto &Vec3_HorzAngle = hostfix_Vec3_HorzAngle_155;"
+  ],
+  [
+   14593,
+   "extern int func_ov002_020d85fc(char *self, char *arg, int flags);",
+   "    extern int hostfix_func_ov002_020d85fc_156(char *self, char *arg, int flags) __asm__(\"func_ov002_020d85fc\"); auto &func_ov002_020d85fc = hostfix_func_ov002_020d85fc_156;"
+  ],
+  [
+   14594,
+   "extern int func_ov002_020d9298(char *c);",
+   "    extern int hostfix_func_ov002_020d9298_159(char *c) __asm__(\"func_ov002_020d9298\"); auto &func_ov002_020d9298 = hostfix_func_ov002_020d9298_159;"
+  ],
+  [
+   14661,
+   "extern void Vec3_RotateYAndTranslate(Vector3 * out, Vector3 * in, int ang, Vector3 *tr);",
+   "    extern void hostfix_Vec3_RotateYAndTranslate_157(Vector3 * out, Vector3 * in, int ang, Vector3 *tr) __asm__(\"Vec3_RotateYAndTranslate\"); auto &Vec3_RotateYAndTranslate = hostfix_Vec3_RotateYAndTranslate_157;"
+  ],
+  [
+   14873,
+   "extern int func_ov002_020d5cec(void *c);",
+   "    extern int hostfix_func_ov002_020d5cec_158(void *c) __asm__(\"func_ov002_020d5cec\"); auto &func_ov002_020d5cec = hostfix_func_ov002_020d5cec_158;"
+  ],
+  [
+   15295,
+   "extern void MTX_MultVec43(void *a, void *b, Vector3 *out);",
+   "    extern void hostfix_MTX_MultVec43_160(void *a, void *b, Vector3 *out) __asm__(\"MTX_MultVec43\"); auto &MTX_MultVec43 = hostfix_MTX_MultVec43_160;"
+  ],
+  [
+   15372,
+   "extern char *gCamera;",
+   "    extern char *hostfix_gCamera_161 __asm__(\"gCamera\"); auto &gCamera = hostfix_gCamera_161;"
+  ],
+  [
+   15465,
+   "extern s16 data_0209f4a0[];",
+   "    extern s16 hostfix_data_0209f4a0_162[] __asm__(\"data_0209f4a0\"); auto &data_0209f4a0 = hostfix_data_0209f4a0_162;"
+  ],
+  [
+   15547,
+   "extern u16 data_0209f49e[];",
+   "    extern u16 hostfix_data_0209f49e_163[] __asm__(\"data_0209f49e\"); auto &data_0209f49e = hostfix_data_0209f49e_163;"
+  ],
+  [
+   15548,
+   "extern s16 data_0209f4a0[];",
+   "    extern s16 hostfix_data_0209f4a0_164[] __asm__(\"data_0209f4a0\"); auto &data_0209f4a0 = hostfix_data_0209f4a0_164;"
+  ],
+  [
+   15669,
+   "extern u16 data_0209f49e[];",
+   "    extern u16 hostfix_data_0209f49e_165[] __asm__(\"data_0209f49e\"); auto &data_0209f49e = hostfix_data_0209f49e_165;"
+  ],
+  [
+   15670,
+   "extern s16 data_0209f4a0[];",
+   "    extern s16 hostfix_data_0209f4a0_166[] __asm__(\"data_0209f4a0\"); auto &data_0209f4a0 = hostfix_data_0209f4a0_166;"
+  ],
+  [
+   15756,
+   "extern int *gCamera;",
+   "    extern int *hostfix_gCamera_167 __asm__(\"gCamera\"); auto &gCamera = hostfix_gCamera_167;"
+  ],
+  [
+   16248,
+   "extern void func_02035860(void *a, Vector3 *v);",
+   "    extern void hostfix_func_02035860_168(void *a, Vector3 *v) __asm__(\"func_02035860\"); auto &func_02035860 = hostfix_func_02035860_168;"
+  ],
+  [
+   16714,
+   "extern u16 data_0209f49e[];",
+   "    extern u16 hostfix_data_0209f49e_169[] __asm__(\"data_0209f49e\"); auto &data_0209f49e = hostfix_data_0209f49e_169;"
+  ],
+  [
+   16797,
+   "extern int data_ov002_0210e160;",
+   "    extern int hostfix_data_ov002_0210e160_170 __asm__(\"data_ov002_0210e160\"); auto &data_ov002_0210e160 = hostfix_data_ov002_0210e160_170;"
+  ],
+  [
+   16818,
+   "extern unsigned short data_0209f49e[];",
+   "    extern unsigned short hostfix_data_0209f49e_171[] __asm__(\"data_0209f49e\"); auto &data_0209f49e = hostfix_data_0209f49e_171;"
+  ],
+  [
+   16846,
+   "extern void ApproachAngle(short *cur, short target, int divisor, int band, int maxStep);",
+   "    extern void hostfix_ApproachAngle_172(short *cur, short target, int divisor, int band, int maxStep) __asm__(\"ApproachAngle\"); auto &ApproachAngle = hostfix_ApproachAngle_172;"
+  ],
+  [
+   16896,
+   "extern int func_0201226c(int a0, int a1, int a2, char* a3, int a4, int a5);",
+   "    extern int hostfix_func_0201226c_173(int a0, int a1, int a2, char* a3, int a4, int a5) __asm__(\"func_0201226c\"); auto &func_0201226c = hostfix_func_0201226c_173;"
+  ],
+  [
+   16897,
+   "extern u16 data_0209f49e[];",
+   "    extern u16 hostfix_data_0209f49e_174[] __asm__(\"data_0209f49e\"); auto &data_0209f49e = hostfix_data_0209f49e_174;"
+  ],
+  [
+   16994,
+   "extern struct dCamera_c *gCamera;",
+   "    extern struct dCamera_c *hostfix_gCamera_175 __asm__(\"gCamera\"); auto &gCamera = hostfix_gCamera_175;"
+  ],
+  [
+   17014,
+   "extern int ApproachAngle(void* p, int a, int b, int c, int d);",
+   "    extern int hostfix_ApproachAngle_176(void* p, int a, int b, int c, int d) __asm__(\"ApproachAngle\"); auto &ApproachAngle = hostfix_ApproachAngle_176;"
+  ],
+  [
+   17041,
+   "extern u16 data_0209f49e[];",
+   "    extern u16 hostfix_data_0209f49e_177[] __asm__(\"data_0209f49e\"); auto &data_0209f49e = hostfix_data_0209f49e_177;"
+  ],
+  [
+   17042,
+   "extern u8 data_0209ee90;",
+   "    extern u8 hostfix_data_0209ee90_178 __asm__(\"data_0209ee90\"); auto &data_0209ee90 = hostfix_data_0209ee90_178;"
+  ],
+  [
+   17201,
+   "extern struct dCamera_c *gCamera;",
+   "    extern struct dCamera_c *hostfix_gCamera_179 __asm__(\"gCamera\"); auto &gCamera = hostfix_gCamera_179;"
+  ],
+  [
+   17221,
+   "extern int data_ov002_0210e160;",
+   "    extern int hostfix_data_ov002_0210e160_180 __asm__(\"data_ov002_0210e160\"); auto &data_ov002_0210e160 = hostfix_data_ov002_0210e160_180;"
+  ],
+  [
+   17284,
+   "extern u16 data_0209f49e[];",
+   "    extern u16 hostfix_data_0209f49e_181[] __asm__(\"data_0209f49e\"); auto &data_0209f49e = hostfix_data_0209f49e_181;"
+  ],
+  [
+   17285,
+   "extern s16 data_0209f4a0[];",
+   "    extern s16 hostfix_data_0209f4a0_182[] __asm__(\"data_0209f4a0\"); auto &data_0209f4a0 = hostfix_data_0209f4a0_182;"
+  ],
+  [
+   17363,
+   "extern u16 data_0209f49c[];",
+   "    extern u16 hostfix_data_0209f49c_183[] __asm__(\"data_0209f49c\"); auto &data_0209f49c = hostfix_data_0209f49c_183;"
+  ],
+  [
+   17364,
+   "extern int data_ov002_0210e160;",
+   "    extern int hostfix_data_ov002_0210e160_184 __asm__(\"data_ov002_0210e160\"); auto &data_ov002_0210e160 = hostfix_data_ov002_0210e160_184;"
+  ],
+  [
+   17467,
+   "extern int Vec3_Dist(const Vector3 *a, const Vector3 *b);",
+   "    extern int hostfix_Vec3_Dist_185(const Vector3 *a, const Vector3 *b) __asm__(\"Vec3_Dist\"); auto &Vec3_Dist = hostfix_Vec3_Dist_185;"
+  ],
+  [
+   17515,
+   "extern dCamera_c *gCamera;",
+   "    extern dCamera_c *hostfix_gCamera_186 __asm__(\"gCamera\"); auto &gCamera = hostfix_gCamera_186;"
+  ],
+  [
+   17652,
+   "extern char data_0209f49c[];",
+   "    extern char hostfix_data_0209f49c_187[] __asm__(\"data_0209f49c\"); auto &data_0209f49c = hostfix_data_0209f49c_187;"
+  ],
+  [
+   17761,
+   "extern int gCamera[];",
+   "    extern int hostfix_gCamera_188[] __asm__(\"gCamera\"); auto &gCamera = hostfix_gCamera_188;"
+  ],
+  [
+   17837,
+   "extern void ApproachAngle(void *, s16, s16, s16, s32);",
+   "    extern void hostfix_ApproachAngle_189(void *, s16, s16, s16, s32) __asm__(\"ApproachAngle\"); auto &ApproachAngle = hostfix_ApproachAngle_189;"
+  ],
+  [
+   17838,
+   "extern s16 data_0209f49e[];",
+   "    extern s16 hostfix_data_0209f49e_190[] __asm__(\"data_0209f49e\"); auto &data_0209f49e = hostfix_data_0209f49e_190;"
+  ],
+  [
+   17839,
+   "extern s16 data_0209f4a0[];",
+   "    extern s16 hostfix_data_0209f4a0_191[] __asm__(\"data_0209f4a0\"); auto &data_0209f4a0 = hostfix_data_0209f4a0_191;"
+  ],
+  [
+   17938,
+   "extern int gCamera[];",
+   "    extern int hostfix_gCamera_192[] __asm__(\"gCamera\"); auto &gCamera = hostfix_gCamera_192;"
+  ],
+  [
+   17939,
+   "extern int data_ov002_0210e750[];",
+   "    extern int hostfix_data_ov002_0210e750_253[] __asm__(\"data_ov002_0210e750\"); auto &data_ov002_0210e750 = hostfix_data_ov002_0210e750_253;"
+  ],
+  [
+   18051,
+   "extern int gCamera[];",
+   "    extern int hostfix_gCamera_193[] __asm__(\"gCamera\"); auto &gCamera = hostfix_gCamera_193;"
+  ],
+  [
+   18130,
+   "extern u16 data_0209f49e[];",
+   "    extern u16 hostfix_data_0209f49e_194[] __asm__(\"data_0209f49e\"); auto &data_0209f49e = hostfix_data_0209f49e_194;"
+  ],
+  [
+   18131,
+   "extern char *gCamera;",
+   "    extern char *hostfix_gCamera_195 __asm__(\"gCamera\"); auto &gCamera = hostfix_gCamera_195;"
+  ],
+  [
+   18245,
+   "extern int gCamera;",
+   "    extern int hostfix_gCamera_196 __asm__(\"gCamera\"); auto &gCamera = hostfix_gCamera_196;"
+  ],
+  [
+   18262,
+   "extern dCamera_c *gCamera;",
+   "    extern dCamera_c *hostfix_gCamera_197 __asm__(\"gCamera\"); auto &gCamera = hostfix_gCamera_197;"
+  ],
+  [
+   18284,
+   "extern int ApproachAngle(short *cur, short target, int divisor, int band, int maxStep);",
+   "    extern int hostfix_ApproachAngle_198(short *cur, short target, int divisor, int band, int maxStep) __asm__(\"ApproachAngle\"); auto &ApproachAngle = hostfix_ApproachAngle_198;"
+  ],
+  [
+   18286,
+   "extern unsigned char data_0209f49c[];",
+   "    extern unsigned char hostfix_data_0209f49c_199[] __asm__(\"data_0209f49c\"); auto &data_0209f49c = hostfix_data_0209f49c_199;"
+  ],
+  [
+   18288,
+   "extern char *gCamera;",
+   "    extern char *hostfix_gCamera_200 __asm__(\"gCamera\"); auto &gCamera = hostfix_gCamera_200;"
+  ],
+  [
+   18388,
+   "extern int gCamera[];",
+   "    extern int hostfix_gCamera_201[] __asm__(\"gCamera\"); auto &gCamera = hostfix_gCamera_201;"
+  ],
+  [
+   18424,
+   "extern u16 data_0209f49c[];",
+   "    extern u16 hostfix_data_0209f49c_202[] __asm__(\"data_0209f49c\"); auto &data_0209f49c = hostfix_data_0209f49c_202;"
+  ],
+  [
+   18593,
+   "extern int func_02012194(char *, int a1, int a2, int a3, int s0, void *s1, int s2);",
+   "    extern int hostfix_func_02012194_203(char *, int a1, int a2, int a3, int s0, void *s1, int s2) __asm__(\"func_02012194\"); auto &func_02012194 = hostfix_func_02012194_203;"
+  ],
+  [
+   18727,
+   "extern int gCamera[];",
+   "    extern int hostfix_gCamera_204[] __asm__(\"gCamera\"); auto &gCamera = hostfix_gCamera_204;"
+  ],
+  [
+   18768,
+   "extern unsigned char gGameMode[];",
+   "    extern unsigned char hostfix_gGameMode_205[] __asm__(\"gGameMode\"); auto &gGameMode = hostfix_gGameMode_205;"
+  ],
+  [
+   18800,
+   "extern short data_0209f4a0[];",
+   "    extern short hostfix_data_0209f4a0_206[] __asm__(\"data_0209f4a0\"); auto &data_0209f4a0 = hostfix_data_0209f4a0_206;"
+  ],
+  [
+   18810,
+   "extern u16 data_0209f49e[];",
+   "    extern u16 hostfix_data_0209f49e_207[] __asm__(\"data_0209f49e\"); auto &data_0209f49e = hostfix_data_0209f49e_207;"
+  ],
+  [
+   18811,
+   "extern u16 data_0209f49c[];",
+   "    extern u16 hostfix_data_0209f49c_208[] __asm__(\"data_0209f49c\"); auto &data_0209f49c = hostfix_data_0209f49c_208;"
+  ],
+  [
+   18812,
+   "extern s16 data_0209f4a0[];",
+   "    extern s16 hostfix_data_0209f4a0_209[] __asm__(\"data_0209f4a0\"); auto &data_0209f4a0 = hostfix_data_0209f4a0_209;"
+  ],
+  [
+   19006,
+   "extern unsigned short data_0209f49e[];",
+   "    extern unsigned short hostfix_data_0209f49e_210[] __asm__(\"data_0209f49e\"); auto &data_0209f49e = hostfix_data_0209f49e_210;"
+  ],
+  [
+   19193,
+   "extern u16 data_0209f49c[];",
+   "    extern u16 hostfix_data_0209f49c_211[] __asm__(\"data_0209f49c\"); auto &data_0209f49c = hostfix_data_0209f49c_211;"
+  ],
+  [
+   19215,
+   "extern int *gCamera;",
+   "    extern int *hostfix_gCamera_212 __asm__(\"gCamera\"); auto &gCamera = hostfix_gCamera_212;"
+  ],
+  [
+   19296,
+   "extern void func_ov002_020eeca8(void* a, void* b);",
+   "    extern void hostfix_func_ov002_020eeca8_213(void* a, void* b) __asm__(\"func_ov002_020eeca8\"); auto &func_ov002_020eeca8 = hostfix_func_ov002_020eeca8_213;"
+  ],
+  [
+   19297,
+   "extern u16 data_0209f49e[];",
+   "    extern u16 hostfix_data_0209f49e_214[] __asm__(\"data_0209f49e\"); auto &data_0209f49e = hostfix_data_0209f49e_214;"
+  ],
+  [
+   19298,
+   "extern u16 data_0209f49c[];",
+   "    extern u16 hostfix_data_0209f49c_215[] __asm__(\"data_0209f49c\"); auto &data_0209f49c = hostfix_data_0209f49c_215;"
+  ],
+  [
+   19394,
+   "extern int func_ov002_020eeca8(void*, void*);",
+   "    extern int hostfix_func_ov002_020eeca8_216(void*, void*) __asm__(\"func_ov002_020eeca8\"); auto &func_ov002_020eeca8 = hostfix_func_ov002_020eeca8_216;"
+  ],
+  [
+   19395,
+   "extern unsigned short data_0209f49e[];",
+   "    extern unsigned short hostfix_data_0209f49e_217[] __asm__(\"data_0209f49e\"); auto &data_0209f49e = hostfix_data_0209f49e_217;"
+  ],
+  [
+   19569,
+   "extern unsigned char data_0209f49c[];",
+   "    extern unsigned char hostfix_data_0209f49c_218[] __asm__(\"data_0209f49c\"); auto &data_0209f49c = hostfix_data_0209f49c_218;"
+  ],
+  [
+   19629,
+   "extern unsigned char data_0209f49c[];",
+   "    extern unsigned char hostfix_data_0209f49c_219[] __asm__(\"data_0209f49c\"); auto &data_0209f49c = hostfix_data_0209f49c_219;"
+  ],
+  [
+   19664,
+   "extern unsigned char data_0209f49c[];",
+   "    extern unsigned char hostfix_data_0209f49c_220[] __asm__(\"data_0209f49c\"); auto &data_0209f49c = hostfix_data_0209f49c_220;"
+  ],
+  [
+   19690,
+   "extern int func_ov002_020eeca8(void*, void*);",
+   "    extern int hostfix_func_ov002_020eeca8_221(void*, void*) __asm__(\"func_ov002_020eeca8\"); auto &func_ov002_020eeca8 = hostfix_func_ov002_020eeca8_221;"
+  ],
+  [
+   19691,
+   "extern u16 data_0209f49e[];",
+   "    extern u16 hostfix_data_0209f49e_222[] __asm__(\"data_0209f49e\"); auto &data_0209f49e = hostfix_data_0209f49e_222;"
+  ],
+  [
+   19856,
+   "extern int data_ov002_0210e160[];",
+   "    extern int hostfix_data_ov002_0210e160_251[] __asm__(\"data_ov002_0210e160\"); auto &data_ov002_0210e160 = hostfix_data_ov002_0210e160_251;"
+  ],
+  [
+   19869,
+   "extern u16 data_0209f49e[];",
+   "    extern u16 hostfix_data_0209f49e_223[] __asm__(\"data_0209f49e\"); auto &data_0209f49e = hostfix_data_0209f49e_223;"
+  ],
+  [
+   19941,
+   "extern void ApproachAngle(s16* cur, s16 target, int divisor, int band, int maxStep);",
+   "    extern void hostfix_ApproachAngle_224(s16* cur, s16 target, int divisor, int band, int maxStep) __asm__(\"ApproachAngle\"); auto &ApproachAngle = hostfix_ApproachAngle_224;"
+  ],
+  [
+   19942,
+   "extern s16 data_0209f4a0[];",
+   "    extern s16 hostfix_data_0209f4a0_225[] __asm__(\"data_0209f4a0\"); auto &data_0209f4a0 = hostfix_data_0209f4a0_225;"
+  ],
+  [
+   20054,
+   "extern dCamera_c *gCamera;",
+   "    extern dCamera_c *hostfix_gCamera_226 __asm__(\"gCamera\"); auto &gCamera = hostfix_gCamera_226;"
+  ],
+  [
+   20176,
+   "extern dCamera_c *gCamera;",
+   "    extern dCamera_c *hostfix_gCamera_227 __asm__(\"gCamera\"); auto &gCamera = hostfix_gCamera_227;"
+  ],
+  [
+   20329,
+   "extern SharedFilePtr data_ov002_0210e3d8;",
+   "    extern SharedFilePtr hostfix_data_ov002_0210e3d8_228 __asm__(\"data_ov002_0210e3d8\"); auto &data_ov002_0210e3d8 = hostfix_data_ov002_0210e3d8_228;"
+  ],
+  [
+   20330,
+   "extern SharedFilePtr data_ov002_0210e750;",
+   "    extern SharedFilePtr hostfix_data_ov002_0210e750_229 __asm__(\"data_ov002_0210e750\"); auto &data_ov002_0210e750 = hostfix_data_ov002_0210e750_229;"
+  ],
+  [
+   20332,
+   "extern SharedFilePtr data_ov002_0210eb88;",
+   "    extern SharedFilePtr hostfix_data_ov002_0210eb88_230 __asm__(\"data_ov002_0210eb88\"); auto &data_ov002_0210eb88 = hostfix_data_ov002_0210eb88_230;"
+  ],
+  [
+   20550,
+   "extern void func_ov002_020e3e00(void*, void*, u32);",
+   "    extern void hostfix_func_ov002_020e3e00_231(void*, void*, u32) __asm__(\"func_ov002_020e3e00\"); auto &func_ov002_020e3e00 = hostfix_func_ov002_020e3e00_231;"
+  ],
+  [
+   20675,
+   "extern int data_020a0e68[12];",
+   "    extern int hostfix_data_020a0e68_232[12] __asm__(\"data_020a0e68\"); auto &data_020a0e68 = hostfix_data_020a0e68_232;"
+  ],
+  [
+   20726,
+   "extern void ApproachAngle(short* v, int target, int a, int b, int c);",
+   "    extern void hostfix_ApproachAngle_233(short* v, int target, int a, int b, int c) __asm__(\"ApproachAngle\"); auto &ApproachAngle = hostfix_ApproachAngle_233;"
+  ],
+  [
+   20730,
+   "extern void Matrix4x3_ApplyInPlaceToRotationZ(Matrix4x3 *, int a);",
+   "    extern void hostfix_Matrix4x3_ApplyInPlaceToRotationZ_234(Matrix4x3 *, int a) __asm__(\"Matrix4x3_ApplyInPlaceToRotationZ\"); auto &Matrix4x3_ApplyInPlaceToRotationZ = hostfix_Matrix4x3_ApplyInPlaceToRotationZ_234;"
+  ],
+  [
+   20732,
+   "extern Matrix4x3 data_020a0e68;",
+   "    extern Matrix4x3 hostfix_data_020a0e68_235 __asm__(\"data_020a0e68\"); auto &data_020a0e68 = hostfix_data_020a0e68_235;"
+  ],
+  [
+   20846,
+   "extern void Matrix4x3_FromTranslation(struct Matrix4x3 *m, int x, int y, int z);",
+   "    extern void hostfix_Matrix4x3_FromTranslation_236(struct Matrix4x3 *m, int x, int y, int z) __asm__(\"Matrix4x3_FromTranslation\"); auto &Matrix4x3_FromTranslation = hostfix_Matrix4x3_FromTranslation_236;"
+  ],
+  [
+   20847,
+   "extern void Vec3_RotateYAndTranslate(int *out, int *in, short angle, int *src);",
+   "    extern void hostfix_Vec3_RotateYAndTranslate_237(int *out, int *in, short angle, int *src) __asm__(\"Vec3_RotateYAndTranslate\"); auto &Vec3_RotateYAndTranslate = hostfix_Vec3_RotateYAndTranslate_237;"
+  ],
+  [
+   20848,
+   "extern void Matrix4x3_ApplyInPlaceToRotationY(struct Matrix4x3 *mF, s16 angY);",
+   "    extern void hostfix_Matrix4x3_ApplyInPlaceToRotationY_238(struct Matrix4x3 *mF, s16 angY) __asm__(\"Matrix4x3_ApplyInPlaceToRotationY\"); auto &Matrix4x3_ApplyInPlaceToRotationY = hostfix_Matrix4x3_ApplyInPlaceToRotationY_238;"
+  ],
+  [
+   20849,
+   "extern void Matrix4x3_ApplyInPlaceToRotationX(struct Matrix4x3 *mF, s16 angX);",
+   "    extern void hostfix_Matrix4x3_ApplyInPlaceToRotationX_239(struct Matrix4x3 *mF, s16 angX) __asm__(\"Matrix4x3_ApplyInPlaceToRotationX\"); auto &Matrix4x3_ApplyInPlaceToRotationX = hostfix_Matrix4x3_ApplyInPlaceToRotationX_239;"
+  ],
+  [
+   20850,
+   "extern void Matrix4x3_ApplyInPlaceToRotationZ(struct Matrix4x3 *mF, s16 angZ);",
+   "    extern void hostfix_Matrix4x3_ApplyInPlaceToRotationZ_240(struct Matrix4x3 *mF, s16 angZ) __asm__(\"Matrix4x3_ApplyInPlaceToRotationZ\"); auto &Matrix4x3_ApplyInPlaceToRotationZ = hostfix_Matrix4x3_ApplyInPlaceToRotationZ_240;"
+  ],
+  [
+   20852,
+   "extern struct Matrix4x3 data_020a0e68;",
+   "    extern struct Matrix4x3 hostfix_data_020a0e68_241 __asm__(\"data_020a0e68\"); auto &data_020a0e68 = hostfix_data_020a0e68_241;"
+  ],
+  [
+   20940,
+   "extern Matrix4x3 data_020a0e68;",
+   "    extern Matrix4x3 hostfix_data_020a0e68_242 __asm__(\"data_020a0e68\"); auto &data_020a0e68 = hostfix_data_020a0e68_242;"
+  ],
+  [
+   21104,
+   "extern G_ee90 data_0209ee90;",
+   "    extern G_ee90 hostfix_data_0209ee90_243 __asm__(\"data_0209ee90\"); auto &data_0209ee90 = hostfix_data_0209ee90_243;"
+  ],
+  [
+   21105,
+   "extern s16 data_0209f4a6;",
+   "    extern s16 hostfix_data_0209f4a6_244 __asm__(\"data_0209f4a6\"); auto &data_0209f4a6 = hostfix_data_0209f4a6_244;"
+  ],
+  [
+   21391,
+   "extern u8 gPrevReturnState;",
+   "    extern u8 hostfix_gPrevReturnState_245 __asm__(\"gPrevReturnState\"); auto &gPrevReturnState = hostfix_gPrevReturnState_245;"
+  ],
+  [
+   21517,
+   "extern s8 gNumStageStars[];",
+   "    extern s8 hostfix_gNumStageStars_246[] __asm__(\"gNumStageStars\"); auto &gNumStageStars = hostfix_gNumStageStars_246;"
+  ],
+  [
+   21519,
+   "extern SharedFilePtr data_ov002_0210e3d8;",
+   "    extern SharedFilePtr hostfix_data_ov002_0210e3d8_247 __asm__(\"data_ov002_0210e3d8\"); auto &data_ov002_0210e3d8 = hostfix_data_ov002_0210e3d8_247;"
+  ],
+  [
+   21520,
+   "extern SharedFilePtr data_ov002_0210eb88;",
+   "    extern SharedFilePtr hostfix_data_ov002_0210eb88_248 __asm__(\"data_ov002_0210eb88\"); auto &data_ov002_0210eb88 = hostfix_data_ov002_0210eb88_248;"
+  ],
+  [
+   21521,
+   "extern SharedFilePtr data_ov002_0210e750;",
+   "    extern SharedFilePtr hostfix_data_ov002_0210e750_249 __asm__(\"data_ov002_0210e750\"); auto &data_ov002_0210e750 = hostfix_data_ov002_0210e750_249;"
+  ],
+  [
+   21853,
+   "extern void Vec3_RotateYAndTranslate(Vector3 *dst, const Vector3 *src, s16 ang, const Vector3 *t);",
+   "    extern void hostfix_Vec3_RotateYAndTranslate_250(Vector3 *dst, const Vector3 *src, s16 ang, const Vector3 *t) __asm__(\"Vec3_RotateYAndTranslate\"); auto &Vec3_RotateYAndTranslate = hostfix_Vec3_RotateYAndTranslate_250;"
+  ]
+ ],
+ "src/game/stages/d_s_entry_entry.cpp": [
+  [
+   406,
+   "extern \"C\" EntryMeshHandler EntryMeshHandlers[3] = {",
+   "extern EntryMeshHandler hostfix_EntryMeshHandlers_1[3] __asm__(\"EntryMeshHandlers\") = {"
+  ]
+ ],
+ "src/minigames/d_mg3d_heyho_obj_adapter.cpp": [
+  [
+   93,
+   "extern \"C\" void func_02016a14(char *m, int a);",
+   "extern void hostfix_func_02016a14_1(char *m, int a) __asm__(\"func_02016a14\"); static auto &func_02016a14 = hostfix_func_02016a14_1;"
+  ],
+  [
+   94,
+   "extern \"C\" void func_02016a04(char *m, int a);",
+   "extern void hostfix_func_02016a04_2(char *m, int a) __asm__(\"func_02016a04\"); static auto &func_02016a04 = hostfix_func_02016a04_2;"
+  ],
+  [
+   291,
+   "extern void Heyho_StartMotionPatrolBob(int *c);",
+   "extern void hostfix_Heyho_StartMotionPatrolBob_3(int *c) __asm__(\"Heyho_StartMotionPatrolBob\"); static auto &Heyho_StartMotionPatrolBob = hostfix_Heyho_StartMotionPatrolBob_3;"
+  ],
+  [
+   292,
+   "extern void Heyho_StartMotionBobVertical(int *c);",
+   "extern void hostfix_Heyho_StartMotionBobVertical_4(int *c) __asm__(\"Heyho_StartMotionBobVertical\"); static auto &Heyho_StartMotionBobVertical = hostfix_Heyho_StartMotionBobVertical_4;"
+  ],
+  [
+   293,
+   "extern void Heyho_StartMotionBounceNear(void *c);",
+   "extern void hostfix_Heyho_StartMotionBounceNear_5(void *c) __asm__(\"Heyho_StartMotionBounceNear\"); static auto &Heyho_StartMotionBounceNear = hostfix_Heyho_StartMotionBounceNear_5;"
+  ],
+  [
+   295,
+   "extern void Heyho_StartMotionBounceInRange(int *c);",
+   "extern void hostfix_Heyho_StartMotionBounceInRange_6(int *c) __asm__(\"Heyho_StartMotionBounceInRange\"); static auto &Heyho_StartMotionBounceInRange = hostfix_Heyho_StartMotionBounceInRange_6;"
+  ],
+  [
+   296,
+   "extern void Heyho_StartMotionDiagonal(Heyho *o);",
+   "extern void hostfix_Heyho_StartMotionDiagonal_7(Heyho *o) __asm__(\"Heyho_StartMotionDiagonal\"); static auto &Heyho_StartMotionDiagonal = hostfix_Heyho_StartMotionDiagonal_7;"
+  ],
+  [
+   297,
+   "extern void Heyho_StartMotionDiagonalMirror(Heyho *o);",
+   "extern void hostfix_Heyho_StartMotionDiagonalMirror_8(Heyho *o) __asm__(\"Heyho_StartMotionDiagonalMirror\"); static auto &Heyho_StartMotionDiagonalMirror = hostfix_Heyho_StartMotionDiagonalMirror_8;"
+  ],
+  [
+   298,
+   "extern void Heyho_StartMotionCircleUpper(void *c);",
+   "extern void hostfix_Heyho_StartMotionCircleUpper_9(void *c) __asm__(\"Heyho_StartMotionCircleUpper\"); static auto &Heyho_StartMotionCircleUpper = hostfix_Heyho_StartMotionCircleUpper_9;"
+  ],
+  [
+   299,
+   "extern void Heyho_StartMotionCircleLower(void *c);",
+   "extern void hostfix_Heyho_StartMotionCircleLower_10(void *c) __asm__(\"Heyho_StartMotionCircleLower\"); static auto &Heyho_StartMotionCircleLower = hostfix_Heyho_StartMotionCircleLower_10;"
+  ],
+  [
+   302,
+   "extern void Heyho_CheckHitA(void *c);",
+   "extern void hostfix_Heyho_CheckHitA_22(void *c) __asm__(\"Heyho_CheckHitA\"); static auto &Heyho_CheckHitA = hostfix_Heyho_CheckHitA_22;"
+  ],
+  [
+   519,
+   "void Heyho_StartMotionPatrolBob(int *c) {",
+   "void hostfix_Heyho_StartMotionPatrolBob_11(int *c) __asm__(\"Heyho_StartMotionPatrolBob\"); void hostfix_Heyho_StartMotionPatrolBob_11(int *c) {"
+  ],
+  [
+   572,
+   "void Heyho_StartMotionBobVertical(int *c) {",
+   "void hostfix_Heyho_StartMotionBobVertical_12(int *c) __asm__(\"Heyho_StartMotionBobVertical\"); void hostfix_Heyho_StartMotionBobVertical_12(int *c) {"
+  ],
+  [
+   607,
+   "void Heyho_StartMotionBounceNear(void *c) {",
+   "void hostfix_Heyho_StartMotionBounceNear_13(void *c) __asm__(\"Heyho_StartMotionBounceNear\"); void hostfix_Heyho_StartMotionBounceNear_13(void *c) {"
+  ],
+  [
+   815,
+   "void Heyho_StartMotionBounceInRange(int *c) {",
+   "void hostfix_Heyho_StartMotionBounceInRange_14(int *c) __asm__(\"Heyho_StartMotionBounceInRange\"); void hostfix_Heyho_StartMotionBounceInRange_14(int *c) {"
+  ],
+  [
+   863,
+   "void Heyho_StartMotionDiagonal(Heyho *o) {",
+   "void hostfix_Heyho_StartMotionDiagonal_15(Heyho *o) __asm__(\"Heyho_StartMotionDiagonal\"); void hostfix_Heyho_StartMotionDiagonal_15(Heyho *o) {"
+  ],
+  [
+   970,
+   "void Heyho_StartMotionDiagonalMirror(Heyho *o) {",
+   "void hostfix_Heyho_StartMotionDiagonalMirror_16(Heyho *o) __asm__(\"Heyho_StartMotionDiagonalMirror\"); void hostfix_Heyho_StartMotionDiagonalMirror_16(Heyho *o) {"
+  ],
+  [
+   1071,
+   "void Heyho_StartMotionCircleUpper(void *c) {",
+   "void hostfix_Heyho_StartMotionCircleUpper_17(void *c) __asm__(\"Heyho_StartMotionCircleUpper\"); void hostfix_Heyho_StartMotionCircleUpper_17(void *c) {"
+  ],
+  [
+   1118,
+   "void Heyho_StartMotionCircleLower(void *c) {",
+   "void hostfix_Heyho_StartMotionCircleLower_18(void *c) __asm__(\"Heyho_StartMotionCircleLower\"); void hostfix_Heyho_StartMotionCircleLower_18(void *c) {"
+  ],
+  [
+   1197,
+   "extern void Heyho_CheckHitB(Heyho *c);",
+   "extern void hostfix_Heyho_CheckHitB_19(Heyho *c) __asm__(\"Heyho_CheckHitB\"); static auto &Heyho_CheckHitB = hostfix_Heyho_CheckHitB_19;"
+  ],
+  [
+   1442,
+   "void Heyho_UpdateMatrix(void *c);",
+   "void hostfix_Heyho_UpdateMatrix_20(void *c) __asm__(\"Heyho_UpdateMatrix\"); static auto &Heyho_UpdateMatrix = hostfix_Heyho_UpdateMatrix_20;"
+  ],
+  [
+   1510,
+   "void Heyho_CheckHitB(Heyho *self) {",
+   "void hostfix_Heyho_CheckHitB_21(Heyho *self) __asm__(\"Heyho_CheckHitB\"); void hostfix_Heyho_CheckHitB_21(Heyho *self) {"
+  ]
+ ],
+ "src/minigames/d_mg_trmpln2_mario.cpp": [
+  [
+   327,
+   "void Camera_ProjectToScreen16(void *a0, void *a1, short *a2);",
+   "void hostfix_Camera_ProjectToScreen16_1(void *a0, void *a1, short *a2) __asm__(\"Camera_ProjectToScreen16\"); static auto &Camera_ProjectToScreen16 = hostfix_Camera_ProjectToScreen16_1;"
+  ],
+  [
+   460,
+   "void VEC_Add(Vector3 *a, Vector3 *b, Vector3 *c);",
+   "void hostfix_VEC_Add_2(Vector3 *a, Vector3 *b, Vector3 *c) __asm__(\"VEC_Add\"); static auto &VEC_Add = hostfix_VEC_Add_2;"
+  ],
+  [
+   556,
+   "void Camera_ProjectToScreen16(void *a0, void *a1, short *a2);",
+   "void hostfix_Camera_ProjectToScreen16_3(void *a0, void *a1, short *a2) __asm__(\"Camera_ProjectToScreen16\"); static auto &Camera_ProjectToScreen16 = hostfix_Camera_ProjectToScreen16_3;"
+  ],
+  [
+   683,
+   "void VEC_Add(Vector3 *a, Vector3 *b, Vector3 *c);",
+   "void hostfix_VEC_Add_4(Vector3 *a, Vector3 *b, Vector3 *c) __asm__(\"VEC_Add\"); static auto &VEC_Add = hostfix_VEC_Add_4;"
+  ],
+  [
+   846,
+   "extern void Trmp2Mario_EnterRespawnWait(void *p);",
+   "extern void hostfix_Trmp2Mario_EnterRespawnWait_5(void *p) __asm__(\"Trmp2Mario_EnterRespawnWait\"); static auto &Trmp2Mario_EnterRespawnWait = hostfix_Trmp2Mario_EnterRespawnWait_5;"
+  ],
+  [
+   897,
+   "void Camera_ProjectToScreen16(void *a0, void *a1, short *a2);",
+   "void hostfix_Camera_ProjectToScreen16_6(void *a0, void *a1, short *a2) __asm__(\"Camera_ProjectToScreen16\"); static auto &Camera_ProjectToScreen16 = hostfix_Camera_ProjectToScreen16_6;"
+  ],
+  [
+   1015,
+   "extern void Trmp2Mario_StateFall(void *self);",
+   "extern void hostfix_Trmp2Mario_StateFall_7(void *self) __asm__(\"Trmp2Mario_StateFall\"); static auto &Trmp2Mario_StateFall = hostfix_Trmp2Mario_StateFall_7;"
+  ],
+  [
+   1090,
+   "extern void Camera_ProjectToScreen16(void *p, void *q, short *s);",
+   "extern void hostfix_Camera_ProjectToScreen16_8(void *p, void *q, short *s) __asm__(\"Camera_ProjectToScreen16\"); static auto &Camera_ProjectToScreen16 = hostfix_Camera_ProjectToScreen16_8;"
+  ],
+  [
+   1221,
+   "extern char *sTrmp2Marios;",
+   "extern char *hostfix_sTrmp2Marios_9 __asm__(\"sTrmp2Marios\"); static auto &sTrmp2Marios = hostfix_sTrmp2Marios_9;"
+  ],
+  [
+   1248,
+   "extern \"C\" char *sTrmp2Marios;",
+   "extern char *hostfix_sTrmp2Marios_10 __asm__(\"sTrmp2Marios\"); static auto &sTrmp2Marios = hostfix_sTrmp2Marios_10;"
+  ],
+  [
+   1295,
+   "extern char *sTrmp2Marios;",
+   "extern char *hostfix_sTrmp2Marios_11 __asm__(\"sTrmp2Marios\"); static auto &sTrmp2Marios = hostfix_sTrmp2Marios_11;"
+  ],
+  [
+   1319,
+   "extern void func_0203ccd4(VecFx32 *m, short angle);",
+   "extern void hostfix_func_0203ccd4_12(VecFx32 *m, short angle) __asm__(\"func_0203ccd4\"); static auto &func_0203ccd4 = hostfix_func_0203ccd4_12;"
+  ],
+  [
+   1323,
+   "extern char *sTrmp2Marios;",
+   "extern char *hostfix_sTrmp2Marios_13 __asm__(\"sTrmp2Marios\"); static auto &sTrmp2Marios = hostfix_sTrmp2Marios_13;"
+  ],
+  [
+   1370,
+   "extern char *sTrmp2Marios;",
+   "extern char *hostfix_sTrmp2Marios_14 __asm__(\"sTrmp2Marios\"); static auto &sTrmp2Marios = hostfix_sTrmp2Marios_14;"
+  ],
+  [
+   1371,
+   "void Trmp2Mario_Update(void *);",
+   "void hostfix_Trmp2Mario_Update_15(void *) __asm__(\"Trmp2Mario_Update\"); static auto &Trmp2Mario_Update = hostfix_Trmp2Mario_Update_15;"
+  ],
+  [
+   1400,
+   "extern char *sTrmp2Marios;",
+   "extern char *hostfix_sTrmp2Marios_16 __asm__(\"sTrmp2Marios\"); static auto &sTrmp2Marios = hostfix_sTrmp2Marios_16;"
+  ],
+  [
+   1453,
+   "extern char *sTrmp2Marios;",
+   "extern char *hostfix_sTrmp2Marios_17 __asm__(\"sTrmp2Marios\"); static auto &sTrmp2Marios = hostfix_sTrmp2Marios_17;"
+  ],
+  [
+   1457,
+   "int Trmp2Mario_InitPool(char *base, int n) {",
+   "int hostfix_Trmp2Mario_InitPool_18(char *base, int n) __asm__(\"Trmp2Mario_InitPool\"); int hostfix_Trmp2Mario_InitPool_18(char *base, int n) {"
+  ],
+  [
+   1599,
+   "extern void Trmp3DMario_EnterOffstage(void *c);",
+   "extern void hostfix_Trmp3DMario_EnterOffstage_37(void *c) __asm__(\"Trmp3DMario_EnterOffstage\"); static auto &Trmp3DMario_EnterOffstage = hostfix_Trmp3DMario_EnterOffstage_37;"
+  ],
+  [
+   1671,
+   "extern void Trmp3DMario_EnterOffstage(char *);",
+   "extern void hostfix_Trmp3DMario_EnterOffstage_19(char *) __asm__(\"Trmp3DMario_EnterOffstage\"); static auto &Trmp3DMario_EnterOffstage = hostfix_Trmp3DMario_EnterOffstage_19;"
+  ],
+  [
+   1747,
+   "void Trmp3DMario_StateGoal(char *c);",
+   "void hostfix_Trmp3DMario_StateGoal_20(char *c) __asm__(\"Trmp3DMario_StateGoal\"); static auto &Trmp3DMario_StateGoal = hostfix_Trmp3DMario_StateGoal_20;"
+  ],
+  [
+   1891,
+   "void Camera_ProjectToScreen16(void *a0, void *a1, short *a2);",
+   "void hostfix_Camera_ProjectToScreen16_21(void *a0, void *a1, short *a2) __asm__(\"Camera_ProjectToScreen16\"); static auto &Camera_ProjectToScreen16 = hostfix_Camera_ProjectToScreen16_21;"
+  ],
+  [
+   1892,
+   "void Trmp3DMario_EnterFallToLedge(void *c);",
+   "void hostfix_Trmp3DMario_EnterFallToLedge_22(void *c) __asm__(\"Trmp3DMario_EnterFallToLedge\"); static auto &Trmp3DMario_EnterFallToLedge = hostfix_Trmp3DMario_EnterFallToLedge_22;"
+  ],
+  [
+   1893,
+   "void Trmp3DMario_EnterLand(void *c);",
+   "void hostfix_Trmp3DMario_EnterLand_23(void *c) __asm__(\"Trmp3DMario_EnterLand\"); static auto &Trmp3DMario_EnterLand = hostfix_Trmp3DMario_EnterLand_23;"
+  ],
+  [
+   2017,
+   "void VEC_Add(Vector3 *a, Vector3 *b, Vector3 *c);",
+   "void hostfix_VEC_Add_24(Vector3 *a, Vector3 *b, Vector3 *c) __asm__(\"VEC_Add\"); static auto &VEC_Add = hostfix_VEC_Add_24;"
+  ],
+  [
+   2120,
+   "void Camera_ProjectToScreen16(void *a0, void *a1, short *a2);",
+   "void hostfix_Camera_ProjectToScreen16_25(void *a0, void *a1, short *a2) __asm__(\"Camera_ProjectToScreen16\"); static auto &Camera_ProjectToScreen16 = hostfix_Camera_ProjectToScreen16_25;"
+  ],
+  [
+   2121,
+   "void Trmp3DMario_EnterFallToLedge(void *c);",
+   "void hostfix_Trmp3DMario_EnterFallToLedge_26(void *c) __asm__(\"Trmp3DMario_EnterFallToLedge\"); static auto &Trmp3DMario_EnterFallToLedge = hostfix_Trmp3DMario_EnterFallToLedge_26;"
+  ],
+  [
+   2122,
+   "void Trmp3DMario_EnterLand(void *c);",
+   "void hostfix_Trmp3DMario_EnterLand_27(void *c) __asm__(\"Trmp3DMario_EnterLand\"); static auto &Trmp3DMario_EnterLand = hostfix_Trmp3DMario_EnterLand_27;"
+  ],
+  [
+   2238,
+   "void VEC_Add(Vector3 *a, Vector3 *b, Vector3 *c);",
+   "void hostfix_VEC_Add_28(Vector3 *a, Vector3 *b, Vector3 *c) __asm__(\"VEC_Add\"); static auto &VEC_Add = hostfix_VEC_Add_28;"
+  ],
+  [
+   2359,
+   "extern void Trmp3DMario_EnterOffstage(char *c);",
+   "extern void hostfix_Trmp3DMario_EnterOffstage_29(char *c) __asm__(\"Trmp3DMario_EnterOffstage\"); static auto &Trmp3DMario_EnterOffstage = hostfix_Trmp3DMario_EnterOffstage_29;"
+  ],
+  [
+   2409,
+   "void Trmp3DMario_BounceOffLineB(void *c);",
+   "void hostfix_Trmp3DMario_BounceOffLineB_30(void *c) __asm__(\"Trmp3DMario_BounceOffLineB\"); static auto &Trmp3DMario_BounceOffLineB = hostfix_Trmp3DMario_BounceOffLineB_30;"
+  ],
+  [
+   2410,
+   "void Trmp3DMario_BounceOffLineA(void *c);",
+   "void hostfix_Trmp3DMario_BounceOffLineA_31(void *c) __asm__(\"Trmp3DMario_BounceOffLineA\"); static auto &Trmp3DMario_BounceOffLineA = hostfix_Trmp3DMario_BounceOffLineA_31;"
+  ],
+  [
+   2411,
+   "void Camera_ProjectToScreen16(void *a0, void *a1, short *a2);",
+   "void hostfix_Camera_ProjectToScreen16_32(void *a0, void *a1, short *a2) __asm__(\"Camera_ProjectToScreen16\"); static auto &Camera_ProjectToScreen16 = hostfix_Camera_ProjectToScreen16_32;"
+  ],
+  [
+   2412,
+   "void Trmp3DMario_EnterFallToLedge(void *c);",
+   "void hostfix_Trmp3DMario_EnterFallToLedge_33(void *c) __asm__(\"Trmp3DMario_EnterFallToLedge\"); static auto &Trmp3DMario_EnterFallToLedge = hostfix_Trmp3DMario_EnterFallToLedge_33;"
+  ],
+  [
+   2413,
+   "void Trmp3DMario_EnterLand(void *c);",
+   "void hostfix_Trmp3DMario_EnterLand_34(void *c) __asm__(\"Trmp3DMario_EnterLand\"); static auto &Trmp3DMario_EnterLand = hostfix_Trmp3DMario_EnterLand_34;"
+  ],
+  [
+   2415,
+   "void Trmp3DMario_EnterMissed(void *c);",
+   "void hostfix_Trmp3DMario_EnterMissed_35(void *c) __asm__(\"Trmp3DMario_EnterMissed\"); static auto &Trmp3DMario_EnterMissed = hostfix_Trmp3DMario_EnterMissed_35;"
+  ],
+  [
+   2529,
+   "extern void Trmp3DMario_StateFall(void *self);",
+   "extern void hostfix_Trmp3DMario_StateFall_36(void *self) __asm__(\"Trmp3DMario_StateFall\"); static auto &Trmp3DMario_StateFall = hostfix_Trmp3DMario_StateFall_36;"
+  ],
+  [
+   2822,
+   "extern void Camera_ProjectToScreen16(void *p, void *q, short *s);",
+   "extern void hostfix_Camera_ProjectToScreen16_38(void *p, void *q, short *s) __asm__(\"Camera_ProjectToScreen16\"); static auto &Camera_ProjectToScreen16 = hostfix_Camera_ProjectToScreen16_38;"
+  ],
+  [
+   2823,
+   "extern void Trmp3DMario_EnterOffstage(char *c);",
+   "extern void hostfix_Trmp3DMario_EnterOffstage_39(char *c) __asm__(\"Trmp3DMario_EnterOffstage\"); static auto &Trmp3DMario_EnterOffstage = hostfix_Trmp3DMario_EnterOffstage_39;"
+  ],
+  [
+   2930,
+   "extern void Trmp3DMario_EnterByKind(void *p);",
+   "extern void hostfix_Trmp3DMario_EnterByKind_40(void *p) __asm__(\"Trmp3DMario_EnterByKind\"); static auto &Trmp3DMario_EnterByKind = hostfix_Trmp3DMario_EnterByKind_40;"
+  ],
+  [
+   2960,
+   "extern void func_0203cd80(int *v, short angle);",
+   "extern void hostfix_func_0203cd80_41(int *v, short angle) __asm__(\"func_0203cd80\"); static auto &func_0203cd80 = hostfix_func_0203cd80_41;"
+  ],
+  [
+   2961,
+   "extern void func_0203ccd4(int *v, short angle);",
+   "extern void hostfix_func_0203ccd4_42(int *v, short angle) __asm__(\"func_0203ccd4\"); static auto &func_0203ccd4 = hostfix_func_0203ccd4_42;"
+  ],
+  [
+   3022,
+   "extern void Trmp3DMario_EnterOffstage(char *c);",
+   "extern void hostfix_Trmp3DMario_EnterOffstage_43(char *c) __asm__(\"Trmp3DMario_EnterOffstage\"); static auto &Trmp3DMario_EnterOffstage = hostfix_Trmp3DMario_EnterOffstage_43;"
+  ],
+  [
+   3086,
+   "extern unsigned char *sTrmp3DMarios;",
+   "extern unsigned char *hostfix_sTrmp3DMarios_44 __asm__(\"sTrmp3DMarios\"); static auto &sTrmp3DMarios = hostfix_sTrmp3DMarios_44;"
+  ],
+  [
+   3088,
+   "extern int Trmp3DMario_Load(unsigned char *);",
+   "extern int hostfix_Trmp3DMario_Load_45(unsigned char *) __asm__(\"Trmp3DMario_Load\"); static auto &Trmp3DMario_Load = hostfix_Trmp3DMario_Load_45;"
+  ],
+  [
+   3149,
+   "char *sTrmp2Marios;",
+   "#undef sTrmp2Marios\nchar *hostfix_sTrmp2Marios_46 __asm__(\"sTrmp2Marios\");\n#define sTrmp2Marios hostfix_sTrmp2Marios_46"
+  ],
+  [
+   3163,
+   "extern int sTrmpRowBaseHeights[];",
+   "#undef sTrmpRowBaseHeights\nextern int hostfix_sTrmpRowBaseHeights_47[] __asm__(\"sTrmpRowBaseHeights\");\n#define sTrmpRowBaseHeights hostfix_sTrmpRowBaseHeights_47"
+  ],
+  [
+   3192,
+   "int sTrmpRowHeights[2] = {sTrmpRowBaseHeights[0], sTrmpRowBaseHeights[1]};",
+   "int sTrmpRowHeights[2] = {sTrmpRowBaseHeights[0], sTrmpRowBaseHeights[1]};\n#undef sTrmp2Marios"
+  ],
+  [
+   3198,
+   "}",
+   "}\n#undef sTrmpRowBaseHeights"
+  ],
+  [
+   3200,
+   "TrmpGoal sTrmpGoalSlots((int)-0x50000, 0x100000, 0, 0);",
+   "#undef sTrmpGoalSlots\nTrmpGoal hostfix_sTrmpGoalSlots_48 __asm__(\"sTrmpGoalSlots\")((int)-0x50000, 0x100000, 0, 0);\n#define sTrmpGoalSlots hostfix_sTrmpGoalSlots_48"
+  ],
+  [
+   3214,
+   "}",
+   "}\n#undef sTrmpGoalSlots"
+  ]
+ ],
+ "src/minigames/d_s_mg_base.cpp": [
+  [
+   487,
+   "extern int sMgWorkBuffer[];",
+   "extern int hostfix_sMgWorkBuffer_1[] __asm__(\"sMgWorkBuffer\"); static auto &sMgWorkBuffer = hostfix_sMgWorkBuffer_1;"
+  ],
+  [
+   581,
+   "extern \"C\" void Mg_DrawFx(MgFx *c) {",
+   "extern void hostfix_Mg_DrawFx_2(MgFx *c) __asm__(\"Mg_DrawFx\"); extern void hostfix_Mg_DrawFx_2(MgFx *c) {"
+  ],
+  [
+   668,
+   "extern void Mg_InitFx(void *rec, char *state, short timer, short pos, int *vecA, int *vecB);",
+   "extern void hostfix_Mg_InitFx_3(void *rec, char *state, short timer, short pos, int *vecA, int *vecB) __asm__(\"Mg_InitFx\"); static auto &Mg_InitFx = hostfix_Mg_InitFx_3;"
+  ],
+  [
+   930,
+   "extern void MIi_CpuCopy32(void *a, void *b, int n);",
+   "extern void hostfix_MIi_CpuCopy32_4(void *a, void *b, int n) __asm__(\"MIi_CpuCopy32\"); static auto &MIi_CpuCopy32 = hostfix_MIi_CpuCopy32_4;"
+  ],
+  [
+   1117,
+   "void Mg_DrawSpriteList(void *self, int a1, int a2, void *a3);",
+   "void hostfix_Mg_DrawSpriteList_6(void *self, int a1, int a2, void *a3) __asm__(\"Mg_DrawSpriteList\"); static auto &Mg_DrawSpriteList = hostfix_Mg_DrawSpriteList_6;"
+  ],
+  [
+   1131,
+   "extern \"C\" void Mg_DrawMenu(dScMgBase_c *scene)",
+   "extern void hostfix_Mg_DrawMenu_5(dScMgBase_c *scene) __asm__(\"Mg_DrawMenu\"); extern void hostfix_Mg_DrawMenu_5(dScMgBase_c *scene) {"
+  ],
+  [
+   1132,
+   "{",
+   ""
+  ],
+  [
+   1211,
+   "extern void Mg_RenderSpriteOnMtx(void* a0, int a1, int a2, int a3, int a4, struct M* a5);",
+   "extern void hostfix_Mg_RenderSpriteOnMtx_18(void* a0, int a1, int a2, int a3, int a4, struct M* a5) __asm__(\"Mg_RenderSpriteOnMtx\"); static auto &Mg_RenderSpriteOnMtx = hostfix_Mg_RenderSpriteOnMtx_18;"
+  ],
+  [
+   1219,
+   "extern \"C\" void Mg_DrawSpriteListEntry(S* self, int a1, int a2, struct M* a3)",
+   "extern void hostfix_Mg_DrawSpriteListEntry_7(S* self, int a1, int a2, struct M* a3) __asm__(\"Mg_DrawSpriteListEntry\"); extern void hostfix_Mg_DrawSpriteListEntry_7(S* self, int a1, int a2, struct M* a3) {"
+  ],
+  [
+   1220,
+   "{",
+   ""
+  ],
+  [
+   1579,
+   "extern void MIi_CpuClear16(unsigned short val, void *dst, int nbytes);",
+   "extern void hostfix_MIi_CpuClear16_8(unsigned short val, void *dst, int nbytes) __asm__(\"MIi_CpuClear16\"); static auto &MIi_CpuClear16 = hostfix_MIi_CpuClear16_8;"
+  ],
+  [
+   1590,
+   "void Mg_InitBrush(char* sb, char en, int mode, int base)",
+   "void hostfix_Mg_InitBrush_9(char* sb, char en, int mode, int base) __asm__(\"Mg_InitBrush\"); void hostfix_Mg_InitBrush_9(char* sb, char en, int mode, int base) {"
+  ],
+  [
+   1591,
+   "{",
+   ""
+  ],
+  [
+   1879,
+   "extern int OamRender8_d_s_mg_base(int show, struct OamAttr *attr, int a, int b, int c, int d,",
+   "extern int hostfix_OamRender8_d_s_mg_base_10(int show, struct OamAttr *attr, int a, int b, int c, int d, Fix12i e, int f) __asm__(\"OamRender8_d_s_mg_base\"); static auto &OamRender8_d_s_mg_base = hostfix_OamRender8_d_s_mg_base_10;"
+  ],
+  [
+   1880,
+   "Fix12i e, int f);",
+   ""
+  ],
+  [
+   1882,
+   "extern \"C\" int Mg_RenderMainSpriteScaled(int a0, int a1, int a2, int a3, int a4, int a5,",
+   "extern int hostfix_Mg_RenderMainSpriteScaled_11(int a0, int a1, int a2, int a3, int a4, int a5, unsigned short a6) __asm__(\"Mg_RenderMainSpriteScaled\"); extern int hostfix_Mg_RenderMainSpriteScaled_11(int a0, int a1, int a2, int a3, int a4, int a5, unsigned short a6) {"
+  ],
+  [
+   1883,
+   "unsigned short a6) {",
+   ""
+  ],
+  [
+   1970,
+   "extern int OamRender8_d_s_mg_base(int show, struct OamAttr *attr, int a, int b, int c, int d,",
+   "extern int hostfix_OamRender8_d_s_mg_base_12(int show, struct OamAttr *attr, int a, int b, int c, int d, Fix12i e, int f) __asm__(\"OamRender8_d_s_mg_base\"); static auto &OamRender8_d_s_mg_base = hostfix_OamRender8_d_s_mg_base_12;"
+  ],
+  [
+   1971,
+   "Fix12i e, int f);",
+   ""
+  ],
+  [
+   2278,
+   "void Mg_ResetBannerLayout(void);",
+   "void hostfix_Mg_ResetBannerLayout_13(void) __asm__(\"Mg_ResetBannerLayout\"); static auto &Mg_ResetBannerLayout = hostfix_Mg_ResetBannerLayout_13;"
+  ],
+  [
+   2344,
+   "extern MgBanner gMgBanners[];",
+   "extern MgBanner hostfix_gMgBanners_14[] __asm__(\"gMgBanners\"); static auto &gMgBanners = hostfix_gMgBanners_14;"
+  ],
+  [
+   2389,
+   "extern MgBanner gMgBanners[3];",
+   "extern MgBanner hostfix_gMgBanners_15[3] __asm__(\"gMgBanners\"); static auto &gMgBanners = hostfix_gMgBanners_15;"
+  ],
+  [
+   2453,
+   "extern struct MgBanner gMgBanners[];",
+   "extern struct MgBanner hostfix_gMgBanners_16[] __asm__(\"gMgBanners\"); static auto &gMgBanners = hostfix_gMgBanners_16;"
+  ],
+  [
+   2729,
+   "extern int Mg_GetLastRecordRank(void* self, int a);",
+   "extern int hostfix_Mg_GetLastRecordRank_17(void* self, int a) __asm__(\"Mg_GetLastRecordRank\"); static auto &Mg_GetLastRecordRank = hostfix_Mg_GetLastRecordRank_17;"
+  ],
+  [
+   3194,
+   "extern void Mg_RenderSpriteOnMtx(void* a0, int a1, int a2, int a3, int a4, struct M* a5);",
+   "extern void hostfix_Mg_RenderSpriteOnMtx_19(void* a0, int a1, int a2, int a3, int a4, struct M* a5) __asm__(\"Mg_RenderSpriteOnMtx\"); static auto &Mg_RenderSpriteOnMtx = hostfix_Mg_RenderSpriteOnMtx_19;"
+  ]
+ ],
+ "src/minigames/d_s_mg_luigi.cpp": [
+  [
+   215,
+   "extern volatile u32 data_0209f608;",
+   "    extern volatile u32 hostfix_data_0209f608_1 __asm__(\"data_0209f608\"); auto &data_0209f608 = hostfix_data_0209f608_1;"
+  ],
+  [
+   216,
+   "extern struct IrisScanlineTable data_0209f648[];",
+   "    extern struct IrisScanlineTable hostfix_data_0209f648_2[] __asm__(\"data_0209f648\"); auto &data_0209f648 = hostfix_data_0209f648_2;"
+  ],
+  [
+   225,
+   "extern struct IrisScanline data_0209f648[][0xc0];",
+   "    extern struct IrisScanline hostfix_data_0209f648_3[][0xc0] __asm__(\"data_0209f648\"); auto &data_0209f648 = hostfix_data_0209f648_3;"
+  ],
+  [
+   226,
+   "extern int data_0209f60c;",
+   "    extern int hostfix_data_0209f60c_4 __asm__(\"data_0209f60c\"); auto &data_0209f60c = hostfix_data_0209f60c_4;"
+  ],
+  [
+   308,
+   "extern unsigned int data_0209f608;",
+   "    extern unsigned int hostfix_data_0209f608_5 __asm__(\"data_0209f608\"); auto &data_0209f608 = hostfix_data_0209f608_5;"
+  ]
+ ],
+ "src/minigames/d_s_mg_panel.cpp": [
+  [
+   275,
+   "extern u8 gSubScreenLayers;",
+   "    extern u8 hostfix_gSubScreenLayers_1 __asm__(\"gSubScreenLayers\"); auto &gSubScreenLayers = hostfix_gSubScreenLayers_1;"
+  ],
+  [
+   923,
+   "extern u8 gTouchHeld[];",
+   "    extern u8 hostfix_gTouchHeld_2[] __asm__(\"gTouchHeld\"); auto &gTouchHeld = hostfix_gTouchHeld_2;"
+  ],
+  [
+   1383,
+   "extern u8 gTouchHeld[];",
+   "    extern u8 hostfix_gTouchHeld_3[] __asm__(\"gTouchHeld\"); auto &gTouchHeld = hostfix_gTouchHeld_3;"
+  ],
+  [
+   1551,
+   "extern u8 gSubScreenLayers;",
+   "    extern u8 hostfix_gSubScreenLayers_4 __asm__(\"gSubScreenLayers\"); auto &gSubScreenLayers = hostfix_gSubScreenLayers_4;"
+  ],
+  [
+   1609,
+   "extern u8 gSubScreenLayers;",
+   "    extern u8 hostfix_gSubScreenLayers_5 __asm__(\"gSubScreenLayers\"); auto &gSubScreenLayers = hostfix_gSubScreenLayers_5;"
+  ]
+ ],
+ "src/minigames/d_s_mg_smartball.cpp": [
+  [
+   2536,
+   "struct V2 v;",
+   "    V2 v;"
+  ]
+ ],
+ "src/minigames/unit020b2c84.cpp": [
+  [
+   1043,
+   "int sMgBannerSprites[MG_BANNER_FILE_NUM] = {",
+   "int hostfix_sMgBannerSprites_1[MG_BANNER_FILE_NUM] __asm__(\"sMgBannerSprites\") = {"
+  ],
+  [
+   1059,
+   "ElemFn sBannerSetupTable[13] = {data_02086b58,",
+   "ElemFn hostfix_sBannerSetupTable_2[13] __asm__(\"sBannerSetupTable\") = {data_02086b58,"
+  ],
+  [
+   1072,
+   "ElemFn sBannerUpdateTable[13] = {data_02086b58,",
+   "ElemFn hostfix_sBannerUpdateTable_3[13] __asm__(\"sBannerUpdateTable\") = {data_02086b58,"
+  ],
+  [
+   1085,
+   "ElemFn sBannerDrawTable[13] = {data_02086b58,",
+   "ElemFn hostfix_sBannerDrawTable_4[13] __asm__(\"sBannerDrawTable\") = {data_02086b58,"
+  ],
+  [
+   1098,
+   "void *sMgBannerFiles[MG_BANNER_FILE_NUM];",
+   "#undef sMgBannerFiles\nvoid *hostfix_sMgBannerFiles_5[MG_BANNER_FILE_NUM] __asm__(\"sMgBannerFiles\");\n#define sMgBannerFiles hostfix_sMgBannerFiles_5"
+  ]
+ ],
+ "src/minigames/unit020bfec0.cpp": [
+  [
+   151,
+   "void Mascot_Draw(void *c);",
+   "#undef Mascot_Draw\nvoid hostfix_Mascot_Draw_4(void *c) __asm__(\"Mascot_Draw\");\n#define Mascot_Draw hostfix_Mascot_Draw_4"
+  ],
+  [
+   169,
+   "int Presenter_IsIdle(void *c);",
+   "#undef Presenter_IsIdle\nint hostfix_Presenter_IsIdle_3(void *c) __asm__(\"Presenter_IsIdle\");\n#define Presenter_IsIdle hostfix_Presenter_IsIdle_3"
+  ],
+  [
+   171,
+   "void Presenter_Update(void *c);",
+   "#undef Presenter_Update\nvoid hostfix_Presenter_Update_2(void *c) __asm__(\"Presenter_Update\");\n#define Presenter_Update hostfix_Presenter_Update_2"
+  ],
+  [
+   600,
+   "extern Quat data_02092768;",
+   "extern Quat hostfix_data_02092768_1 __asm__(\"data_02092768\"); static auto &data_02092768 = hostfix_data_02092768_1;"
+  ],
+  [
+   858,
+   "void Presenter_Update(C *c) {",
+   "#undef Presenter_Update\nvoid Presenter_Update(C *c) {"
+  ],
+  [
+   919,
+   "int Presenter_IsIdle(struct P *c) {",
+   "#undef Presenter_IsIdle\nint Presenter_IsIdle(struct P *c) {"
+  ],
+  [
+   1262,
+   "extern \"C\" void Mascot_Draw(Mascot *c) {",
+   "#undef Mascot_Draw\nextern \"C\" void Mascot_Draw(Mascot *c) {"
+  ]
+ ],
+ "src/minigames/unit020cd744.cpp": [
+  [
+   274,
+   "extern \"C\" void TrmpItem_MotionSway(char *self) {",
+   "extern void hostfix_TrmpItem_MotionSway_1(char *self) __asm__(\"TrmpItem_MotionSway\"); extern void hostfix_TrmpItem_MotionSway_1(char *self) {"
+  ],
+  [
+   643,
+   "extern \"C\" void TrmpItem_ReflectOffLine(char *a, void *o);",
+   "extern void hostfix_TrmpItem_ReflectOffLine_2(char *a, void *o) __asm__(\"TrmpItem_ReflectOffLine\"); static auto &TrmpItem_ReflectOffLine = hostfix_TrmpItem_ReflectOffLine_2;"
+  ],
+  [
+   803,
+   "extern \"C\" void TrmpItem_ProjectOnLine(char *item, Obj *jumper, int *currentProjection,",
+   "extern void hostfix_TrmpItem_ProjectOnLine_3(char *item, Obj *jumper, int *currentProjection, int *previousProjection) __asm__(\"TrmpItem_ProjectOnLine\"); extern void hostfix_TrmpItem_ProjectOnLine_3(char *item, Obj *jumper, int *currentProjection, int *previousProjection) {"
+  ],
+  [
+   804,
+   "int *previousProjection) {",
+   ""
+  ],
+  [
+   1064,
+   "extern \"C\" void TrmpItem_Load(void *p);",
+   "extern void hostfix_TrmpItem_Load_4(void *p) __asm__(\"TrmpItem_Load\"); static auto &TrmpItem_Load = hostfix_TrmpItem_Load_4;"
+  ],
+  [
+   1097,
+   "extern \"C\" void TrmpItem_Init(char *item, int *position, int *normal, int itemType, int motionType);",
+   "extern void hostfix_TrmpItem_Init_5(char *item, int *position, int *normal, int itemType, int motionType) __asm__(\"TrmpItem_Init\"); static auto &TrmpItem_Init = hostfix_TrmpItem_Init_5;"
+  ],
+  [
+   1235,
+   "extern \"C\" void G3_LoadMtx43(int *m);",
+   "extern void hostfix_G3_LoadMtx43_6(int *m) __asm__(\"G3_LoadMtx43\"); static auto &G3_LoadMtx43 = hostfix_G3_LoadMtx43_6;"
+  ],
+  [
+   1554,
+   "extern \"C\" void Vec2_Sub(int *o, int *a, int *b);",
+   "extern void hostfix_Vec2_Sub_7(int *o, int *a, int *b) __asm__(\"Vec2_Sub\"); static auto &Vec2_Sub = hostfix_Vec2_Sub_7;"
+  ],
+  [
+   1555,
+   "extern \"C\" int func_0203d524(struct V2 *a, struct V2 *b);",
+   "extern int hostfix_func_0203d524_8(struct V2 *a, struct V2 *b) __asm__(\"func_0203d524\"); static auto &func_0203d524 = hostfix_func_0203d524_8;"
+  ],
+  [
+   1563,
+   "extern struct TrampolineContactView *sTrmpJumpers[];",
+   "extern struct TrampolineContactView *hostfix_sTrmpJumpers_9[] __asm__(\"sTrmpJumpers\"); static auto &sTrmpJumpers = hostfix_sTrmpJumpers_9;"
+  ],
+  [
+   1772,
+   "extern void TrmpLine_PointDistance(void *a, void *b, void *c);",
+   "extern void hostfix_TrmpLine_PointDistance_10(void *a, void *b, void *c) __asm__(\"TrmpLine_PointDistance\"); static auto &TrmpLine_PointDistance = hostfix_TrmpLine_PointDistance_10;"
+  ],
+  [
+   1773,
+   "extern void TrmpLine_ComputeNormals(void *a);",
+   "extern void hostfix_TrmpLine_ComputeNormals_11(void *a) __asm__(\"TrmpLine_ComputeNormals\"); static auto &TrmpLine_ComputeNormals = hostfix_TrmpLine_ComputeNormals_11;"
+  ],
+  [
+   2068,
+   "extern \"C\" void TrmpLine_Update(void *c);",
+   "extern void hostfix_TrmpLine_Update_12(void *c) __asm__(\"TrmpLine_Update\"); static auto &TrmpLine_Update = hostfix_TrmpLine_Update_12;"
+  ],
+  [
+   2161,
+   "extern \"C\" void Vec2_Sub(int *o, int *a, int *b);",
+   "extern void hostfix_Vec2_Sub_13(int *o, int *a, int *b) __asm__(\"Vec2_Sub\"); static auto &Vec2_Sub = hostfix_Vec2_Sub_13;"
+  ]
+ ],
+ "src/unnamed/ov007/func_ov007_020c4684.c": [
+  [
+   48,
+   "tex = s->frames[s->frame];",
+   "    tex = (Ov007Texture *)s->frames[s->frame];"
+  ]
+ ]
+}

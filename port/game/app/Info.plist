@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- The app's identity and the reason it asks for headphone motion
+     (head-tracked spatial audio): embedded in the executable
+     (__TEXT,__info_plist) and the Info.plist of build/game/SM64DS.app. -->
+<plist version="1.0">
+<dict>
+    <key>CFBundleIdentifier</key>
+    <string>local.sm64ds.port</string>
+    <key>CFBundleName</key>
+    <string>SM64DS DX</string>
+    <key>CFBundleDisplayName</key>
+    <string>SM64DS DX</string>
+    <key>CFBundleIconFile</key>
+    <string>AppIcon</string>
+    <key>CFBundleExecutable</key>
+    <string>sm64ds</string>
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+    <key>CFBundleShortVersionString</key>
+    <string>0.1</string>
+    <key>NSHighResolutionCapable</key>
+    <true/>
+    <key>LSMinimumSystemVersion</key>
+    <string>15.0</string>
+    <!-- A game, to macOS: the controller's Home button is handed to the app (it asks for it to open its
+         menu; without these, recent macOS kept Home for itself and the request did nothing), and Game
+         Mode applies -->
+    <key>LSApplicationCategoryType</key>
+    <string>public.app-category.games</string>
+    <key>LSSupportsGameMode</key>
+    <true/>
+    <key>GCSupportsGameMode</key>
+    <true/>
+    <key>NSMotionUsageDescription</key>
+    <string>Head tracking keeps the game's sound in front of you when you turn your head (spatial audio with AirPods and similar headphones).</string>
+</dict>
+</plist>

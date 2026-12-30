@@ -1,0 +1,1775 @@
+{
+  "id": "ov006/unit020cd744",
+  "module": "ov006",
+  "source": "src/minigames/unit020cd744.cpp",
+  "promoted_source": "src/minigames/unit020cd744.cpp",
+  "status": "promoted",
+  "production_mode": "intact-object",
+  "boundary_confidence": "medium",
+  "boundary_evidence": [
+    "Lower edge 0x020cd744: the previous linker unit (tu_map) is the promoted dMgTrmpln2Mario_c TU, whose .text ends exactly there.",
+    "Upper edge 0x020d1018: the next function is _ZN12dScMgAmida_cD1Ev, the first member of the promoted dScMgAmida_c TU, enrolled at src/_ZN12dScMgAmida_cD1Ev.cpp; tu_map ends this unit there.",
+    "59 functions, contiguous, every one a one-function shard that byte-matched on its own (TrmpLine_Draw last, 2026-10-02); no gaps inside 0x020cd744..0x020d1018.",
+    "Data is not exclusive to this unit: the run reads the Mario TU's globals at 0x021405a8..0x021405b4, and d_s_mg_trampoline2 reads three of this unit's counters (sTrmpItemsHit, sTrmpItemsActive, sTrmp2Score). rodata/data words in 0x0212e060..0x0212e0f0 and 0x0213b2f4..0x0213b414 stay ROM-owned. Shared globals do not move the .text edge.",
+    "No RTTI, vtable or sinit record separates this run into smaller units, so interior boundaries are unproven and it is folded as the whole tu_map unit.",
+    "static initializer: __sinit_ov006_0212fc7c (.init 0x0212fc7c..0x0212fd48, .ctor word 0x0213357c) builds sTrmpLines with __cxa_vec_ctor(_ZN8TrmpLineC1Ev, _ZN8TrmpLineD1Ev), registers 0x020d0fe4 (this unit's __arraydtor, between TrmpLine_Create and D1) for it, and constructs the three ring model handles TrmpItem_Load and TrmpItem_LoadAll read. Only this unit reads any of them. ov006 .init follows .text TU order: the previous initializer (0x0212f6b4) builds the Trampoline Mario model and animation handles of d_mg_trmpln2_mario, the TU just before this one, and the next (0x0212fd48) builds dScMgBomroom_c's state tables.",
+    "bss 0x02140808..0x02141640, one contiguous run sorted by size as mwcc lays out one TU: 4-byte objects (nine function-local guards and seven file globals) to 0x02140848, the three 8-byte ring handles to 0x02140860, the 12-byte function-local Vector3s and destructor-registration nodes to 0x02140968, two 0x14-byte tables to 0x02140990, then sTrmpLines (0xcb0) to 0x02141640, where d_s_mg_amida's sAmidaLaneTargets starts. sTrmp2MarioPtrs is read only by d_mg_trmpln2_mario, but it sits inside this size-sorted run, so this unit defines it."
+  ],
+  "sections": [
+    {
+      "name": ".text",
+      "start": "0x020cd744",
+      "end": "0x020d1018"
+    },
+    {
+      "name": ".init",
+      "start": "0x0212fc7c",
+      "end": "0x0212fd48"
+    },
+    {
+      "name": ".ctor",
+      "start": "0x0213357c",
+      "end": "0x02133580"
+    },
+    {
+      "name": ".bss",
+      "start": "0x02140808",
+      "end": "0x02141640"
+    }
+  ],
+  "functions": [
+    {
+      "symbol": "TrmpItem_GrowScale",
+      "address": "0x020cd744",
+      "size": "0x00000074",
+      "legacy_source": "src/func_ov006_020cd744.c",
+      "ordinal": 0
+    },
+    {
+      "symbol": "TrmpItem_ProjectToScreen",
+      "address": "0x020cd7b8",
+      "size": "0x000000ac",
+      "legacy_source": "src/func_ov006_020cd7b8.c",
+      "ordinal": 1
+    },
+    {
+      "symbol": "TrmpItem_MotionSpinHover",
+      "address": "0x020cd864",
+      "size": "0x00000128",
+      "legacy_source": "src/func_ov006_020cd864.c",
+      "ordinal": 2
+    },
+    {
+      "symbol": "TrmpItem_SetMotionSpinHover",
+      "address": "0x020cd98c",
+      "size": "0x00000024",
+      "legacy_source": "src/func_ov006_020cd98c.c",
+      "ordinal": 3
+    },
+    {
+      "symbol": "TrmpItem_MotionSpinDrift",
+      "address": "0x020cd9b0",
+      "size": "0x00000120",
+      "legacy_source": "src/func_ov006_020cd9b0.c",
+      "ordinal": 4
+    },
+    {
+      "symbol": "TrmpItem_SetMotionSpinDrift",
+      "address": "0x020cdad0",
+      "size": "0x0000001c",
+      "legacy_source": "src/func_ov006_020cdad0.c",
+      "ordinal": 5
+    },
+    {
+      "symbol": "TrmpItem_MotionSpinSway",
+      "address": "0x020cdaec",
+      "size": "0x00000128",
+      "legacy_source": "src/func_ov006_020cdaec.c",
+      "ordinal": 6
+    },
+    {
+      "symbol": "TrmpItem_SetMotionSpinSway",
+      "address": "0x020cdc14",
+      "size": "0x00000024",
+      "legacy_source": "src/func_ov006_020cdc14.c",
+      "ordinal": 7
+    },
+    {
+      "symbol": "TrmpItem_MotionHover",
+      "address": "0x020cdc38",
+      "size": "0x00000030",
+      "legacy_source": "src/func_ov006_020cdc38.c",
+      "ordinal": 8
+    },
+    {
+      "symbol": "TrmpItem_SetMotionHover",
+      "address": "0x020cdc68",
+      "size": "0x00000024",
+      "legacy_source": "src/func_ov006_020cdc68.c",
+      "ordinal": 9
+    },
+    {
+      "symbol": "TrmpItem_MotionSway",
+      "address": "0x020cdc8c",
+      "size": "0x00000058",
+      "legacy_source": "src/func_ov006_020cdc8c.c",
+      "ordinal": 10
+    },
+    {
+      "symbol": "TrmpItem_SetMotionSway",
+      "address": "0x020cdce4",
+      "size": "0x00000024",
+      "legacy_source": "src/func_ov006_020cdce4.c",
+      "ordinal": 11
+    },
+    {
+      "symbol": "TrmpItem_MotionSpin",
+      "address": "0x020cdd08",
+      "size": "0x00000120",
+      "legacy_source": "src/func_ov006_020cdd08.c",
+      "ordinal": 12
+    },
+    {
+      "symbol": "TrmpItem_SetMotionSpin",
+      "address": "0x020cde28",
+      "size": "0x00000024",
+      "legacy_source": "src/func_ov006_020cde28.c",
+      "ordinal": 13
+    },
+    {
+      "symbol": "TrmpItem_MotionBob",
+      "address": "0x020cde4c",
+      "size": "0x00000030",
+      "legacy_source": "src/func_ov006_020cde4c.c",
+      "ordinal": 14
+    },
+    {
+      "symbol": "TrmpItem_SetMotionBob",
+      "address": "0x020cde7c",
+      "size": "0x00000024",
+      "legacy_source": "src/func_ov006_020cde7c.c",
+      "ordinal": 15
+    },
+    {
+      "symbol": "TrmpItem_MotionPatrol",
+      "address": "0x020cdea0",
+      "size": "0x0000004c",
+      "legacy_source": "src/func_ov006_020cdea0.c",
+      "ordinal": 16
+    },
+    {
+      "symbol": "TrmpItem_SetMotionPatrol",
+      "address": "0x020cdeec",
+      "size": "0x00000030",
+      "legacy_source": "src/func_ov006_020cdeec.c",
+      "ordinal": 17
+    },
+    {
+      "symbol": "TrmpItem_MotionStill",
+      "address": "0x020cdf1c",
+      "size": "0x00000004",
+      "legacy_source": "src/func_ov006_020cdf1c.c",
+      "ordinal": 18
+    },
+    {
+      "symbol": "TrmpItem_SetMotionStill",
+      "address": "0x020cdf20",
+      "size": "0x0000001c",
+      "legacy_source": "src/func_ov006_020cdf20.c",
+      "ordinal": 19
+    },
+    {
+      "symbol": "TrmpItem_StateAppear",
+      "address": "0x020cdf3c",
+      "size": "0x00000170",
+      "legacy_source": "src/func_ov006_020cdf3c.c",
+      "ordinal": 20
+    },
+    {
+      "symbol": "TrmpItem_StartAppear",
+      "address": "0x020ce0ac",
+      "size": "0x0000005c",
+      "legacy_source": "src/func_ov006_020ce0ac.cpp",
+      "ordinal": 21
+    },
+    {
+      "symbol": "TrmpItem_ReflectOffLine",
+      "address": "0x020ce108",
+      "size": "0x00000364",
+      "legacy_source": "src/func_ov006_020ce108.cpp",
+      "ordinal": 22
+    },
+    {
+      "symbol": "TrmpItem_UpdateWithJumper",
+      "address": "0x020ce46c",
+      "size": "0x00000208",
+      "legacy_source": "src/func_ov006_020ce46c.c",
+      "ordinal": 23
+    },
+    {
+      "symbol": "TrmpItem_HitTest2D",
+      "address": "0x020ce674",
+      "size": "0x0000022c",
+      "legacy_source": "src/func_ov006_020ce674.c",
+      "ordinal": 24
+    },
+    {
+      "symbol": "TrmpItem_ProjectOnLine",
+      "address": "0x020ce8a0",
+      "size": "0x000000e8",
+      "legacy_source": "src/func_ov006_020ce8a0.cpp",
+      "ordinal": 25
+    },
+    {
+      "symbol": "TrmpItem_UpdateMatrix",
+      "address": "0x020ce988",
+      "size": "0x000000a4",
+      "legacy_source": "src/func_ov006_020ce988.cpp",
+      "ordinal": 26
+    },
+    {
+      "symbol": "TrmpItem_Update",
+      "address": "0x020cea2c",
+      "size": "0x00000090",
+      "legacy_source": "src/func_ov006_020cea2c.cpp",
+      "ordinal": 27
+    },
+    {
+      "symbol": "TrmpItem_Init",
+      "address": "0x020ceabc",
+      "size": "0x000001f8",
+      "legacy_source": "src/func_ov006_020ceabc.c",
+      "ordinal": 28
+    },
+    {
+      "symbol": "TrmpItem_Hide",
+      "address": "0x020cecb4",
+      "size": "0x0000000c",
+      "legacy_source": "src/func_ov006_020cecb4.c",
+      "ordinal": 29
+    },
+    {
+      "symbol": "TrmpItem_Load",
+      "address": "0x020cecc0",
+      "size": "0x000000c4",
+      "legacy_source": "src/func_ov006_020cecc0.cpp",
+      "ordinal": 30
+    },
+    {
+      "symbol": "TrmpItem_UpdateMatricesAll",
+      "address": "0x020ced84",
+      "size": "0x0000006c",
+      "legacy_source": "src/func_ov006_020ced84.c",
+      "ordinal": 31
+    },
+    {
+      "symbol": "TrmpItem_UpdateAll",
+      "address": "0x020cedf0",
+      "size": "0x0000006c",
+      "legacy_source": "src/func_ov006_020cedf0.c",
+      "ordinal": 32
+    },
+    {
+      "symbol": "TrmpItem_HideAll",
+      "address": "0x020cee5c",
+      "size": "0x00000080",
+      "legacy_source": "src/func_ov006_020cee5c.c",
+      "ordinal": 33
+    },
+    {
+      "symbol": "TrmpItem_ReleaseFiles",
+      "address": "0x020ceedc",
+      "size": "0x00000038",
+      "legacy_source": "src/func_ov006_020ceedc.c",
+      "ordinal": 34
+    },
+    {
+      "symbol": "TrmpItem_LoadAll",
+      "address": "0x020cef14",
+      "size": "0x00000090",
+      "legacy_source": "src/func_ov006_020cef14.c",
+      "ordinal": 35
+    },
+    {
+      "symbol": "TrmpItem_Spawn",
+      "address": "0x020cefa4",
+      "size": "0x0000009c",
+      "legacy_source": "src/func_ov006_020cefa4.c",
+      "ordinal": 36
+    },
+    {
+      "symbol": "TrmpLine_PointDistance",
+      "address": "0x020cf040",
+      "size": "0x000000e4",
+      "legacy_source": "src/func_ov006_020cf040.c",
+      "ordinal": 37
+    },
+    {
+      "symbol": "TrmpLine_ComputeNormals",
+      "address": "0x020cf124",
+      "size": "0x000001d8",
+      "legacy_source": "src/func_ov006_020cf124.c",
+      "ordinal": 38
+    },
+    {
+      "symbol": "TrmpLine_Draw",
+      "address": "0x020cf2fc",
+      "size": "0x0000045c",
+      "legacy_source": "src/func_ov006_020cf2fc.c",
+      "ordinal": 39
+    },
+    {
+      "symbol": "TrmpLine_Update",
+      "address": "0x020cf758",
+      "size": "0x00000038",
+      "legacy_source": "src/func_ov006_020cf758.cpp",
+      "ordinal": 40
+    },
+    {
+      "symbol": "TrmpLine_StateFade",
+      "address": "0x020cf790",
+      "size": "0x00000074",
+      "legacy_source": "src/func_ov006_020cf790.c",
+      "ordinal": 41
+    },
+    {
+      "symbol": "TrmpLine_SetStateFade",
+      "address": "0x020cf804",
+      "size": "0x0000001c",
+      "legacy_source": "src/func_ov006_020cf804.c",
+      "ordinal": 42
+    },
+    {
+      "symbol": "TrmpLine_StateSettle",
+      "address": "0x020cf820",
+      "size": "0x00000208",
+      "legacy_source": "src/func_ov006_020cf820.c",
+      "ordinal": 43
+    },
+    {
+      "symbol": "TrmpLine_SetStateSettle",
+      "address": "0x020cfa28",
+      "size": "0x0000001c",
+      "legacy_source": "src/func_ov006_020cfa28.c",
+      "ordinal": 44
+    },
+    {
+      "symbol": "TrmpLine_StateFlex",
+      "address": "0x020cfa44",
+      "size": "0x00000214",
+      "legacy_source": "src/func_ov006_020cfa44.c",
+      "ordinal": 45
+    },
+    {
+      "symbol": "TrmpLine_SetStateFlex",
+      "address": "0x020cfc58",
+      "size": "0x0000001c",
+      "legacy_source": "src/func_ov006_020cfc58.c",
+      "ordinal": 46
+    },
+    {
+      "symbol": "TrmpLine_PushJumper",
+      "address": "0x020cfc74",
+      "size": "0x0000056c",
+      "legacy_source": "src/func_ov006_020cfc74.c",
+      "ordinal": 47
+    },
+    {
+      "symbol": "TrmpLine_Build",
+      "address": "0x020d01e0",
+      "size": "0x00000800",
+      "legacy_source": "src/func_ov006_020d01e0.cpp",
+      "ordinal": 48
+    },
+    {
+      "symbol": "TrmpLine_DrawAll",
+      "address": "0x020d09e0",
+      "size": "0x000000e0",
+      "legacy_source": "src/func_ov006_020d09e0.c",
+      "ordinal": 49
+    },
+    {
+      "symbol": "TrmpLine_UpdateAll",
+      "address": "0x020d0ac0",
+      "size": "0x00000044",
+      "legacy_source": "src/func_ov006_020d0ac0.c",
+      "ordinal": 50
+    },
+    {
+      "symbol": "TrmpLine_ClearAll",
+      "address": "0x020d0b04",
+      "size": "0x00000028",
+      "legacy_source": "src/func_ov006_020d0b04.c",
+      "ordinal": 51
+    },
+    {
+      "symbol": "TrmpLine_LoadTextures",
+      "address": "0x020d0b2c",
+      "size": "0x0000004c",
+      "legacy_source": "src/func_ov006_020d0b2c.cpp",
+      "ordinal": 52
+    },
+    {
+      "symbol": "TrmpLine_CreateStartLineT2",
+      "address": "0x020d0b78",
+      "size": "0x00000060",
+      "legacy_source": "src/func_ov006_020d0b78.c",
+      "ordinal": 53
+    },
+    {
+      "symbol": "TrmpLine_CreateStartLineT1",
+      "address": "0x020d0bd8",
+      "size": "0x00000060",
+      "legacy_source": "src/func_ov006_020d0bd8.c",
+      "ordinal": 54
+    },
+    {
+      "symbol": "TrmpLine_Create",
+      "address": "0x020d0c38",
+      "size": "0x000003ac",
+      "legacy_source": "src/func_ov006_020d0c38.c",
+      "ordinal": 55
+    },
+    {
+      "symbol": "__arraydtor$2192",
+      "address": "0x020d0fe4",
+      "size": "0x00000024",
+      "legacy_source": "src/func_ov006_020d0fe4.c",
+      "ordinal": 56
+    },
+    {
+      "symbol": "_ZN8TrmpLineD1Ev",
+      "address": "0x020d1008",
+      "size": "0x00000004",
+      "legacy_source": "src/func_ov006_020d1008.c",
+      "ordinal": 57
+    },
+    {
+      "symbol": "_ZN8TrmpLineC1Ev",
+      "address": "0x020d100c",
+      "size": "0x0000000c",
+      "legacy_source": "src/func_ov006_020d100c.c",
+      "ordinal": 58
+    }
+  ],
+  "data": [],
+  "bss": [
+    {
+      "symbol": "_ZGVsUnitY$230",
+      "address": "0x02140808",
+      "size": "0x4",
+      "binding": "STB_GLOBAL",
+      "evidence": "guard word of TrmpItem_MotionSpinSway's function-local `static Vector3 sUnitY`; the function tests and sets bit 0 exactly as retail"
+    },
+    {
+      "symbol": "_ZGVsUnitZ$317",
+      "address": "0x0214080c",
+      "size": "0x4",
+      "binding": "STB_GLOBAL",
+      "evidence": "guard word of TrmpItem_MotionSpin's function-local `static Vector3 sUnitZ`; the function tests and sets bit 0 exactly as retail"
+    },
+    {
+      "symbol": "_ZGVsUnitZ$234",
+      "address": "0x02140810",
+      "size": "0x4",
+      "binding": "STB_GLOBAL",
+      "evidence": "guard word of TrmpItem_MotionSpinSway's function-local `static Vector3 sUnitZ`; the function tests and sets bit 0 exactly as retail"
+    },
+    {
+      "symbol": "sTrmpLinePlttAddr",
+      "address": "0x02140814",
+      "size": "0x4",
+      "binding": "STB_GLOBAL",
+      "evidence": "VRAM palette address TrmpLine_LoadTextures stores and TrmpLine_Draw programs into REG_TEXPLTT_BASE"
+    },
+    {
+      "symbol": "sTrmpItemsHit",
+      "address": "0x02140818",
+      "size": "0x4",
+      "binding": "STB_GLOBAL",
+      "evidence": "count of items hit, capped at 9999 by TrmpItem_UpdateWithJumper and cleared by TrmpItem_HideAll; d_s_mg_trampoline2 reads it"
+    },
+    {
+      "symbol": "_ZGVsUnitY$933",
+      "address": "0x0214081c",
+      "size": "0x4",
+      "binding": "STB_GLOBAL",
+      "evidence": "guard word of TrmpItem_Init's function-local `static Vector3 sUnitY`; the function tests and sets bit 0 exactly as retail"
+    },
+    {
+      "symbol": "_ZGVsUnitY$158",
+      "address": "0x02140820",
+      "size": "0x4",
+      "binding": "STB_GLOBAL",
+      "evidence": "guard word of TrmpItem_MotionSpinHover's function-local `static Vector3 sUnitY`; the function tests and sets bit 0 exactly as retail"
+    },
+    {
+      "symbol": "_ZGVsUnitY$313",
+      "address": "0x02140824",
+      "size": "0x4",
+      "binding": "STB_GLOBAL",
+      "evidence": "guard word of TrmpItem_MotionSpin's function-local `static Vector3 sUnitY`; the function tests and sets bit 0 exactly as retail"
+    },
+    {
+      "symbol": "sTrmpItemsActive",
+      "address": "0x02140828",
+      "size": "0x4",
+      "binding": "STB_GLOBAL",
+      "evidence": "count of items still shown, raised by TrmpItem_StartAppear and lowered by TrmpItem_GrowScale; d_s_mg_trampoline2 reads it"
+    },
+    {
+      "symbol": "sTrmpItems",
+      "address": "0x0214082c",
+      "size": "0x4",
+      "binding": "STB_GLOBAL",
+      "evidence": "the item array TrmpItem_LoadAll stores and every TrmpItem_*All walker strides by 0x1d0"
+    },
+    {
+      "symbol": "sTrmp2Score",
+      "address": "0x02140830",
+      "size": "0x4",
+      "binding": "STB_GLOBAL",
+      "evidence": "running score TrmpItem_UpdateWithJumper raises (capped at 999999) and TrmpItem_HideAll clears; d_s_mg_trampoline2 reads it"
+    },
+    {
+      "symbol": "_ZGVsUnitY$203",
+      "address": "0x02140834",
+      "size": "0x4",
+      "binding": "STB_GLOBAL",
+      "evidence": "guard word of TrmpItem_MotionSpinDrift's function-local `static Vector3 sUnitY`; the function tests and sets bit 0 exactly as retail"
+    },
+    {
+      "symbol": "sTrmpItemCount",
+      "address": "0x02140838",
+      "size": "0x4",
+      "binding": "STB_GLOBAL",
+      "evidence": "the item count TrmpItem_LoadAll stores and the walkers loop to"
+    },
+    {
+      "symbol": "_ZGVsUnitZ$207",
+      "address": "0x0214083c",
+      "size": "0x4",
+      "binding": "STB_GLOBAL",
+      "evidence": "guard word of TrmpItem_MotionSpinDrift's function-local `static Vector3 sUnitZ`; the function tests and sets bit 0 exactly as retail"
+    },
+    {
+      "symbol": "_ZGVsUnitZ$162",
+      "address": "0x02140840",
+      "size": "0x4",
+      "binding": "STB_GLOBAL",
+      "evidence": "guard word of TrmpItem_MotionSpinHover's function-local `static Vector3 sUnitZ`; the function tests and sets bit 0 exactly as retail"
+    },
+    {
+      "symbol": "sTrmpLineTexAddr",
+      "address": "0x02140844",
+      "size": "0x4",
+      "binding": "STB_GLOBAL",
+      "evidence": "VRAM texture address TrmpLine_LoadTextures stores and TrmpLine_Draw programs into REG_TEXIMAGE_PARAM"
+    },
+    {
+      "symbol": "sTrmpItemRingCModelFile",
+      "address": "0x02140848",
+      "size": "0x8",
+      "binding": "STB_GLOBAL",
+      "evidence": "ring model handle, file 0x21c; constructed third"
+    },
+    {
+      "symbol": "sTrmpItemRingAModelFile",
+      "address": "0x02140850",
+      "size": "0x8",
+      "binding": "STB_GLOBAL",
+      "evidence": "ring model handle, file 0x21a; the static initializer constructs it through func_02017acc and registers func_02017ab4"
+    },
+    {
+      "symbol": "sTrmpItemRingBModelFile",
+      "address": "0x02140858",
+      "size": "0x8",
+      "binding": "STB_GLOBAL",
+      "evidence": "ring model handle, file 0x21b; constructed second"
+    },
+    {
+      "symbol": "sUnitY$230",
+      "address": "0x02140860",
+      "size": "0xc",
+      "binding": "STB_GLOBAL",
+      "evidence": "TrmpItem_MotionSpinSway's function-local `static Vector3 sUnitY(0, 0x1000, 0)`; retail stores the three words under the guard and registers ~Vector3() for it"
+    },
+    {
+      "symbol": "@236",
+      "address": "0x0214086c",
+      "size": "0xc",
+      "binding": "STB_GLOBAL",
+      "evidence": "compiler-generated destructor-registration node for a function-local Vector3 in TrmpItem_MotionSpinHover; it is the third __register_global_object argument exactly as retail"
+    },
+    {
+      "symbol": "@237",
+      "address": "0x02140878",
+      "size": "0xc",
+      "binding": "STB_GLOBAL",
+      "evidence": "compiler-generated destructor-registration node for a function-local Vector3 in TrmpItem_MotionSpinSway; it is the third __register_global_object argument exactly as retail"
+    },
+    {
+      "symbol": "sUnitZ$162",
+      "address": "0x02140884",
+      "size": "0xc",
+      "binding": "STB_GLOBAL",
+      "evidence": "TrmpItem_MotionSpinHover's function-local `static Vector3 sUnitZ(0, 0, 0x1000)`; retail stores the three words under the guard and registers ~Vector3() for it"
+    },
+    {
+      "symbol": "sUnitZ$234",
+      "address": "0x02140890",
+      "size": "0xc",
+      "binding": "STB_GLOBAL",
+      "evidence": "TrmpItem_MotionSpinSway's function-local `static Vector3 sUnitZ(0, 0, 0x1000)`; retail stores the three words under the guard and registers ~Vector3() for it"
+    },
+    {
+      "symbol": "@817",
+      "address": "0x0214089c",
+      "size": "0xc",
+      "binding": "STB_GLOBAL",
+      "evidence": "compiler-generated destructor-registration node for a function-local Vector3 in TrmpItem_Init; it is the third __register_global_object argument exactly as retail"
+    },
+    {
+      "symbol": "sUnitY$933",
+      "address": "0x021408a8",
+      "size": "0xc",
+      "binding": "STB_GLOBAL",
+      "evidence": "TrmpItem_Init's function-local `static Vector3 sUnitY(0, 0x1000, 0)`; retail stores the three words under the guard and registers ~Vector3() for it"
+    },
+    {
+      "symbol": "@238",
+      "address": "0x021408b4",
+      "size": "0xc",
+      "binding": "STB_GLOBAL",
+      "evidence": "compiler-generated destructor-registration node for a function-local Vector3 in TrmpItem_MotionSpinDrift; it is the third __register_global_object argument exactly as retail"
+    },
+    {
+      "symbol": "sUnitY$203",
+      "address": "0x021408c0",
+      "size": "0xc",
+      "binding": "STB_GLOBAL",
+      "evidence": "TrmpItem_MotionSpinDrift's function-local `static Vector3 sUnitY(0, 0x1000, 0)`; retail stores the three words under the guard and registers ~Vector3() for it"
+    },
+    {
+      "symbol": "@2175",
+      "address": "0x021408cc",
+      "size": "0xc",
+      "binding": "STB_GLOBAL",
+      "evidence": "compiler-generated destructor-registration node the static initializer passes for sTrmpLines (its __arraydtor)"
+    },
+    {
+      "symbol": "@239",
+      "address": "0x021408d8",
+      "size": "0xc",
+      "binding": "STB_GLOBAL",
+      "evidence": "compiler-generated destructor-registration node for a function-local Vector3 in TrmpItem_MotionSpinDrift; it is the third __register_global_object argument exactly as retail"
+    },
+    {
+      "symbol": "sUnitZ$207",
+      "address": "0x021408e4",
+      "size": "0xc",
+      "binding": "STB_GLOBAL",
+      "evidence": "TrmpItem_MotionSpinDrift's function-local `static Vector3 sUnitZ(0, 0, 0x1000)`; retail stores the three words under the guard and registers ~Vector3() for it"
+    },
+    {
+      "symbol": "@316",
+      "address": "0x021408f0",
+      "size": "0xc",
+      "binding": "STB_GLOBAL",
+      "evidence": "compiler-generated destructor-registration node for a function-local Vector3 in TrmpItem_MotionSpin; it is the third __register_global_object argument exactly as retail"
+    },
+    {
+      "symbol": "sUnitY$313",
+      "address": "0x021408fc",
+      "size": "0xc",
+      "binding": "STB_GLOBAL",
+      "evidence": "TrmpItem_MotionSpin's function-local `static Vector3 sUnitY(0, 0x1000, 0)`; retail stores the three words under the guard and registers ~Vector3() for it"
+    },
+    {
+      "symbol": "@320",
+      "address": "0x02140908",
+      "size": "0xc",
+      "binding": "STB_GLOBAL",
+      "evidence": "compiler-generated destructor-registration node for a function-local Vector3 in TrmpItem_MotionSpin; it is the third __register_global_object argument exactly as retail"
+    },
+    {
+      "symbol": "sUnitZ$317",
+      "address": "0x02140914",
+      "size": "0xc",
+      "binding": "STB_GLOBAL",
+      "evidence": "TrmpItem_MotionSpin's function-local `static Vector3 sUnitZ(0, 0, 0x1000)`; retail stores the three words under the guard and registers ~Vector3() for it"
+    },
+    {
+      "symbol": "@235",
+      "address": "0x02140920",
+      "size": "0xc",
+      "binding": "STB_GLOBAL",
+      "evidence": "compiler-generated destructor-registration node for a function-local Vector3 in TrmpItem_MotionSpinHover; it is the third __register_global_object argument exactly as retail"
+    },
+    {
+      "symbol": "@2174",
+      "address": "0x0214092c",
+      "size": "0xc",
+      "binding": "STB_GLOBAL",
+      "evidence": "compiler-generated destructor-registration node the static initializer passes for sTrmpItemRingAModelFile"
+    },
+    {
+      "symbol": "sUnitY$158",
+      "address": "0x02140938",
+      "size": "0xc",
+      "binding": "STB_GLOBAL",
+      "evidence": "TrmpItem_MotionSpinHover's function-local `static Vector3 sUnitY(0, 0x1000, 0)`; retail stores the three words under the guard and registers ~Vector3() for it"
+    },
+    {
+      "symbol": "@2173",
+      "address": "0x02140944",
+      "size": "0xc",
+      "binding": "STB_GLOBAL",
+      "evidence": "compiler-generated destructor-registration node the static initializer passes for sTrmpItemRingBModelFile"
+    },
+    {
+      "symbol": "@2171",
+      "address": "0x02140950",
+      "size": "0xc",
+      "binding": "STB_GLOBAL",
+      "evidence": "compiler-generated destructor-registration node the static initializer passes for sTrmpItemRingCModelFile"
+    },
+    {
+      "symbol": "@240",
+      "address": "0x0214095c",
+      "size": "0xc",
+      "binding": "STB_GLOBAL",
+      "evidence": "compiler-generated destructor-registration node for a function-local Vector3 in TrmpItem_MotionSpinSway; it is the third __register_global_object argument exactly as retail"
+    },
+    {
+      "symbol": "sTrmp2MarioPtrs",
+      "address": "0x02140968",
+      "size": "0x14",
+      "binding": "STB_GLOBAL",
+      "evidence": "five-word table only d_mg_trmpln2_mario reads; it sits between this unit's 12-byte and 0x14-byte objects, inside the size-sorted .bss run, so this unit defines it"
+    },
+    {
+      "symbol": "sTrmpJumpers",
+      "address": "0x0214097c",
+      "size": "0x14",
+      "binding": "STB_GLOBAL",
+      "evidence": "the five jumper slots TrmpLine_PushJumper and TrmpLine_Build test against the lines; d_mg_trmpln2_mario fills them"
+    },
+    {
+      "symbol": "sTrmpLines",
+      "address": "0x02140990",
+      "size": "0xcb0",
+      "binding": "STB_GLOBAL",
+      "evidence": "the four 0x32c-byte TrmpLine slots (4 x 0x32c = 0xcb0); the static initializer builds them with __cxa_vec_ctor(C1, D1) and registers __arraydtor for them. Interior labels data_ov006_02140cae/cb4/cb6, data_ov006_02140d80, sTrmpStartLinePoints, data_ov006_02141402 and sTrmpStartLine fall inside it"
+    }
+  ],
+  "notes": [
+    "Fold of the whole 0x020cd744..0x020d1018 linker unit with its static initializer, ctor word and .bss; rodata and data stay in the ROM image.",
+    "include/types.h gives Vector3 an empty inline destructor, so this TU emits _ZN7Vector3D1Ev; it is licensed as a deadstrip duplicate of the arm9 copy. TrmpLine_Build's frame needs a second four-byte type with a declared destructor (Spare4, local to its namespace block), whose empty destructor is emitted with vague linkage and deadstripped.",
+    "2026-10-27 static-initializer fold: the nine hand-built function-local unit vectors (guard test, three stores, __register_global_object with ~Vector3, guard set) in TrmpItem_MotionSpinHover, _MotionSpinDrift, _MotionSpinSway, _MotionSpin and TrmpItem_Init are now `static Vector3 sUnitY(0, 0x1000, 0)` / `sUnitZ(0, 0, 0x1000)`. The file defines its globals, `TrmpLine sTrmpLines[4]` (mwcc emits the __arraydtor that was TrmpLine_CleanupAll) and the three ring handles as `TrmpItemRingModelFile`, a local SharedFilePtr wrapper whose constructor and destructor alias func_02017acc and func_02017ab4 (the daObj1UpLogo_c shape). mwcc emits __sinit_unit020cd744.cpp byte- and relocation-identical to the retired src/unnamed/ov006/__sinit_ov006_0212fc7c.c. TrmpLine's constructor and destructor are defined inline in this file: mwcc emits used inline bodies at the end of the object, after the initializer and __arraydtor, which is the ROM order (__arraydtor 0x020d0fe4, D1 0x020d1008, C1 0x020d100c). Out-of-line bodies came first and also emitted C2/D2, which no longer need deadstrip rows. Every compiled guard, storage and node name was paired with its ROM address through the object's relocation at the same offset as the retail reference. symbols.txt carries the compiled names; the twelve nodes whose @N is already taken elsewhere are renamed to free same-length numbers (defined_symbol_renames)."
+  ],
+  "verification": {
+    "round": "tools/tubuild.py verify -- text-only, whole shadow TU compiled once",
+    "toolchain": "tools/mwccarm/2004/b56/mwccarm.exe",
+    "flags": "-O4,p -enum int -lang c++ -char signed -interworking -proc arm946e -gccext,on -msgstyle gcc -Cpp_exceptions off",
+    "object": "build/tu/ov006-unit020cd744/unit020cd744.o (gitignored)",
+    "comparison": "tools/match.py extract_func+compare (bytes/relocs) AND tools/objisolate.py plan() (relocation type/addend) AND tools/reloc_audit.py check_destinations() (relocation target identity)",
+    "functions_matched": 59,
+    "functions_declared": 59,
+    "compilerOnlyOutput": {
+      "requested": [
+        "_ZN7Vector3D1Ev",
+        "_ZN9s020d01e06Spare4D1Ev"
+      ],
+      "deadstripped": [
+        "_ZN7Vector3D1Ev",
+        "_ZN9s020d01e06Spare4D1Ev"
+      ],
+      "droppedSections": [
+        26,
+        135
+      ],
+      "data": [],
+      "dataExternalized": [],
+      "canonicalDuplicates": []
+    },
+    "criteria": {
+      "every_declared_function_defined": "PASS",
+      "every_declared_function_bytes_match": "PASS",
+      "declared_function_set_equals_defined_function_set": "FAIL-BY-DESIGN -- 1 unlicensed section/symbol(s), 0 compiler-only policy error(s)",
+      "functions_occur_in_expected_order": "PASS",
+      "relocation_destinations_verified": "PASS"
+    },
+    "linkcheck": {
+      "round": "tools/tubuild.py linkcheck -- scratch dsd delink+lcf, whole-tree mwccarm, mwldarm link, linked-range and module byte comparison, dsd check symbols --fail, full ROM build",
+      "result": "scratch-data-verified",
+      "scratch": "build/tu/ov006-unit020cd744/link (gitignored)",
+      "phases": {
+        "delink": true,
+        "lcf": true,
+        "compile": true,
+        "link": true,
+        "checkModules": true,
+        "checkSymbols": true,
+        "rom": true
+      },
+      "tuRange": {
+        "start": "0x020cd744",
+        "end": "0x020d1018",
+        "differingBytes": 0,
+        "firstDiff": null
+      },
+      "tuRanges": [
+        {
+          "section": ".text",
+          "start": "0x020cd744",
+          "end": "0x020d1018",
+          "differingBytes": 0,
+          "firstDiff": null
+        },
+        {
+          "section": ".init",
+          "start": "0x0212fc7c",
+          "end": "0x0212fd48",
+          "differingBytes": 0,
+          "firstDiff": null
+        },
+        {
+          "section": ".ctor",
+          "start": "0x0213357c",
+          "end": "0x02133580",
+          "differingBytes": 0,
+          "firstDiff": null
+        },
+        {
+          "section": ".bss",
+          "start": "0x02140808",
+          "end": "0x02141640",
+          "comparison": "NOBITS -- symbol/module gates"
+        }
+      ],
+      "objectAudit": {
+        "counts": {
+          "LICENSED": 105
+        },
+        "emittedTextOrderIsRomAscending": true,
+        "nonLicensedSymbols": [],
+        "unlicensedSections": []
+      },
+      "nontextSectionOrder": {
+        "groups": [
+          {
+            "section": ".init",
+            "original": [
+              160
+            ],
+            "desired": [
+              160
+            ]
+          },
+          {
+            "section": ".ctor",
+            "original": [
+              158
+            ],
+            "desired": [
+              158
+            ]
+          },
+          {
+            "section": ".bss",
+            "original": [
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              29,
+              30,
+              31,
+              32,
+              33,
+              34,
+              39,
+              40,
+              41,
+              42,
+              43,
+              44,
+              56,
+              57,
+              58,
+              59,
+              60,
+              61,
+              92,
+              93,
+              94,
+              150,
+              151,
+              152,
+              153,
+              154,
+              155,
+              156,
+              157
+            ],
+            "desired": [
+              39,
+              59,
+              42,
+              5,
+              10,
+              92,
+              18,
+              56,
+              9,
+              8,
+              7,
+              29,
+              6,
+              32,
+              21,
+              11,
+              157,
+              153,
+              155,
+              41,
+              22,
+              43,
+              23,
+              44,
+              93,
+              94,
+              30,
+              31,
+              150,
+              33,
+              34,
+              57,
+              58,
+              60,
+              61,
+              19,
+              152,
+              20,
+              154,
+              156,
+              40,
+              12,
+              13,
+              151
+            ]
+          }
+        ],
+        "objisolate": {
+          "reordered": [
+            {
+              "section": ".bss",
+              "original": [
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13,
+                18,
+                19,
+                20,
+                21,
+                22,
+                23,
+                29,
+                30,
+                31,
+                32,
+                33,
+                34,
+                39,
+                40,
+                41,
+                42,
+                43,
+                44,
+                56,
+                57,
+                58,
+                59,
+                60,
+                61,
+                92,
+                93,
+                94,
+                150,
+                151,
+                152,
+                153,
+                154,
+                155,
+                156,
+                157
+              ],
+              "desired": [
+                39,
+                59,
+                42,
+                5,
+                10,
+                92,
+                18,
+                56,
+                9,
+                8,
+                7,
+                29,
+                6,
+                32,
+                21,
+                11,
+                157,
+                153,
+                155,
+                41,
+                22,
+                43,
+                23,
+                44,
+                93,
+                94,
+                30,
+                31,
+                150,
+                33,
+                34,
+                57,
+                58,
+                60,
+                61,
+                19,
+                152,
+                20,
+                154,
+                156,
+                40,
+                12,
+                13,
+                151
+              ],
+              "slots": [
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13,
+                18,
+                19,
+                20,
+                21,
+                22,
+                23,
+                29,
+                30,
+                31,
+                32,
+                33,
+                34,
+                39,
+                40,
+                41,
+                42,
+                43,
+                44,
+                56,
+                57,
+                58,
+                59,
+                60,
+                61,
+                92,
+                93,
+                94,
+                150,
+                151,
+                152,
+                153,
+                154,
+                155,
+                156,
+                157
+              ]
+            }
+          ],
+          "symbolIndices": 44,
+          "sectionLinks": 0,
+          "sectionInfos": 0,
+          "error": null
+        },
+        "errors": null
+      },
+      "linkedStorageAliases": null,
+      "symbolCheckNewVsBaseline": [],
+      "symbolCheckErrors": [],
+      "symbolCheckBaselineErrors": [],
+      "moduleSetSha256": "f9852ffaf80ef19662ab5535df4b13b935188ac3087b5b1d4561c089e4dd802b",
+      "rom": {
+        "bytes": 16777216,
+        "sha256": "d1506e90efae5e2d2cf119926a4ac2a291bd5ca78349d09d5024e1a918c478e8",
+        "matchesStockRom": true
+      },
+      "linkerOutput": null
+    }
+  },
+  "compiler_only_output": [
+    {
+      "symbol": "_ZN7Vector3D1Ev",
+      "disposition": "deadstrip-duplicate",
+      "canonical_module": "arm9",
+      "canonical_address": "0x020072c0",
+      "reason": "include/types.h gives Vector3 an empty inline destructor, so this TU re-emits it with vague linkage for the Vector3 locals in TrmpItem_MotionSpinHover, TrmpItem_MotionSpinSway, TrmpItem_ReflectOffLine, TrmpLine_PushJumper and TrmpLine_Build. The cartridge keeps exactly one copy at arm9:0x020072c0, kind:function(arm,size=0x4), owned by the enrolled `complete` source src/_ZN7Vector3D1Ev.cpp. This object's copy is the identical 4-byte `bx lr` body (1e ff 2f e1) with no relocations; rombuild compares the body against those cartridge bytes before discarding the duplicate."
+    },
+    {
+      "symbol": "_ZN9s020d01e06Spare4D1Ev",
+      "disposition": "deadstrip",
+      "reason": "TrmpLine_Build reserves one of its two never-written stack slots through a local four-byte type with a declared empty destructor (Spare4 in its namespace block), so mwccarm emits a 4-byte vague-linkage D1 for it beside the licensed text. The cartridge has no copy and no relocation references it."
+    }
+  ],
+  "init": [
+    {
+      "symbol": "__sinit_unit020cd744.cpp",
+      "address": "0x0212fc7c",
+      "size": "0xcc",
+      "binding": "STB_GLOBAL",
+      "evidence": "compiler-generated static initializer is raw-byte-identical to retail __sinit_ov006_0212fc7c (0xcc: __cxa_vec_ctor over sTrmpLines, its __arraydtor registration, then the three ring model handles) and carries the same twenty relocation sites"
+    }
+  ],
+  "ctor": [
+    {
+      "symbol": ".p__sinit_unit020cd744.cpp",
+      "address": "0x0213357c",
+      "size": "0x4",
+      "binding": "STB_GLOBAL",
+      "evidence": "compiler-generated constructor-table word relocates to the owned initializer exactly as retail"
+    }
+  ],
+  "undefined_symbol_aliases": [
+    {
+      "symbol": "_ZN21TrmpItemRingModelFileC1Ej",
+      "canonical_symbol": "func_02017acc",
+      "canonical_module": "arm9",
+      "canonical_address": "0x02017acc",
+      "evidence": "retail initializer call destination and the ring-model wrapper constructor exact PC24 relocation (the daObj1UpLogo_c OneUpLogoModelFile shape)"
+    },
+    {
+      "symbol": "_ZN21TrmpItemRingModelFileD1Ev",
+      "canonical_symbol": "func_02017ab4",
+      "canonical_module": "arm9",
+      "canonical_address": "0x02017ab4",
+      "evidence": "retail destructor registration destination and the ring-model wrapper destructor exact ABS32 relocation"
+    }
+  ],
+  "defined_symbol_renames": [
+    {
+      "from": "@285",
+      "to": "@235",
+      "evidence": "compiler temp: mwcc numbers this destructor-registration node @161, and ov016 already defines @161; @235 is unused fleet-wide and the same length, configured at 0x02140920. Paired by relocation: the emitted reference lands where the retail reference does. No bytes or relocations change. Re-keyed from @161 to @192 when TrmpLine_ComputeNormals' constant-holding mask local and TrmpLine_StateSettle/StateFlex's phase-pointer launders were retired, the sine-table loads went through FX_SinIdx (nitro/fx/fx_trig.h) and TrmpLine_Draw's local register macros through nitro/hw/registers.h and the G3_TexImageParam/G3_TexPlttBase inlines (nitro/gx/g3imm.h) (#821 batch 52); paired by symtab index 113, whose section, offset, size, type and binding agree with the base object. Re-keyed from @192 to @182 when the class-scope operator delete members that forwarded to Memory::operator_delete2 gave way to the global operator delete at its real address (include/ headers lost their inline bodies) (measured from the compiled object). Re-keyed from @182 to @272 when the TU took NitroSDK's immediate-mode G3 commands from nitro/gx/g3imm_cmd.h in place of its file-local G3_Vtx and raw matrix-mode, scale, identity and begin/end register stores (#5157) (measured from the compiled object). Re-keyed from @272 to @285 when the TU took NitroSDK's G3_LightVector/G3_LightColor from nitro/gx/g3imm_light.h (measured from the compiled object)."
+    },
+    {
+      "from": "@289",
+      "to": "@236",
+      "evidence": "compiler temp: mwcc numbers this destructor-registration node @165, and ov018 already defines @165; @236 is unused fleet-wide and the same length, configured at 0x0214086c. Paired by relocation: the emitted reference lands where the retail reference does. No bytes or relocations change. Re-keyed from @165 to @196 when TrmpLine_ComputeNormals' constant-holding mask local and TrmpLine_StateSettle/StateFlex's phase-pointer launders were retired, the sine-table loads went through FX_SinIdx (nitro/fx/fx_trig.h) and TrmpLine_Draw's local register macros through nitro/hw/registers.h and the G3_TexImageParam/G3_TexPlttBase inlines (nitro/gx/g3imm.h) (#821 batch 52); paired by symtab index 116, whose section, offset, size, type and binding agree with the base object. Re-keyed from @196 to @186 when the class-scope operator delete members that forwarded to Memory::operator_delete2 gave way to the global operator delete at its real address (include/ headers lost their inline bodies) (measured from the compiled object). Re-keyed from @186 to @276 when the TU took NitroSDK's immediate-mode G3 commands from nitro/gx/g3imm_cmd.h in place of its file-local G3_Vtx and raw matrix-mode, scale, identity and begin/end register stores (#5157) (measured from the compiled object). Re-keyed from @276 to @289 when the TU took NitroSDK's G3_LightVector/G3_LightColor from nitro/gx/g3imm_light.h (measured from the compiled object)."
+    },
+    {
+      "from": "@318",
+      "to": "@238",
+      "evidence": "compiler temp: mwcc numbers this destructor-registration node @206, and ov081 already defines @206; @238 is unused fleet-wide and the same length, configured at 0x021408b4. Paired by relocation: the emitted reference lands where the retail reference does. No bytes or relocations change. Re-keyed from @206 to @194 when the two spin motions' and TrmpItem_Init's namespace-local POD Vec3 twins and their duplicate decl_common externs were retired for Vector3 and include/decl_common.h (fewer named-parameter declarations and anonymous types ahead of this node); paired by symtab index 119, whose section, offset, size, type and binding agree with the base object, and every non-strtab section is byte-identical. Re-keyed from @194 to @225 when TrmpLine_ComputeNormals' constant-holding mask local and TrmpLine_StateSettle/StateFlex's phase-pointer launders were retired, the sine-table loads went through FX_SinIdx (nitro/fx/fx_trig.h) and TrmpLine_Draw's local register macros through nitro/hw/registers.h and the G3_TexImageParam/G3_TexPlttBase inlines (nitro/gx/g3imm.h) (#821 batch 52); paired by symtab index 119, whose section, offset, size, type and binding agree with the base object. Re-keyed from @225 to @215 when the class-scope operator delete members that forwarded to Memory::operator_delete2 gave way to the global operator delete at its real address (include/ headers lost their inline bodies) (measured from the compiled object). Re-keyed from @215 to @305 when the TU took NitroSDK's immediate-mode G3 commands from nitro/gx/g3imm_cmd.h in place of its file-local G3_Vtx and raw matrix-mode, scale, identity and begin/end register stores (#5157) (measured from the compiled object). Re-keyed from @305 to @318 when the TU took NitroSDK's G3_LightVector/G3_LightColor from nitro/gx/g3imm_light.h (measured from the compiled object)."
+    },
+    {
+      "from": "@322",
+      "to": "@239",
+      "evidence": "compiler temp: mwcc numbers this destructor-registration node @210, and ov094 already defines @210; @239 is unused fleet-wide and the same length, configured at 0x021408d8. Paired by relocation: the emitted reference lands where the retail reference does. No bytes or relocations change. Re-keyed from @210 to @198 when the two spin motions' and TrmpItem_Init's namespace-local POD Vec3 twins and their duplicate decl_common externs were retired for Vector3 and include/decl_common.h (fewer named-parameter declarations and anonymous types ahead of this node); paired by symtab index 122, whose section, offset, size, type and binding agree with the base object, and every non-strtab section is byte-identical. Re-keyed from @198 to @229 when TrmpLine_ComputeNormals' constant-holding mask local and TrmpLine_StateSettle/StateFlex's phase-pointer launders were retired, the sine-table loads went through FX_SinIdx (nitro/fx/fx_trig.h) and TrmpLine_Draw's local register macros through nitro/hw/registers.h and the G3_TexImageParam/G3_TexPlttBase inlines (nitro/gx/g3imm.h) (#821 batch 52); paired by symtab index 122, whose section, offset, size, type and binding agree with the base object. Re-keyed from @229 to @219 when the class-scope operator delete members that forwarded to Memory::operator_delete2 gave way to the global operator delete at its real address (include/ headers lost their inline bodies) (measured from the compiled object). Re-keyed from @219 to @309 when the TU took NitroSDK's immediate-mode G3 commands from nitro/gx/g3imm_cmd.h in place of its file-local G3_Vtx and raw matrix-mode, scale, identity and begin/end register stores (#5157) (measured from the compiled object). Re-keyed from @309 to @322 when the TU took NitroSDK's G3_LightVector/G3_LightColor from nitro/gx/g3imm_light.h (measured from the compiled object)."
+    },
+    {
+      "from": "@350",
+      "to": "@240",
+      "evidence": "compiler temp: mwcc numbers this destructor-registration node @233, and ov070 already defines @233; @240 is unused fleet-wide and the same length, configured at 0x0214095c. Paired by relocation: the emitted reference lands where the retail reference does. No bytes or relocations change. Re-keyed from @233 to @226 when the two spin motions' and TrmpItem_Init's namespace-local POD Vec3 twins and their duplicate decl_common externs were retired for Vector3 and include/decl_common.h (fewer named-parameter declarations and anonymous types ahead of this node); paired by symtab index 125, whose section, offset, size, type and binding agree with the base object, and every non-strtab section is byte-identical. Re-keyed from @226 to @257 when TrmpLine_ComputeNormals' constant-holding mask local and TrmpLine_StateSettle/StateFlex's phase-pointer launders were retired, the sine-table loads went through FX_SinIdx (nitro/fx/fx_trig.h) and TrmpLine_Draw's local register macros through nitro/hw/registers.h and the G3_TexImageParam/G3_TexPlttBase inlines (nitro/gx/g3imm.h) (#821 batch 52); paired by symtab index 125, whose section, offset, size, type and binding agree with the base object. Re-keyed from @257 to @247 when the class-scope operator delete members that forwarded to Memory::operator_delete2 gave way to the global operator delete at its real address (include/ headers lost their inline bodies) (measured from the compiled object). Re-keyed from @247 to @337 when the TU took NitroSDK's immediate-mode G3 commands from nitro/gx/g3imm_cmd.h in place of its file-local G3_Vtx and raw matrix-mode, scale, identity and begin/end register stores (#5157) (measured from the compiled object). Re-keyed from @337 to @350 when the TU took NitroSDK's G3_LightVector/G3_LightColor from nitro/gx/g3imm_light.h (measured from the compiled object)."
+    },
+    {
+      "from": "@1040",
+      "to": "@817",
+      "evidence": "compiler temp: mwcc numbers this destructor-registration node @937, and ov098 already defines @937; @817 is unused fleet-wide and the same length, configured at 0x0214089c. Paired by relocation: the emitted reference lands where the retail reference does. No bytes or relocations change. Re-keyed from @937 to @936 when the opt pragma was removed (#821). Re-keyed from @936 to @916 when the two spin motions' and TrmpItem_Init's namespace-local POD Vec3 twins and their duplicate decl_common externs were retired for Vector3 and include/decl_common.h (fewer named-parameter declarations and anonymous types ahead of this node); paired by symtab index 137, whose section, offset, size, type and binding agree with the base object, and every non-strtab section is byte-identical. Re-keyed from @916 to @947 when TrmpLine_ComputeNormals' constant-holding mask local and TrmpLine_StateSettle/StateFlex's phase-pointer launders were retired, the sine-table loads went through FX_SinIdx (nitro/fx/fx_trig.h) and TrmpLine_Draw's local register macros through nitro/hw/registers.h and the G3_TexImageParam/G3_TexPlttBase inlines (nitro/gx/g3imm.h) (#821 batch 52); paired by symtab index 137, whose section, offset, size, type and binding agree with the base object. Re-keyed from @947 to @937 when the class-scope operator delete members that forwarded to Memory::operator_delete2 gave way to the global operator delete at its real address (include/ headers lost their inline bodies) (measured from the compiled object). Re-keyed from @937 to @1027 when the TU took NitroSDK's immediate-mode G3 commands from nitro/gx/g3imm_cmd.h in place of its file-local G3_Vtx and raw matrix-mode, scale, identity and begin/end register stores (#5157) (measured from the compiled object). Re-keyed from @1027 to @1040 when the TU took NitroSDK's G3_LightVector/G3_LightColor from nitro/gx/g3imm_light.h (measured from the compiled object)."
+    },
+    {
+      "from": "@2326",
+      "to": "@2175",
+      "evidence": "compiler temp: mwcc numbers this destructor-registration node @2194, and ov066 already defines @2194; @2175 is unused fleet-wide and the same length, configured at 0x021408cc. Paired by relocation: the emitted reference lands where the retail reference does. No bytes or relocations change. Re-keyed from @2194 to @2193 when the opt pragma was removed (#821). Re-keyed from @2193 to @2198 when the TrmpLine_PointDistance and TrmpLine_ComputeNormals POD vector twins were retired for Vector3 (#4570). Re-keyed +2 (from @2198) when TrmpItem_HideAll and TrmpLine_ClearAll gained their unread level parameter (the ROM callers load mLevel into r0). Re-keyed from @2200 to @2180 when the two spin motions' and TrmpItem_Init's namespace-local POD Vec3 twins and their duplicate decl_common externs were retired for Vector3 and include/decl_common.h (fewer named-parameter declarations and anonymous types ahead of this node); paired by symtab index 139, whose section, offset, size, type and binding agree with the base object, and every non-strtab section is byte-identical. Re-keyed -2 (from @2180) when TrmpLine_DrawAll's duplicate func_020553a4 extern was retired for decl_common.h and its func_0203cd80 declaration took the definition's two parameters (decl agreement); paired by symtab index, every non-strtab section byte-identical. Re-keyed from @2178 to @2176 after replacing the TrmpLine_Draw and TrmpLine_StateFlex local POD views with TrmpLine::Vtx; paired by symtab index 139 with section, offset, size, binding and type unchanged; whole-TU proof then confirmed all function bytes and relocation destinations. Re-keyed from @2176 to @2223 when TrmpLine_ComputeNormals' constant-holding mask local and TrmpLine_StateSettle/StateFlex's phase-pointer launders were retired, the sine-table loads went through FX_SinIdx (nitro/fx/fx_trig.h) and TrmpLine_Draw's local register macros through nitro/hw/registers.h and the G3_TexImageParam/G3_TexPlttBase inlines (nitro/gx/g3imm.h) (#821 batch 52); paired by symtab index 139, whose section, offset, size, type and binding agree with the base object. Re-keyed from @2223 to @2213 when the class-scope operator delete members that forwarded to Memory::operator_delete2 gave way to the global operator delete at its real address (include/ headers lost their inline bodies) (measured from the compiled object). Re-keyed from @2213 to @2307 when the TU took NitroSDK's immediate-mode G3 commands from nitro/gx/g3imm_cmd.h in place of its file-local G3_Vtx and raw matrix-mode, scale, identity and begin/end register stores (#5157) (measured from the compiled object). Re-keyed from @2307 to @2326 when the TU took NitroSDK's G3_LightVector/G3_LightColor from nitro/gx/g3imm_light.h (measured from the compiled object)."
+    },
+    {
+      "from": "@2337",
+      "to": "@2174",
+      "evidence": "compiler temp: mwcc numbers this destructor-registration node @2205, and @2205 is the compiled name another manifest renames away (ov006/dScMgLuigi_c), so it is kept off for clarity; @2174 is unused fleet-wide and the same length, configured at 0x0214092c. Paired by relocation: the emitted reference lands where the retail reference does. No bytes or relocations change. Re-keyed from @2205 to @2204 when the opt pragma was removed (#821). Re-keyed from @2204 to @2209 when the TrmpLine_PointDistance and TrmpLine_ComputeNormals POD vector twins were retired for Vector3 (#4570). Re-keyed +2 (from @2209) when TrmpItem_HideAll and TrmpLine_ClearAll gained their unread level parameter (the ROM callers load mLevel into r0). Re-keyed from @2211 to @2191 when the two spin motions' and TrmpItem_Init's namespace-local POD Vec3 twins and their duplicate decl_common externs were retired for Vector3 and include/decl_common.h (fewer named-parameter declarations and anonymous types ahead of this node); paired by symtab index 140, whose section, offset, size, type and binding agree with the base object, and every non-strtab section is byte-identical. Re-keyed -2 (from @2191) when TrmpLine_DrawAll's duplicate func_020553a4 extern was retired for decl_common.h and its func_0203cd80 declaration took the definition's two parameters (decl agreement); paired by symtab index, every non-strtab section byte-identical. Re-keyed from @2189 to @2187 after replacing the local vertex views with TrmpLine::Vtx; paired by symtab index 140 with section, offset, size, binding and type unchanged; whole-TU proof then confirmed all function bytes and relocation destinations. Re-keyed from @2187 to @2234 when TrmpLine_ComputeNormals' constant-holding mask local and TrmpLine_StateSettle/StateFlex's phase-pointer launders were retired, the sine-table loads went through FX_SinIdx (nitro/fx/fx_trig.h) and TrmpLine_Draw's local register macros through nitro/hw/registers.h and the G3_TexImageParam/G3_TexPlttBase inlines (nitro/gx/g3imm.h) (#821 batch 52); paired by symtab index 140, whose section, offset, size, type and binding agree with the base object. Re-keyed from @2234 to @2224 when the class-scope operator delete members that forwarded to Memory::operator_delete2 gave way to the global operator delete at its real address (include/ headers lost their inline bodies) (measured from the compiled object). Re-keyed from @2224 to @2318 when the TU took NitroSDK's immediate-mode G3 commands from nitro/gx/g3imm_cmd.h in place of its file-local G3_Vtx and raw matrix-mode, scale, identity and begin/end register stores (#5157) (measured from the compiled object). Re-keyed from @2318 to @2337 when the TU took NitroSDK's G3_LightVector/G3_LightColor from nitro/gx/g3imm_light.h (measured from the compiled object)."
+    },
+    {
+      "from": "@2338",
+      "to": "@2173",
+      "evidence": "compiler temp: mwcc numbers this destructor-registration node @2206, and ov006 already defines @2206; @2173 is unused fleet-wide and the same length, configured at 0x02140944. Paired by relocation: the emitted reference lands where the retail reference does. No bytes or relocations change. Re-keyed from @2206 to @2205 when the opt pragma was removed (#821). Re-keyed from @2205 to @2210 when the TrmpLine_PointDistance and TrmpLine_ComputeNormals POD vector twins were retired for Vector3 (#4570). Re-keyed +2 (from @2210) when TrmpItem_HideAll and TrmpLine_ClearAll gained their unread level parameter (the ROM callers load mLevel into r0). Re-keyed from @2212 to @2192 when the two spin motions' and TrmpItem_Init's namespace-local POD Vec3 twins and their duplicate decl_common externs were retired for Vector3 and include/decl_common.h (fewer named-parameter declarations and anonymous types ahead of this node); paired by symtab index 141, whose section, offset, size, type and binding agree with the base object, and every non-strtab section is byte-identical. Re-keyed -2 (from @2192) when TrmpLine_DrawAll's duplicate func_020553a4 extern was retired for decl_common.h and its func_0203cd80 declaration took the definition's two parameters (decl agreement); paired by symtab index, every non-strtab section byte-identical. Re-keyed from @2190 to @2188 after replacing the local vertex views with TrmpLine::Vtx; paired by symtab index 141 with section, offset, size, binding and type unchanged; whole-TU proof then confirmed all function bytes and relocation destinations. Re-keyed from @2188 to @2235 when TrmpLine_ComputeNormals' constant-holding mask local and TrmpLine_StateSettle/StateFlex's phase-pointer launders were retired, the sine-table loads went through FX_SinIdx (nitro/fx/fx_trig.h) and TrmpLine_Draw's local register macros through nitro/hw/registers.h and the G3_TexImageParam/G3_TexPlttBase inlines (nitro/gx/g3imm.h) (#821 batch 52); paired by symtab index 141, whose section, offset, size, type and binding agree with the base object. Re-keyed from @2235 to @2225 when the class-scope operator delete members that forwarded to Memory::operator_delete2 gave way to the global operator delete at its real address (include/ headers lost their inline bodies) (measured from the compiled object). Re-keyed from @2225 to @2319 when the TU took NitroSDK's immediate-mode G3 commands from nitro/gx/g3imm_cmd.h in place of its file-local G3_Vtx and raw matrix-mode, scale, identity and begin/end register stores (#5157) (measured from the compiled object). Re-keyed from @2319 to @2338 when the TU took NitroSDK's G3_LightVector/G3_LightColor from nitro/gx/g3imm_light.h (measured from the compiled object)."
+    },
+    {
+      "from": "@2339",
+      "to": "@2171",
+      "evidence": "compiler temp: mwcc numbers this destructor-registration node @2207, and @2207 is the compiled name another manifest renames away (ov006/dScMgLuigi_c), so it is kept off for clarity; @2171 is unused fleet-wide and the same length, configured at 0x02140950. Paired by relocation: the emitted reference lands where the retail reference does. No bytes or relocations change. Re-keyed from @2207 to @2206 when the opt pragma was removed (#821). Re-keyed from @2206 to @2211 when the TrmpLine_PointDistance and TrmpLine_ComputeNormals POD vector twins were retired for Vector3 (#4570). Re-keyed +2 (from @2211) when TrmpItem_HideAll and TrmpLine_ClearAll gained their unread level parameter (the ROM callers load mLevel into r0). Re-keyed from @2213 to @2193 when the two spin motions' and TrmpItem_Init's namespace-local POD Vec3 twins and their duplicate decl_common externs were retired for Vector3 and include/decl_common.h (fewer named-parameter declarations and anonymous types ahead of this node); paired by symtab index 142, whose section, offset, size, type and binding agree with the base object, and every non-strtab section is byte-identical. Re-keyed -2 (from @2193) when TrmpLine_DrawAll's duplicate func_020553a4 extern was retired for decl_common.h and its func_0203cd80 declaration took the definition's two parameters (decl agreement); paired by symtab index, every non-strtab section byte-identical. Re-keyed from @2191 to @2189 after replacing the local vertex views with TrmpLine::Vtx; paired by symtab index 142 with section, offset, size, binding and type unchanged; whole-TU proof then confirmed all function bytes and relocation destinations. Re-keyed from @2189 to @2236 when TrmpLine_ComputeNormals' constant-holding mask local and TrmpLine_StateSettle/StateFlex's phase-pointer launders were retired, the sine-table loads went through FX_SinIdx (nitro/fx/fx_trig.h) and TrmpLine_Draw's local register macros through nitro/hw/registers.h and the G3_TexImageParam/G3_TexPlttBase inlines (nitro/gx/g3imm.h) (#821 batch 52); paired by symtab index 142, whose section, offset, size, type and binding agree with the base object. Re-keyed from @2236 to @2226 when the class-scope operator delete members that forwarded to Memory::operator_delete2 gave way to the global operator delete at its real address (include/ headers lost their inline bodies) (measured from the compiled object). Re-keyed from @2226 to @2320 when the TU took NitroSDK's immediate-mode G3 commands from nitro/gx/g3imm_cmd.h in place of its file-local G3_Vtx and raw matrix-mode, scale, identity and begin/end register stores (#5157) (measured from the compiled object). Re-keyed from @2320 to @2339 when the TU took NitroSDK's G3_LightVector/G3_LightColor from nitro/gx/g3imm_light.h (measured from the compiled object)."
+    },
+    {
+      "from": "__arraydtor$2325",
+      "to": "__arraydtor$2192",
+      "owned_function": {
+        "module": "ov006",
+        "address": "0x020d0fe4",
+        "size": "0x00000024",
+        "function_ordinal": 56,
+        "raw_type": "STT_FUNC",
+        "raw_binding": "STB_LOCAL"
+      },
+      "evidence": "the sTrmpLines array destructor thunk; after the TrmpLine_PointDistance and TrmpLine_ComputeNormals POD vector twins were retired for Vector3, the candidate ELF emits it as __arraydtor$2197. It is renamed onto the configured __arraydtor$2192 at 0x020d0fe4, paired by address; bytes and relocations are otherwise identical (#4570). Re-keyed +2 (from __arraydtor$2197) when TrmpItem_HideAll and TrmpLine_ClearAll gained their unread level parameter (the ROM callers load mLevel into r0). Re-keyed from __arraydtor$2199 to __arraydtor$2179 when the two spin motions' and TrmpItem_Init's namespace-local POD Vec3 twins and their duplicate decl_common externs were retired for Vector3 and include/decl_common.h (fewer named-parameter declarations and anonymous types ahead of this node); paired by symtab index 145, whose section, offset, size, type and binding agree with the base object, and every non-strtab section is byte-identical. Re-keyed -2 (from __arraydtor$2179) when TrmpLine_DrawAll's duplicate func_020553a4 extern was retired for decl_common.h and its func_0203cd80 declaration took the definition's two parameters (decl agreement); paired by symtab index, every non-strtab section byte-identical. Re-keyed from __arraydtor$2177 to __arraydtor$2175 after replacing the local vertex views with TrmpLine::Vtx; paired by symtab index 145 with section, offset, size, binding and type unchanged; whole-TU proof then confirmed all function bytes and relocation destinations. Re-keyed from __arraydtor$2175 to __arraydtor$2222 when TrmpLine_ComputeNormals' constant-holding mask local and TrmpLine_StateSettle/StateFlex's phase-pointer launders were retired, the sine-table loads went through FX_SinIdx (nitro/fx/fx_trig.h) and TrmpLine_Draw's local register macros through nitro/hw/registers.h and the G3_TexImageParam/G3_TexPlttBase inlines (nitro/gx/g3imm.h) (#821 batch 52); paired by symtab index 145, whose section, offset, size, type and binding agree with the base object. Re-keyed from __arraydtor$2222 to __arraydtor$2212 when the class-scope operator delete members that forwarded to Memory::operator_delete2 gave way to the global operator delete at its real address (include/ headers lost their inline bodies) (measured from the compiled object). Re-keyed from __arraydtor$2212 to __arraydtor$2306 when the TU took NitroSDK's immediate-mode G3 commands from nitro/gx/g3imm_cmd.h in place of its file-local G3_Vtx and raw matrix-mode, scale, identity and begin/end register stores (#5157) (measured from the compiled object). Re-keyed from __arraydtor$2306 to __arraydtor$2325 when the TU took NitroSDK's G3_LightVector/G3_LightColor from nitro/gx/g3imm_light.h (measured from the compiled object)."
+    },
+    {
+      "from": "_ZGVsUnitY$282",
+      "to": "_ZGVsUnitY$158",
+      "evidence": "compiler-numbered function-local static or guard (TrmpItem_MotionSpinHover); mwcc emitted it as _ZGVsUnitY$158, its configured name, until TrmpLine_ComputeNormals' constant-holding mask local and TrmpLine_StateSettle/StateFlex's phase-pointer launders were retired, the sine-table loads went through FX_SinIdx (nitro/fx/fx_trig.h) and TrmpLine_Draw's local register macros through nitro/hw/registers.h and the G3_TexImageParam/G3_TexPlttBase inlines (nitro/gx/g3imm.h) (#821 batch 52), and now emits _ZGVsUnitY$189. Renamed back onto the configured _ZGVsUnitY$158, paired by symtab index 112, whose section, offset, size, type and binding agree with the base object. Re-keyed from _ZGVsUnitY$189 to _ZGVsUnitY$179 when the class-scope operator delete members that forwarded to Memory::operator_delete2 gave way to the global operator delete at its real address (include/ headers lost their inline bodies) (measured from the compiled object). Re-keyed from _ZGVsUnitY$179 to _ZGVsUnitY$269 when the TU took NitroSDK's immediate-mode G3 commands from nitro/gx/g3imm_cmd.h in place of its file-local G3_Vtx and raw matrix-mode, scale, identity and begin/end register stores (#5157) (measured from the compiled object). Re-keyed from _ZGVsUnitY$269 to _ZGVsUnitY$282 when the TU took NitroSDK's G3_LightVector/G3_LightColor from nitro/gx/g3imm_light.h (measured from the compiled object)."
+    },
+    {
+      "from": "sUnitY$282",
+      "to": "sUnitY$158",
+      "evidence": "compiler-numbered function-local static or guard (TrmpItem_MotionSpinHover); mwcc emitted it as sUnitY$158, its configured name, until TrmpLine_ComputeNormals' constant-holding mask local and TrmpLine_StateSettle/StateFlex's phase-pointer launders were retired, the sine-table loads went through FX_SinIdx (nitro/fx/fx_trig.h) and TrmpLine_Draw's local register macros through nitro/hw/registers.h and the G3_TexImageParam/G3_TexPlttBase inlines (nitro/gx/g3imm.h) (#821 batch 52), and now emits sUnitY$189. Renamed back onto the configured sUnitY$158, paired by symtab index 114, whose section, offset, size, type and binding agree with the base object. Re-keyed from sUnitY$189 to sUnitY$179 when the class-scope operator delete members that forwarded to Memory::operator_delete2 gave way to the global operator delete at its real address (include/ headers lost their inline bodies) (measured from the compiled object). Re-keyed from sUnitY$179 to sUnitY$269 when the TU took NitroSDK's immediate-mode G3 commands from nitro/gx/g3imm_cmd.h in place of its file-local G3_Vtx and raw matrix-mode, scale, identity and begin/end register stores (#5157) (measured from the compiled object). Re-keyed from sUnitY$269 to sUnitY$282 when the TU took NitroSDK's G3_LightVector/G3_LightColor from nitro/gx/g3imm_light.h (measured from the compiled object)."
+    },
+    {
+      "from": "_ZGVsUnitZ$286",
+      "to": "_ZGVsUnitZ$162",
+      "evidence": "compiler-numbered function-local static or guard (TrmpItem_MotionSpinHover); mwcc emitted it as _ZGVsUnitZ$162, its configured name, until TrmpLine_ComputeNormals' constant-holding mask local and TrmpLine_StateSettle/StateFlex's phase-pointer launders were retired, the sine-table loads went through FX_SinIdx (nitro/fx/fx_trig.h) and TrmpLine_Draw's local register macros through nitro/hw/registers.h and the G3_TexImageParam/G3_TexPlttBase inlines (nitro/gx/g3imm.h) (#821 batch 52), and now emits _ZGVsUnitZ$193. Renamed back onto the configured _ZGVsUnitZ$162, paired by symtab index 115, whose section, offset, size, type and binding agree with the base object. Re-keyed from _ZGVsUnitZ$193 to _ZGVsUnitZ$183 when the class-scope operator delete members that forwarded to Memory::operator_delete2 gave way to the global operator delete at its real address (include/ headers lost their inline bodies) (measured from the compiled object). Re-keyed from _ZGVsUnitZ$183 to _ZGVsUnitZ$273 when the TU took NitroSDK's immediate-mode G3 commands from nitro/gx/g3imm_cmd.h in place of its file-local G3_Vtx and raw matrix-mode, scale, identity and begin/end register stores (#5157) (measured from the compiled object). Re-keyed from _ZGVsUnitZ$273 to _ZGVsUnitZ$286 when the TU took NitroSDK's G3_LightVector/G3_LightColor from nitro/gx/g3imm_light.h (measured from the compiled object)."
+    },
+    {
+      "from": "sUnitZ$286",
+      "to": "sUnitZ$162",
+      "evidence": "compiler-numbered function-local static or guard (TrmpItem_MotionSpinHover); mwcc emitted it as sUnitZ$162, its configured name, until TrmpLine_ComputeNormals' constant-holding mask local and TrmpLine_StateSettle/StateFlex's phase-pointer launders were retired, the sine-table loads went through FX_SinIdx (nitro/fx/fx_trig.h) and TrmpLine_Draw's local register macros through nitro/hw/registers.h and the G3_TexImageParam/G3_TexPlttBase inlines (nitro/gx/g3imm.h) (#821 batch 52), and now emits sUnitZ$193. Renamed back onto the configured sUnitZ$162, paired by symtab index 117, whose section, offset, size, type and binding agree with the base object. Re-keyed from sUnitZ$193 to sUnitZ$183 when the class-scope operator delete members that forwarded to Memory::operator_delete2 gave way to the global operator delete at its real address (include/ headers lost their inline bodies) (measured from the compiled object). Re-keyed from sUnitZ$183 to sUnitZ$273 when the TU took NitroSDK's immediate-mode G3 commands from nitro/gx/g3imm_cmd.h in place of its file-local G3_Vtx and raw matrix-mode, scale, identity and begin/end register stores (#5157) (measured from the compiled object). Re-keyed from sUnitZ$273 to sUnitZ$286 when the TU took NitroSDK's G3_LightVector/G3_LightColor from nitro/gx/g3imm_light.h (measured from the compiled object)."
+    },
+    {
+      "from": "_ZGVsUnitY$315",
+      "to": "_ZGVsUnitY$203",
+      "evidence": "compiler-numbered function-local static, guard or destructor-registration node; mwcc emitted it as _ZGVsUnitY$203 until the two spin motions' and TrmpItem_Init's namespace-local POD Vec3 twins and their duplicate decl_common externs were retired for Vector3 and include/decl_common.h (fewer named-parameter declarations and anonymous types ahead of this node), and now emits _ZGVsUnitY$191. Renamed back onto the configured _ZGVsUnitY$203, paired by symtab index 118, whose section, offset, size, type and binding agree with the base object; every non-strtab section is byte-identical. Re-keyed from _ZGVsUnitY$191 to _ZGVsUnitY$222 when TrmpLine_ComputeNormals' constant-holding mask local and TrmpLine_StateSettle/StateFlex's phase-pointer launders were retired, the sine-table loads went through FX_SinIdx (nitro/fx/fx_trig.h) and TrmpLine_Draw's local register macros through nitro/hw/registers.h and the G3_TexImageParam/G3_TexPlttBase inlines (nitro/gx/g3imm.h) (#821 batch 52); paired by symtab index 118, whose section, offset, size, type and binding agree with the base object. Re-keyed from _ZGVsUnitY$222 to _ZGVsUnitY$212 when the class-scope operator delete members that forwarded to Memory::operator_delete2 gave way to the global operator delete at its real address (include/ headers lost their inline bodies) (measured from the compiled object). Re-keyed from _ZGVsUnitY$212 to _ZGVsUnitY$302 when the TU took NitroSDK's immediate-mode G3 commands from nitro/gx/g3imm_cmd.h in place of its file-local G3_Vtx and raw matrix-mode, scale, identity and begin/end register stores (#5157) (measured from the compiled object). Re-keyed from _ZGVsUnitY$302 to _ZGVsUnitY$315 when the TU took NitroSDK's G3_LightVector/G3_LightColor from nitro/gx/g3imm_light.h (measured from the compiled object)."
+    },
+    {
+      "from": "sUnitY$315",
+      "to": "sUnitY$203",
+      "evidence": "compiler-numbered function-local static, guard or destructor-registration node; mwcc emitted it as sUnitY$203 until the two spin motions' and TrmpItem_Init's namespace-local POD Vec3 twins and their duplicate decl_common externs were retired for Vector3 and include/decl_common.h (fewer named-parameter declarations and anonymous types ahead of this node), and now emits sUnitY$191. Renamed back onto the configured sUnitY$203, paired by symtab index 120, whose section, offset, size, type and binding agree with the base object; every non-strtab section is byte-identical. Re-keyed from sUnitY$191 to sUnitY$222 when TrmpLine_ComputeNormals' constant-holding mask local and TrmpLine_StateSettle/StateFlex's phase-pointer launders were retired, the sine-table loads went through FX_SinIdx (nitro/fx/fx_trig.h) and TrmpLine_Draw's local register macros through nitro/hw/registers.h and the G3_TexImageParam/G3_TexPlttBase inlines (nitro/gx/g3imm.h) (#821 batch 52); paired by symtab index 120, whose section, offset, size, type and binding agree with the base object. Re-keyed from sUnitY$222 to sUnitY$212 when the class-scope operator delete members that forwarded to Memory::operator_delete2 gave way to the global operator delete at its real address (include/ headers lost their inline bodies) (measured from the compiled object). Re-keyed from sUnitY$212 to sUnitY$302 when the TU took NitroSDK's immediate-mode G3 commands from nitro/gx/g3imm_cmd.h in place of its file-local G3_Vtx and raw matrix-mode, scale, identity and begin/end register stores (#5157) (measured from the compiled object). Re-keyed from sUnitY$302 to sUnitY$315 when the TU took NitroSDK's G3_LightVector/G3_LightColor from nitro/gx/g3imm_light.h (measured from the compiled object)."
+    },
+    {
+      "from": "_ZGVsUnitZ$319",
+      "to": "_ZGVsUnitZ$207",
+      "evidence": "compiler-numbered function-local static, guard or destructor-registration node; mwcc emitted it as _ZGVsUnitZ$207 until the two spin motions' and TrmpItem_Init's namespace-local POD Vec3 twins and their duplicate decl_common externs were retired for Vector3 and include/decl_common.h (fewer named-parameter declarations and anonymous types ahead of this node), and now emits _ZGVsUnitZ$195. Renamed back onto the configured _ZGVsUnitZ$207, paired by symtab index 121, whose section, offset, size, type and binding agree with the base object; every non-strtab section is byte-identical. Re-keyed from _ZGVsUnitZ$195 to _ZGVsUnitZ$226 when TrmpLine_ComputeNormals' constant-holding mask local and TrmpLine_StateSettle/StateFlex's phase-pointer launders were retired, the sine-table loads went through FX_SinIdx (nitro/fx/fx_trig.h) and TrmpLine_Draw's local register macros through nitro/hw/registers.h and the G3_TexImageParam/G3_TexPlttBase inlines (nitro/gx/g3imm.h) (#821 batch 52); paired by symtab index 121, whose section, offset, size, type and binding agree with the base object. Re-keyed from _ZGVsUnitZ$226 to _ZGVsUnitZ$216 when the class-scope operator delete members that forwarded to Memory::operator_delete2 gave way to the global operator delete at its real address (include/ headers lost their inline bodies) (measured from the compiled object). Re-keyed from _ZGVsUnitZ$216 to _ZGVsUnitZ$306 when the TU took NitroSDK's immediate-mode G3 commands from nitro/gx/g3imm_cmd.h in place of its file-local G3_Vtx and raw matrix-mode, scale, identity and begin/end register stores (#5157) (measured from the compiled object). Re-keyed from _ZGVsUnitZ$306 to _ZGVsUnitZ$319 when the TU took NitroSDK's G3_LightVector/G3_LightColor from nitro/gx/g3imm_light.h (measured from the compiled object)."
+    },
+    {
+      "from": "sUnitZ$319",
+      "to": "sUnitZ$207",
+      "evidence": "compiler-numbered function-local static, guard or destructor-registration node; mwcc emitted it as sUnitZ$207 until the two spin motions' and TrmpItem_Init's namespace-local POD Vec3 twins and their duplicate decl_common externs were retired for Vector3 and include/decl_common.h (fewer named-parameter declarations and anonymous types ahead of this node), and now emits sUnitZ$195. Renamed back onto the configured sUnitZ$207, paired by symtab index 123, whose section, offset, size, type and binding agree with the base object; every non-strtab section is byte-identical. Re-keyed from sUnitZ$195 to sUnitZ$226 when TrmpLine_ComputeNormals' constant-holding mask local and TrmpLine_StateSettle/StateFlex's phase-pointer launders were retired, the sine-table loads went through FX_SinIdx (nitro/fx/fx_trig.h) and TrmpLine_Draw's local register macros through nitro/hw/registers.h and the G3_TexImageParam/G3_TexPlttBase inlines (nitro/gx/g3imm.h) (#821 batch 52); paired by symtab index 123, whose section, offset, size, type and binding agree with the base object. Re-keyed from sUnitZ$226 to sUnitZ$216 when the class-scope operator delete members that forwarded to Memory::operator_delete2 gave way to the global operator delete at its real address (include/ headers lost their inline bodies) (measured from the compiled object). Re-keyed from sUnitZ$216 to sUnitZ$306 when the TU took NitroSDK's immediate-mode G3 commands from nitro/gx/g3imm_cmd.h in place of its file-local G3_Vtx and raw matrix-mode, scale, identity and begin/end register stores (#5157) (measured from the compiled object). Re-keyed from sUnitZ$306 to sUnitZ$319 when the TU took NitroSDK's G3_LightVector/G3_LightColor from nitro/gx/g3imm_light.h (measured from the compiled object)."
+    },
+    {
+      "from": "_ZGVsUnitY$347",
+      "to": "_ZGVsUnitY$230",
+      "evidence": "compiler-numbered function-local static, guard or destructor-registration node; mwcc emitted it as _ZGVsUnitY$230 until the two spin motions' and TrmpItem_Init's namespace-local POD Vec3 twins and their duplicate decl_common externs were retired for Vector3 and include/decl_common.h (fewer named-parameter declarations and anonymous types ahead of this node), and now emits _ZGVsUnitY$223. Renamed back onto the configured _ZGVsUnitY$230, paired by symtab index 124, whose section, offset, size, type and binding agree with the base object; every non-strtab section is byte-identical. Re-keyed from _ZGVsUnitY$223 to _ZGVsUnitY$254 when TrmpLine_ComputeNormals' constant-holding mask local and TrmpLine_StateSettle/StateFlex's phase-pointer launders were retired, the sine-table loads went through FX_SinIdx (nitro/fx/fx_trig.h) and TrmpLine_Draw's local register macros through nitro/hw/registers.h and the G3_TexImageParam/G3_TexPlttBase inlines (nitro/gx/g3imm.h) (#821 batch 52); paired by symtab index 124, whose section, offset, size, type and binding agree with the base object. Re-keyed from _ZGVsUnitY$254 to _ZGVsUnitY$244 when the class-scope operator delete members that forwarded to Memory::operator_delete2 gave way to the global operator delete at its real address (include/ headers lost their inline bodies) (measured from the compiled object). Re-keyed from _ZGVsUnitY$244 to _ZGVsUnitY$334 when the TU took NitroSDK's immediate-mode G3 commands from nitro/gx/g3imm_cmd.h in place of its file-local G3_Vtx and raw matrix-mode, scale, identity and begin/end register stores (#5157) (measured from the compiled object). Re-keyed from _ZGVsUnitY$334 to _ZGVsUnitY$347 when the TU took NitroSDK's G3_LightVector/G3_LightColor from nitro/gx/g3imm_light.h (measured from the compiled object)."
+    },
+    {
+      "from": "sUnitY$347",
+      "to": "sUnitY$230",
+      "evidence": "compiler-numbered function-local static, guard or destructor-registration node; mwcc emitted it as sUnitY$230 until the two spin motions' and TrmpItem_Init's namespace-local POD Vec3 twins and their duplicate decl_common externs were retired for Vector3 and include/decl_common.h (fewer named-parameter declarations and anonymous types ahead of this node), and now emits sUnitY$223. Renamed back onto the configured sUnitY$230, paired by symtab index 126, whose section, offset, size, type and binding agree with the base object; every non-strtab section is byte-identical. Re-keyed from sUnitY$223 to sUnitY$254 when TrmpLine_ComputeNormals' constant-holding mask local and TrmpLine_StateSettle/StateFlex's phase-pointer launders were retired, the sine-table loads went through FX_SinIdx (nitro/fx/fx_trig.h) and TrmpLine_Draw's local register macros through nitro/hw/registers.h and the G3_TexImageParam/G3_TexPlttBase inlines (nitro/gx/g3imm.h) (#821 batch 52); paired by symtab index 126, whose section, offset, size, type and binding agree with the base object. Re-keyed from sUnitY$254 to sUnitY$244 when the class-scope operator delete members that forwarded to Memory::operator_delete2 gave way to the global operator delete at its real address (include/ headers lost their inline bodies) (measured from the compiled object). Re-keyed from sUnitY$244 to sUnitY$334 when the TU took NitroSDK's immediate-mode G3 commands from nitro/gx/g3imm_cmd.h in place of its file-local G3_Vtx and raw matrix-mode, scale, identity and begin/end register stores (#5157) (measured from the compiled object). Re-keyed from sUnitY$334 to sUnitY$347 when the TU took NitroSDK's G3_LightVector/G3_LightColor from nitro/gx/g3imm_light.h (measured from the compiled object)."
+    },
+    {
+      "from": "_ZGVsUnitZ$351",
+      "to": "_ZGVsUnitZ$234",
+      "evidence": "compiler-numbered function-local static, guard or destructor-registration node; mwcc emitted it as _ZGVsUnitZ$234 until the two spin motions' and TrmpItem_Init's namespace-local POD Vec3 twins and their duplicate decl_common externs were retired for Vector3 and include/decl_common.h (fewer named-parameter declarations and anonymous types ahead of this node), and now emits _ZGVsUnitZ$227. Renamed back onto the configured _ZGVsUnitZ$234, paired by symtab index 127, whose section, offset, size, type and binding agree with the base object; every non-strtab section is byte-identical. Re-keyed from _ZGVsUnitZ$227 to _ZGVsUnitZ$258 when TrmpLine_ComputeNormals' constant-holding mask local and TrmpLine_StateSettle/StateFlex's phase-pointer launders were retired, the sine-table loads went through FX_SinIdx (nitro/fx/fx_trig.h) and TrmpLine_Draw's local register macros through nitro/hw/registers.h and the G3_TexImageParam/G3_TexPlttBase inlines (nitro/gx/g3imm.h) (#821 batch 52); paired by symtab index 127, whose section, offset, size, type and binding agree with the base object. Re-keyed from _ZGVsUnitZ$258 to _ZGVsUnitZ$248 when the class-scope operator delete members that forwarded to Memory::operator_delete2 gave way to the global operator delete at its real address (include/ headers lost their inline bodies) (measured from the compiled object). Re-keyed from _ZGVsUnitZ$248 to _ZGVsUnitZ$338 when the TU took NitroSDK's immediate-mode G3 commands from nitro/gx/g3imm_cmd.h in place of its file-local G3_Vtx and raw matrix-mode, scale, identity and begin/end register stores (#5157) (measured from the compiled object). Re-keyed from _ZGVsUnitZ$338 to _ZGVsUnitZ$351 when the TU took NitroSDK's G3_LightVector/G3_LightColor from nitro/gx/g3imm_light.h (measured from the compiled object)."
+    },
+    {
+      "from": "@354",
+      "to": "@237",
+      "evidence": "compiler-numbered function-local static, guard or destructor-registration node; mwcc emitted it as @237 until the two spin motions' and TrmpItem_Init's namespace-local POD Vec3 twins and their duplicate decl_common externs were retired for Vector3 and include/decl_common.h (fewer named-parameter declarations and anonymous types ahead of this node), and now emits @230. Renamed back onto the configured @237, paired by symtab index 128, whose section, offset, size, type and binding agree with the base object; every non-strtab section is byte-identical. Re-keyed from @230 to @261 when TrmpLine_ComputeNormals' constant-holding mask local and TrmpLine_StateSettle/StateFlex's phase-pointer launders were retired, the sine-table loads went through FX_SinIdx (nitro/fx/fx_trig.h) and TrmpLine_Draw's local register macros through nitro/hw/registers.h and the G3_TexImageParam/G3_TexPlttBase inlines (nitro/gx/g3imm.h) (#821 batch 52); paired by symtab index 128, whose section, offset, size, type and binding agree with the base object. Re-keyed from @261 to @251 when the class-scope operator delete members that forwarded to Memory::operator_delete2 gave way to the global operator delete at its real address (include/ headers lost their inline bodies) (measured from the compiled object). Re-keyed from @251 to @341 when the TU took NitroSDK's immediate-mode G3 commands from nitro/gx/g3imm_cmd.h in place of its file-local G3_Vtx and raw matrix-mode, scale, identity and begin/end register stores (#5157) (measured from the compiled object). Re-keyed from @341 to @354 when the TU took NitroSDK's G3_LightVector/G3_LightColor from nitro/gx/g3imm_light.h (measured from the compiled object)."
+    },
+    {
+      "from": "sUnitZ$351",
+      "to": "sUnitZ$234",
+      "evidence": "compiler-numbered function-local static, guard or destructor-registration node; mwcc emitted it as sUnitZ$234 until the two spin motions' and TrmpItem_Init's namespace-local POD Vec3 twins and their duplicate decl_common externs were retired for Vector3 and include/decl_common.h (fewer named-parameter declarations and anonymous types ahead of this node), and now emits sUnitZ$227. Renamed back onto the configured sUnitZ$234, paired by symtab index 129, whose section, offset, size, type and binding agree with the base object; every non-strtab section is byte-identical. Re-keyed from sUnitZ$227 to sUnitZ$258 when TrmpLine_ComputeNormals' constant-holding mask local and TrmpLine_StateSettle/StateFlex's phase-pointer launders were retired, the sine-table loads went through FX_SinIdx (nitro/fx/fx_trig.h) and TrmpLine_Draw's local register macros through nitro/hw/registers.h and the G3_TexImageParam/G3_TexPlttBase inlines (nitro/gx/g3imm.h) (#821 batch 52); paired by symtab index 129, whose section, offset, size, type and binding agree with the base object. Re-keyed from sUnitZ$258 to sUnitZ$248 when the class-scope operator delete members that forwarded to Memory::operator_delete2 gave way to the global operator delete at its real address (include/ headers lost their inline bodies) (measured from the compiled object). Re-keyed from sUnitZ$248 to sUnitZ$338 when the TU took NitroSDK's immediate-mode G3 commands from nitro/gx/g3imm_cmd.h in place of its file-local G3_Vtx and raw matrix-mode, scale, identity and begin/end register stores (#5157) (measured from the compiled object). Re-keyed from sUnitZ$338 to sUnitZ$351 when the TU took NitroSDK's G3_LightVector/G3_LightColor from nitro/gx/g3imm_light.h (measured from the compiled object)."
+    },
+    {
+      "from": "_ZGVsUnitY$418",
+      "to": "_ZGVsUnitY$313",
+      "evidence": "compiler-numbered function-local static, guard or destructor-registration node; mwcc emitted it as _ZGVsUnitY$313 until the two spin motions' and TrmpItem_Init's namespace-local POD Vec3 twins and their duplicate decl_common externs were retired for Vector3 and include/decl_common.h (fewer named-parameter declarations and anonymous types ahead of this node), and now emits _ZGVsUnitY$294. Renamed back onto the configured _ZGVsUnitY$313, paired by symtab index 130, whose section, offset, size, type and binding agree with the base object; every non-strtab section is byte-identical. Re-keyed from _ZGVsUnitY$294 to _ZGVsUnitY$325 when TrmpLine_ComputeNormals' constant-holding mask local and TrmpLine_StateSettle/StateFlex's phase-pointer launders were retired, the sine-table loads went through FX_SinIdx (nitro/fx/fx_trig.h) and TrmpLine_Draw's local register macros through nitro/hw/registers.h and the G3_TexImageParam/G3_TexPlttBase inlines (nitro/gx/g3imm.h) (#821 batch 52); paired by symtab index 130, whose section, offset, size, type and binding agree with the base object. Re-keyed from _ZGVsUnitY$325 to _ZGVsUnitY$315 when the class-scope operator delete members that forwarded to Memory::operator_delete2 gave way to the global operator delete at its real address (include/ headers lost their inline bodies) (measured from the compiled object). Re-keyed from _ZGVsUnitY$315 to _ZGVsUnitY$405 when the TU took NitroSDK's immediate-mode G3 commands from nitro/gx/g3imm_cmd.h in place of its file-local G3_Vtx and raw matrix-mode, scale, identity and begin/end register stores (#5157) (measured from the compiled object). Re-keyed from _ZGVsUnitY$405 to _ZGVsUnitY$418 when the TU took NitroSDK's G3_LightVector/G3_LightColor from nitro/gx/g3imm_light.h (measured from the compiled object)."
+    },
+    {
+      "from": "@421",
+      "to": "@316",
+      "evidence": "compiler-numbered function-local static, guard or destructor-registration node; mwcc emitted it as @316 until the two spin motions' and TrmpItem_Init's namespace-local POD Vec3 twins and their duplicate decl_common externs were retired for Vector3 and include/decl_common.h (fewer named-parameter declarations and anonymous types ahead of this node), and now emits @297. Renamed back onto the configured @316, paired by symtab index 131, whose section, offset, size, type and binding agree with the base object; every non-strtab section is byte-identical. Re-keyed from @297 to @328 when TrmpLine_ComputeNormals' constant-holding mask local and TrmpLine_StateSettle/StateFlex's phase-pointer launders were retired, the sine-table loads went through FX_SinIdx (nitro/fx/fx_trig.h) and TrmpLine_Draw's local register macros through nitro/hw/registers.h and the G3_TexImageParam/G3_TexPlttBase inlines (nitro/gx/g3imm.h) (#821 batch 52); paired by symtab index 131, whose section, offset, size, type and binding agree with the base object. Re-keyed from @328 to @318 when the class-scope operator delete members that forwarded to Memory::operator_delete2 gave way to the global operator delete at its real address (include/ headers lost their inline bodies) (measured from the compiled object). Re-keyed from @318 to @408 when the TU took NitroSDK's immediate-mode G3 commands from nitro/gx/g3imm_cmd.h in place of its file-local G3_Vtx and raw matrix-mode, scale, identity and begin/end register stores (#5157) (measured from the compiled object). Re-keyed from @408 to @421 when the TU took NitroSDK's G3_LightVector/G3_LightColor from nitro/gx/g3imm_light.h (measured from the compiled object)."
+    },
+    {
+      "from": "sUnitY$418",
+      "to": "sUnitY$313",
+      "evidence": "compiler-numbered function-local static, guard or destructor-registration node; mwcc emitted it as sUnitY$313 until the two spin motions' and TrmpItem_Init's namespace-local POD Vec3 twins and their duplicate decl_common externs were retired for Vector3 and include/decl_common.h (fewer named-parameter declarations and anonymous types ahead of this node), and now emits sUnitY$294. Renamed back onto the configured sUnitY$313, paired by symtab index 132, whose section, offset, size, type and binding agree with the base object; every non-strtab section is byte-identical. Re-keyed from sUnitY$294 to sUnitY$325 when TrmpLine_ComputeNormals' constant-holding mask local and TrmpLine_StateSettle/StateFlex's phase-pointer launders were retired, the sine-table loads went through FX_SinIdx (nitro/fx/fx_trig.h) and TrmpLine_Draw's local register macros through nitro/hw/registers.h and the G3_TexImageParam/G3_TexPlttBase inlines (nitro/gx/g3imm.h) (#821 batch 52); paired by symtab index 132, whose section, offset, size, type and binding agree with the base object. Re-keyed from sUnitY$325 to sUnitY$315 when the class-scope operator delete members that forwarded to Memory::operator_delete2 gave way to the global operator delete at its real address (include/ headers lost their inline bodies) (measured from the compiled object). Re-keyed from sUnitY$315 to sUnitY$405 when the TU took NitroSDK's immediate-mode G3 commands from nitro/gx/g3imm_cmd.h in place of its file-local G3_Vtx and raw matrix-mode, scale, identity and begin/end register stores (#5157) (measured from the compiled object). Re-keyed from sUnitY$405 to sUnitY$418 when the TU took NitroSDK's G3_LightVector/G3_LightColor from nitro/gx/g3imm_light.h (measured from the compiled object)."
+    },
+    {
+      "from": "_ZGVsUnitZ$422",
+      "to": "_ZGVsUnitZ$317",
+      "evidence": "compiler-numbered function-local static, guard or destructor-registration node; mwcc emitted it as _ZGVsUnitZ$317 until the two spin motions' and TrmpItem_Init's namespace-local POD Vec3 twins and their duplicate decl_common externs were retired for Vector3 and include/decl_common.h (fewer named-parameter declarations and anonymous types ahead of this node), and now emits _ZGVsUnitZ$298. Renamed back onto the configured _ZGVsUnitZ$317, paired by symtab index 133, whose section, offset, size, type and binding agree with the base object; every non-strtab section is byte-identical. Re-keyed from _ZGVsUnitZ$298 to _ZGVsUnitZ$329 when TrmpLine_ComputeNormals' constant-holding mask local and TrmpLine_StateSettle/StateFlex's phase-pointer launders were retired, the sine-table loads went through FX_SinIdx (nitro/fx/fx_trig.h) and TrmpLine_Draw's local register macros through nitro/hw/registers.h and the G3_TexImageParam/G3_TexPlttBase inlines (nitro/gx/g3imm.h) (#821 batch 52); paired by symtab index 133, whose section, offset, size, type and binding agree with the base object. Re-keyed from _ZGVsUnitZ$329 to _ZGVsUnitZ$319 when the class-scope operator delete members that forwarded to Memory::operator_delete2 gave way to the global operator delete at its real address (include/ headers lost their inline bodies) (measured from the compiled object). Re-keyed from _ZGVsUnitZ$319 to _ZGVsUnitZ$409 when the TU took NitroSDK's immediate-mode G3 commands from nitro/gx/g3imm_cmd.h in place of its file-local G3_Vtx and raw matrix-mode, scale, identity and begin/end register stores (#5157) (measured from the compiled object). Re-keyed from _ZGVsUnitZ$409 to _ZGVsUnitZ$422 when the TU took NitroSDK's G3_LightVector/G3_LightColor from nitro/gx/g3imm_light.h (measured from the compiled object)."
+    },
+    {
+      "from": "@425",
+      "to": "@320",
+      "evidence": "compiler-numbered function-local static, guard or destructor-registration node; mwcc emitted it as @320 until the two spin motions' and TrmpItem_Init's namespace-local POD Vec3 twins and their duplicate decl_common externs were retired for Vector3 and include/decl_common.h (fewer named-parameter declarations and anonymous types ahead of this node), and now emits @301. Renamed back onto the configured @320, paired by symtab index 134, whose section, offset, size, type and binding agree with the base object; every non-strtab section is byte-identical. Re-keyed from @301 to @332 when TrmpLine_ComputeNormals' constant-holding mask local and TrmpLine_StateSettle/StateFlex's phase-pointer launders were retired, the sine-table loads went through FX_SinIdx (nitro/fx/fx_trig.h) and TrmpLine_Draw's local register macros through nitro/hw/registers.h and the G3_TexImageParam/G3_TexPlttBase inlines (nitro/gx/g3imm.h) (#821 batch 52); paired by symtab index 134, whose section, offset, size, type and binding agree with the base object. Re-keyed from @332 to @322 when the class-scope operator delete members that forwarded to Memory::operator_delete2 gave way to the global operator delete at its real address (include/ headers lost their inline bodies) (measured from the compiled object). Re-keyed from @322 to @412 when the TU took NitroSDK's immediate-mode G3 commands from nitro/gx/g3imm_cmd.h in place of its file-local G3_Vtx and raw matrix-mode, scale, identity and begin/end register stores (#5157) (measured from the compiled object). Re-keyed from @412 to @425 when the TU took NitroSDK's G3_LightVector/G3_LightColor from nitro/gx/g3imm_light.h (measured from the compiled object)."
+    },
+    {
+      "from": "sUnitZ$422",
+      "to": "sUnitZ$317",
+      "evidence": "compiler-numbered function-local static, guard or destructor-registration node; mwcc emitted it as sUnitZ$317 until the two spin motions' and TrmpItem_Init's namespace-local POD Vec3 twins and their duplicate decl_common externs were retired for Vector3 and include/decl_common.h (fewer named-parameter declarations and anonymous types ahead of this node), and now emits sUnitZ$298. Renamed back onto the configured sUnitZ$317, paired by symtab index 135, whose section, offset, size, type and binding agree with the base object; every non-strtab section is byte-identical. Re-keyed from sUnitZ$298 to sUnitZ$329 when TrmpLine_ComputeNormals' constant-holding mask local and TrmpLine_StateSettle/StateFlex's phase-pointer launders were retired, the sine-table loads went through FX_SinIdx (nitro/fx/fx_trig.h) and TrmpLine_Draw's local register macros through nitro/hw/registers.h and the G3_TexImageParam/G3_TexPlttBase inlines (nitro/gx/g3imm.h) (#821 batch 52); paired by symtab index 135, whose section, offset, size, type and binding agree with the base object. Re-keyed from sUnitZ$329 to sUnitZ$319 when the class-scope operator delete members that forwarded to Memory::operator_delete2 gave way to the global operator delete at its real address (include/ headers lost their inline bodies) (measured from the compiled object). Re-keyed from sUnitZ$319 to sUnitZ$409 when the TU took NitroSDK's immediate-mode G3 commands from nitro/gx/g3imm_cmd.h in place of its file-local G3_Vtx and raw matrix-mode, scale, identity and begin/end register stores (#5157) (measured from the compiled object). Re-keyed from sUnitZ$409 to sUnitZ$422 when the TU took NitroSDK's G3_LightVector/G3_LightColor from nitro/gx/g3imm_light.h (measured from the compiled object)."
+    },
+    {
+      "from": "_ZGVsUnitY$1037",
+      "to": "_ZGVsUnitY$933",
+      "evidence": "compiler-numbered function-local static, guard or destructor-registration node; mwcc emitted it as _ZGVsUnitY$933 until the two spin motions' and TrmpItem_Init's namespace-local POD Vec3 twins and their duplicate decl_common externs were retired for Vector3 and include/decl_common.h (fewer named-parameter declarations and anonymous types ahead of this node), and now emits _ZGVsUnitY$913. Renamed back onto the configured _ZGVsUnitY$933, paired by symtab index 136, whose section, offset, size, type and binding agree with the base object; every non-strtab section is byte-identical. Re-keyed from _ZGVsUnitY$913 to _ZGVsUnitY$944 when TrmpLine_ComputeNormals' constant-holding mask local and TrmpLine_StateSettle/StateFlex's phase-pointer launders were retired, the sine-table loads went through FX_SinIdx (nitro/fx/fx_trig.h) and TrmpLine_Draw's local register macros through nitro/hw/registers.h and the G3_TexImageParam/G3_TexPlttBase inlines (nitro/gx/g3imm.h) (#821 batch 52); paired by symtab index 136, whose section, offset, size, type and binding agree with the base object. Re-keyed from _ZGVsUnitY$944 to _ZGVsUnitY$934 when the class-scope operator delete members that forwarded to Memory::operator_delete2 gave way to the global operator delete at its real address (include/ headers lost their inline bodies) (measured from the compiled object). Re-keyed from _ZGVsUnitY$934 to _ZGVsUnitY$1024 when the TU took NitroSDK's immediate-mode G3 commands from nitro/gx/g3imm_cmd.h in place of its file-local G3_Vtx and raw matrix-mode, scale, identity and begin/end register stores (#5157) (measured from the compiled object). Re-keyed from _ZGVsUnitY$1024 to _ZGVsUnitY$1037 when the TU took NitroSDK's G3_LightVector/G3_LightColor from nitro/gx/g3imm_light.h (measured from the compiled object)."
+    },
+    {
+      "from": "sUnitY$1037",
+      "to": "sUnitY$933",
+      "evidence": "compiler-numbered function-local static, guard or destructor-registration node; mwcc emitted it as sUnitY$933 until the two spin motions' and TrmpItem_Init's namespace-local POD Vec3 twins and their duplicate decl_common externs were retired for Vector3 and include/decl_common.h (fewer named-parameter declarations and anonymous types ahead of this node), and now emits sUnitY$913. Renamed back onto the configured sUnitY$933, paired by symtab index 138, whose section, offset, size, type and binding agree with the base object; every non-strtab section is byte-identical. Re-keyed from sUnitY$913 to sUnitY$944 when TrmpLine_ComputeNormals' constant-holding mask local and TrmpLine_StateSettle/StateFlex's phase-pointer launders were retired, the sine-table loads went through FX_SinIdx (nitro/fx/fx_trig.h) and TrmpLine_Draw's local register macros through nitro/hw/registers.h and the G3_TexImageParam/G3_TexPlttBase inlines (nitro/gx/g3imm.h) (#821 batch 52); paired by symtab index 138, whose section, offset, size, type and binding agree with the base object. Re-keyed from sUnitY$944 to sUnitY$934 when the class-scope operator delete members that forwarded to Memory::operator_delete2 gave way to the global operator delete at its real address (include/ headers lost their inline bodies) (measured from the compiled object). Re-keyed from sUnitY$934 to sUnitY$1024 when the TU took NitroSDK's immediate-mode G3 commands from nitro/gx/g3imm_cmd.h in place of its file-local G3_Vtx and raw matrix-mode, scale, identity and begin/end register stores (#5157) (measured from the compiled object). Re-keyed from sUnitY$1024 to sUnitY$1037 when the TU took NitroSDK's G3_LightVector/G3_LightColor from nitro/gx/g3imm_light.h (measured from the compiled object)."
+    }
+  ],
+  "symbol_binding_rewrites": [
+    {
+      "symbol": "__sinit_unit020cd744.cpp",
+      "from": "STB_LOCAL",
+      "to": "STB_GLOBAL",
+      "evidence": "mwcc emits the TU initializer local; DSD requires a configured global relocation destination at the same exact address"
+    },
+    {
+      "symbol": ".p__sinit_unit020cd744.cpp",
+      "from": "STB_LOCAL",
+      "to": "STB_GLOBAL",
+      "evidence": "mwcc emits the ctor-table object local; DSD exposes owned symbols globally and cannot encode a local symbols.txt entry"
+    },
+    {
+      "symbol": "__arraydtor$2192",
+      "from": "STB_LOCAL",
+      "to": "STB_GLOBAL",
+      "evidence": "compiler-local array destructor thunk for sTrmpLines; it is a configured initializer relocation destination at 0x020d0fe4"
+    },
+    {
+      "symbol": "_ZGVsUnitY$230",
+      "from": "STB_LOCAL",
+      "to": "STB_GLOBAL",
+      "evidence": "compiler-owned function-local static, guard or destructor-registration node; DSD requires a configured global symbol at 0x02140808, and changing the ELF binding preserves storage, relocations and bytes"
+    },
+    {
+      "symbol": "_ZGVsUnitZ$317",
+      "from": "STB_LOCAL",
+      "to": "STB_GLOBAL",
+      "evidence": "compiler-owned function-local static, guard or destructor-registration node; DSD requires a configured global symbol at 0x0214080c, and changing the ELF binding preserves storage, relocations and bytes"
+    },
+    {
+      "symbol": "_ZGVsUnitZ$234",
+      "from": "STB_LOCAL",
+      "to": "STB_GLOBAL",
+      "evidence": "compiler-owned function-local static, guard or destructor-registration node; DSD requires a configured global symbol at 0x02140810, and changing the ELF binding preserves storage, relocations and bytes"
+    },
+    {
+      "symbol": "_ZGVsUnitY$933",
+      "from": "STB_LOCAL",
+      "to": "STB_GLOBAL",
+      "evidence": "compiler-owned function-local static, guard or destructor-registration node; DSD requires a configured global symbol at 0x0214081c, and changing the ELF binding preserves storage, relocations and bytes"
+    },
+    {
+      "symbol": "_ZGVsUnitY$158",
+      "from": "STB_LOCAL",
+      "to": "STB_GLOBAL",
+      "evidence": "compiler-owned function-local static, guard or destructor-registration node; DSD requires a configured global symbol at 0x02140820, and changing the ELF binding preserves storage, relocations and bytes"
+    },
+    {
+      "symbol": "_ZGVsUnitY$313",
+      "from": "STB_LOCAL",
+      "to": "STB_GLOBAL",
+      "evidence": "compiler-owned function-local static, guard or destructor-registration node; DSD requires a configured global symbol at 0x02140824, and changing the ELF binding preserves storage, relocations and bytes"
+    },
+    {
+      "symbol": "_ZGVsUnitY$203",
+      "from": "STB_LOCAL",
+      "to": "STB_GLOBAL",
+      "evidence": "compiler-owned function-local static, guard or destructor-registration node; DSD requires a configured global symbol at 0x02140834, and changing the ELF binding preserves storage, relocations and bytes"
+    },
+    {
+      "symbol": "_ZGVsUnitZ$207",
+      "from": "STB_LOCAL",
+      "to": "STB_GLOBAL",
+      "evidence": "compiler-owned function-local static, guard or destructor-registration node; DSD requires a configured global symbol at 0x0214083c, and changing the ELF binding preserves storage, relocations and bytes"
+    },
+    {
+      "symbol": "_ZGVsUnitZ$162",
+      "from": "STB_LOCAL",
+      "to": "STB_GLOBAL",
+      "evidence": "compiler-owned function-local static, guard or destructor-registration node; DSD requires a configured global symbol at 0x02140840, and changing the ELF binding preserves storage, relocations and bytes"
+    },
+    {
+      "symbol": "sUnitY$230",
+      "from": "STB_LOCAL",
+      "to": "STB_GLOBAL",
+      "evidence": "compiler-owned function-local static, guard or destructor-registration node; DSD requires a configured global symbol at 0x02140860, and changing the ELF binding preserves storage, relocations and bytes"
+    },
+    {
+      "symbol": "@236",
+      "from": "STB_LOCAL",
+      "to": "STB_GLOBAL",
+      "evidence": "compiler-owned function-local static, guard or destructor-registration node; DSD requires a configured global symbol at 0x0214086c, and changing the ELF binding preserves storage, relocations and bytes"
+    },
+    {
+      "symbol": "@237",
+      "from": "STB_LOCAL",
+      "to": "STB_GLOBAL",
+      "evidence": "compiler-owned function-local static, guard or destructor-registration node; DSD requires a configured global symbol at 0x02140878, and changing the ELF binding preserves storage, relocations and bytes"
+    },
+    {
+      "symbol": "sUnitZ$162",
+      "from": "STB_LOCAL",
+      "to": "STB_GLOBAL",
+      "evidence": "compiler-owned function-local static, guard or destructor-registration node; DSD requires a configured global symbol at 0x02140884, and changing the ELF binding preserves storage, relocations and bytes"
+    },
+    {
+      "symbol": "sUnitZ$234",
+      "from": "STB_LOCAL",
+      "to": "STB_GLOBAL",
+      "evidence": "compiler-owned function-local static, guard or destructor-registration node; DSD requires a configured global symbol at 0x02140890, and changing the ELF binding preserves storage, relocations and bytes"
+    },
+    {
+      "symbol": "@817",
+      "from": "STB_LOCAL",
+      "to": "STB_GLOBAL",
+      "evidence": "compiler-owned function-local static, guard or destructor-registration node; DSD requires a configured global symbol at 0x0214089c, and changing the ELF binding preserves storage, relocations and bytes"
+    },
+    {
+      "symbol": "sUnitY$933",
+      "from": "STB_LOCAL",
+      "to": "STB_GLOBAL",
+      "evidence": "compiler-owned function-local static, guard or destructor-registration node; DSD requires a configured global symbol at 0x021408a8, and changing the ELF binding preserves storage, relocations and bytes"
+    },
+    {
+      "symbol": "@238",
+      "from": "STB_LOCAL",
+      "to": "STB_GLOBAL",
+      "evidence": "compiler-owned function-local static, guard or destructor-registration node; DSD requires a configured global symbol at 0x021408b4, and changing the ELF binding preserves storage, relocations and bytes"
+    },
+    {
+      "symbol": "sUnitY$203",
+      "from": "STB_LOCAL",
+      "to": "STB_GLOBAL",
+      "evidence": "compiler-owned function-local static, guard or destructor-registration node; DSD requires a configured global symbol at 0x021408c0, and changing the ELF binding preserves storage, relocations and bytes"
+    },
+    {
+      "symbol": "@2175",
+      "from": "STB_LOCAL",
+      "to": "STB_GLOBAL",
+      "evidence": "compiler-owned function-local static, guard or destructor-registration node; DSD requires a configured global symbol at 0x021408cc, and changing the ELF binding preserves storage, relocations and bytes"
+    },
+    {
+      "symbol": "@239",
+      "from": "STB_LOCAL",
+      "to": "STB_GLOBAL",
+      "evidence": "compiler-owned function-local static, guard or destructor-registration node; DSD requires a configured global symbol at 0x021408d8, and changing the ELF binding preserves storage, relocations and bytes"
+    },
+    {
+      "symbol": "sUnitZ$207",
+      "from": "STB_LOCAL",
+      "to": "STB_GLOBAL",
+      "evidence": "compiler-owned function-local static, guard or destructor-registration node; DSD requires a configured global symbol at 0x021408e4, and changing the ELF binding preserves storage, relocations and bytes"
+    },
+    {
+      "symbol": "@316",
+      "from": "STB_LOCAL",
+      "to": "STB_GLOBAL",
+      "evidence": "compiler-owned function-local static, guard or destructor-registration node; DSD requires a configured global symbol at 0x021408f0, and changing the ELF binding preserves storage, relocations and bytes"
+    },
+    {
+      "symbol": "sUnitY$313",
+      "from": "STB_LOCAL",
+      "to": "STB_GLOBAL",
+      "evidence": "compiler-owned function-local static, guard or destructor-registration node; DSD requires a configured global symbol at 0x021408fc, and changing the ELF binding preserves storage, relocations and bytes"
+    },
+    {
+      "symbol": "@320",
+      "from": "STB_LOCAL",
+      "to": "STB_GLOBAL",
+      "evidence": "compiler-owned function-local static, guard or destructor-registration node; DSD requires a configured global symbol at 0x02140908, and changing the ELF binding preserves storage, relocations and bytes"
+    },
+    {
+      "symbol": "sUnitZ$317",
+      "from": "STB_LOCAL",
+      "to": "STB_GLOBAL",
+      "evidence": "compiler-owned function-local static, guard or destructor-registration node; DSD requires a configured global symbol at 0x02140914, and changing the ELF binding preserves storage, relocations and bytes"
+    },
+    {
+      "symbol": "@235",
+      "from": "STB_LOCAL",
+      "to": "STB_GLOBAL",
+      "evidence": "compiler-owned function-local static, guard or destructor-registration node; DSD requires a configured global symbol at 0x02140920, and changing the ELF binding preserves storage, relocations and bytes"
+    },
+    {
+      "symbol": "@2174",
+      "from": "STB_LOCAL",
+      "to": "STB_GLOBAL",
+      "evidence": "compiler-owned function-local static, guard or destructor-registration node; DSD requires a configured global symbol at 0x0214092c, and changing the ELF binding preserves storage, relocations and bytes"
+    },
+    {
+      "symbol": "sUnitY$158",
+      "from": "STB_LOCAL",
+      "to": "STB_GLOBAL",
+      "evidence": "compiler-owned function-local static, guard or destructor-registration node; DSD requires a configured global symbol at 0x02140938, and changing the ELF binding preserves storage, relocations and bytes"
+    },
+    {
+      "symbol": "@2173",
+      "from": "STB_LOCAL",
+      "to": "STB_GLOBAL",
+      "evidence": "compiler-owned function-local static, guard or destructor-registration node; DSD requires a configured global symbol at 0x02140944, and changing the ELF binding preserves storage, relocations and bytes"
+    },
+    {
+      "symbol": "@2171",
+      "from": "STB_LOCAL",
+      "to": "STB_GLOBAL",
+      "evidence": "compiler-owned function-local static, guard or destructor-registration node; DSD requires a configured global symbol at 0x02140950, and changing the ELF binding preserves storage, relocations and bytes"
+    },
+    {
+      "symbol": "@240",
+      "from": "STB_LOCAL",
+      "to": "STB_GLOBAL",
+      "evidence": "compiler-owned function-local static, guard or destructor-registration node; DSD requires a configured global symbol at 0x0214095c, and changing the ELF binding preserves storage, relocations and bytes"
+    }
+  ],
+  "relocations": [
+    {
+      "section": ".init",
+      "source": "0x0212fc9c",
+      "type": "R_ARM_PC24",
+      "kind": "arm_call",
+      "symbol": "__cxa_vec_ctor",
+      "addend": -8,
+      "target_module": "arm9",
+      "target_address": "0x020733a8"
+    },
+    {
+      "section": ".init",
+      "source": "0x0212fcac",
+      "type": "R_ARM_PC24",
+      "kind": "arm_call",
+      "symbol": "__register_global_object",
+      "addend": -8,
+      "target_module": "arm9",
+      "target_address": "0x020731dc"
+    },
+    {
+      "section": ".init",
+      "source": "0x0212fcb8",
+      "type": "R_ARM_PC24",
+      "kind": "arm_call",
+      "symbol": "func_02017acc",
+      "addend": -8,
+      "target_module": "arm9",
+      "target_address": "0x02017acc"
+    },
+    {
+      "section": ".init",
+      "source": "0x0212fcc8",
+      "type": "R_ARM_PC24",
+      "kind": "arm_call",
+      "symbol": "__register_global_object",
+      "addend": -8,
+      "target_module": "arm9",
+      "target_address": "0x020731dc"
+    },
+    {
+      "section": ".init",
+      "source": "0x0212fcd4",
+      "type": "R_ARM_PC24",
+      "kind": "arm_call",
+      "symbol": "func_02017acc",
+      "addend": -8,
+      "target_module": "arm9",
+      "target_address": "0x02017acc"
+    },
+    {
+      "section": ".init",
+      "source": "0x0212fce4",
+      "type": "R_ARM_PC24",
+      "kind": "arm_call",
+      "symbol": "__register_global_object",
+      "addend": -8,
+      "target_module": "arm9",
+      "target_address": "0x020731dc"
+    },
+    {
+      "section": ".init",
+      "source": "0x0212fcf0",
+      "type": "R_ARM_PC24",
+      "kind": "arm_call",
+      "symbol": "func_02017acc",
+      "addend": -8,
+      "target_module": "arm9",
+      "target_address": "0x02017acc"
+    },
+    {
+      "section": ".init",
+      "source": "0x0212fd00",
+      "type": "R_ARM_PC24",
+      "kind": "arm_call",
+      "symbol": "__register_global_object",
+      "addend": -8,
+      "target_module": "arm9",
+      "target_address": "0x020731dc"
+    },
+    {
+      "section": ".init",
+      "source": "0x0212fd10",
+      "type": "R_ARM_ABS32",
+      "kind": "load",
+      "symbol": "_ZN8TrmpLineD1Ev",
+      "addend": 0,
+      "target_module": "ov006",
+      "target_address": "0x020d1008"
+    },
+    {
+      "section": ".init",
+      "source": "0x0212fd14",
+      "type": "R_ARM_ABS32",
+      "kind": "load",
+      "symbol": "sTrmpLines",
+      "addend": 0,
+      "target_module": "ov006",
+      "target_address": "0x02140990"
+    },
+    {
+      "section": ".init",
+      "source": "0x0212fd18",
+      "type": "R_ARM_ABS32",
+      "kind": "load",
+      "symbol": "_ZN8TrmpLineC1Ev",
+      "addend": 0,
+      "target_module": "ov006",
+      "target_address": "0x020d100c"
+    },
+    {
+      "section": ".init",
+      "source": "0x0212fd1c",
+      "type": "R_ARM_ABS32",
+      "kind": "load",
+      "symbol": "__arraydtor$2192",
+      "addend": 0,
+      "target_module": "ov006",
+      "target_address": "0x020d0fe4"
+    },
+    {
+      "section": ".init",
+      "source": "0x0212fd20",
+      "type": "R_ARM_ABS32",
+      "kind": "load",
+      "symbol": "@2175",
+      "addend": 0,
+      "target_module": "ov006",
+      "target_address": "0x021408cc"
+    },
+    {
+      "section": ".init",
+      "source": "0x0212fd24",
+      "type": "R_ARM_ABS32",
+      "kind": "load",
+      "symbol": "sTrmpItemRingAModelFile",
+      "addend": 0,
+      "target_module": "ov006",
+      "target_address": "0x02140850"
+    },
+    {
+      "section": ".init",
+      "source": "0x0212fd2c",
+      "type": "R_ARM_ABS32",
+      "kind": "load",
+      "symbol": "func_02017ab4",
+      "addend": 0,
+      "target_module": "arm9",
+      "target_address": "0x02017ab4"
+    },
+    {
+      "section": ".init",
+      "source": "0x0212fd30",
+      "type": "R_ARM_ABS32",
+      "kind": "load",
+      "symbol": "@2174",
+      "addend": 0,
+      "target_module": "ov006",
+      "target_address": "0x0214092c"
+    },
+    {
+      "section": ".init",
+      "source": "0x0212fd34",
+      "type": "R_ARM_ABS32",
+      "kind": "load",
+      "symbol": "sTrmpItemRingBModelFile",
+      "addend": 0,
+      "target_module": "ov006",
+      "target_address": "0x02140858"
+    },
+    {
+      "section": ".init",
+      "source": "0x0212fd3c",
+      "type": "R_ARM_ABS32",
+      "kind": "load",
+      "symbol": "@2173",
+      "addend": 0,
+      "target_module": "ov006",
+      "target_address": "0x02140944"
+    },
+    {
+      "section": ".init",
+      "source": "0x0212fd40",
+      "type": "R_ARM_ABS32",
+      "kind": "load",
+      "symbol": "sTrmpItemRingCModelFile",
+      "addend": 0,
+      "target_module": "ov006",
+      "target_address": "0x02140848"
+    },
+    {
+      "section": ".init",
+      "source": "0x0212fd44",
+      "type": "R_ARM_ABS32",
+      "kind": "load",
+      "symbol": "@2171",
+      "addend": 0,
+      "target_module": "ov006",
+      "target_address": "0x02140950"
+    },
+    {
+      "section": ".ctor",
+      "source": "0x0213357c",
+      "type": "R_ARM_ABS32",
+      "kind": "load",
+      "symbol": "__sinit_unit020cd744.cpp",
+      "addend": 0,
+      "target_module": "ov006",
+      "target_address": "0x0212fc7c"
+    }
+  ]
+}

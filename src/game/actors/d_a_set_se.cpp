@@ -1,0 +1,113 @@
+//cpp
+/**
+ * The level's ambient sound emitter (SET_SE).
+ *
+ * One actor sustains one positional sound picked by its spawn param.
+ * InitResources masks param1 into the sound table and records whether
+ * level ambience is silenced; Behavior re-issues the sound every frame
+ * through Sound::PlayLong, which recycles mSoundHandle instead of
+ * stacking voices. Params 1-4 select the above-water set (0x100-0x103),
+ * muted while the underwater music (0x32-0x34) plays or the camera is
+ * submerged. On level 8 the actor only spawns once star 1 is collected
+ * and play has moved past it.
+ *
+ * daSetSE_c_classInit is reconstructed (RTTI daSetSE_c, SET_SE registry).
+ * Retail does not store that spelling.
+ *
+ * NOTES:
+ * - The data_* externs keep their linker spellings. Their verified names
+ *   (LEVEL_ID, STAR_ID, CURRENT_GAMEMODE, CAMERA, SAVE_DATA,
+ *   RUNNING_KUPPA_SCRIPT, WATERFALL_SOUNDS_DISABLED) are in
+ *   symbols/verified.tsv; renaming them is a symbols.txt change.
+ *   gCurrentMusicID is the current music ID, written by
+ *   Sound::SetMusic/LoadAndSetMusic and cleared by StopLoadedMusic.
+ * - g_profile_SET_SE is ov002 gap data outside this TU (S14), as are the
+ *   sound table and the WATERFALL_SOUNDS_DISABLED flag this TU reads and
+ *   writes.
+ * - InitResources keeps the volatile param1 RMW (param1 &= 0xf
+ *   materializes an extra base pointer) and the (int)-cast re-tests
+ *   (direct tests come out six words short of the ROM).
+ */
+
+#include "daSetSE_c.h"
+#include "dCamera_c.h"
+#include "Sound.h"
+#include "SaveData.h"
+
+extern int data_ov002_0210b498[];  /* sound-ID table, 11 entries: 0x18d, 0x100-0x103, 0x81, 0x89, 0x9c-0x9e, 0; the _ZTV9daSetSE_c header follows it, so spawn params stay 0-10 */
+extern int data_ov002_02110aec;    /* WATERFALL_SOUNDS_DISABLED */
+extern int gCurrentMusicID;        /* current music ID */
+extern dCamera_c *gCamera;         /* CAMERA */
+extern s8 gCurrentSublevel;        /* LEVEL_ID */
+extern u8 gCurrentStarId;          /* STAR_ID */
+extern u8 gGameMode;               /* CURRENT_GAMEMODE */
+extern int gRunningKuppaScript;    /* RUNNING_KUPPA_SCRIPT */
+
+extern "C" int IsStarCollectedInLevel(s8 levelID, int starID);
+
+extern "C" daSetSE_c *daSetSE_c_classInit()
+{
+    return new daSetSE_c();
+}
+
+int daSetSE_c::InitResources()
+{
+    int disabled;
+
+    if (gCurrentSublevel == 8 && (gCurrentStarId == 1 || IsStarCollectedInLevel(8, 1) == 0))
+        return 0;
+
+    /* Volatile keeps CW from materializing an extra base pointer for this
+       inherited-field RMW; the ROM loads and stores [this + 0x08] directly. */
+    u32 soundID = *(volatile u32 *)&param1;
+    *(volatile u32 *)&param1 = soundID & 0xf;
+
+    /* The (int) casts are load-bearing, not noise: each forces its boolean
+       to materialize into a word before the re-test, and spelling the
+       tests directly comes out six words short of the ROM. */
+    if ((int)(gGameMode == 0) != 0 && (data_0209caa0.file.flags2 & FILE_FLAGS2_INTRO_DONE) == 0 &&
+        (int)(gRunningKuppaScript != 0) == 0)
+        disabled = 1;
+    else
+        disabled = 0;
+
+    data_ov002_02110aec = disabled;
+    return 1;
+}
+
+int daSetSE_c::Behavior()
+{
+    u32 effect;
+    int music;
+    dCamera_c *cam;
+
+    if (data_ov002_02110aec != 0)
+        return 1;
+
+    effect = param1;
+    if (effect >= 1 && effect <= 4) {
+        cam = gCamera;
+        music = gCurrentMusicID;
+        if (music == 0x32 || music == 0x33 || music == 0x34 ||
+            cam->IsUnderwater())
+            return 1;
+    }
+
+    mSoundHandle =
+        Sound::PlayLong(mSoundHandle, 3, (u32)data_ov002_0210b498[param1], mCamSpacePos, 0);
+    return 1;
+}
+
+int daSetSE_c::Render()
+{
+    return 1;
+}
+
+void daSetSE_c::OnPendingDestroy()
+{
+}
+
+int daSetSE_c::CleanupResources()
+{
+    return 1;
+}

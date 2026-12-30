@@ -1,0 +1,128 @@
+{
+  "id": "arm9/NestedHeapIterator",
+  "module": "arm9",
+  "source": "src/engine/heap/NestedHeapIterator.cpp",
+  "promoted_source": "src/engine/heap/NestedHeapIterator.cpp",
+  "status": "promoted",
+  "boundary_confidence": "high",
+  "boundary_evidence": "Contiguous .text span 0x0204dcfc..0x0204e084: NitroSystem's NNS_FND_list.c (GetPrev..InitList, reversed) followed by NNS_FND_heapcommon.c (NNSi_FndFinalizeHeap..FindContainHeap, reversed), which the expanded and frame heaps both call from their initializers. Right edge ends exactly where ExpandingHeapAllocator's span begins.",
+  "sections": [
+    {
+      "name": ".text",
+      "start": "0x0204dcfc",
+      "end": "0x0204e084"
+    }
+  ],
+  "functions": [
+    {
+      "symbol": "NNS_FndGetPrevListObject",
+      "address": "0x0204dcfc",
+      "size": "0x14",
+      "ordinal": 0,
+      "legacy_source": "src/_ZN18NestedHeapIterator8PreviousEP13HeapAllocator.cpp"
+    },
+    {
+      "symbol": "NNS_FndGetNextListObject",
+      "address": "0x0204dd10",
+      "size": "0x18",
+      "ordinal": 1,
+      "legacy_source": "src/_ZN18NestedHeapIterator4NextEP13HeapAllocator.cpp"
+    },
+    {
+      "symbol": "NNS_FndRemoveListObject",
+      "address": "0x0204dd28",
+      "size": "0x70",
+      "ordinal": 2,
+      "legacy_source": "src/_ZN18NestedHeapIterator6RemoveEP13HeapAllocator.cpp"
+    },
+    {
+      "symbol": "NNS_FndInsertListObject",
+      "address": "0x0204dd98",
+      "size": "0x74",
+      "ordinal": 3,
+      "legacy_source": "src/_ZN18NestedHeapIterator5AddAtEP13HeapAllocatorS1_.cpp"
+    },
+    {
+      "symbol": "NNS_FndPrependListObject",
+      "address": "0x0204de0c",
+      "size": "0x68",
+      "ordinal": 4,
+      "legacy_source": "src/_ZN18NestedHeapIterator8AddFirstEP13HeapAllocator.cpp"
+    },
+    {
+      "symbol": "NNS_FndAppendListObject",
+      "address": "0x0204de74",
+      "size": "0x6c",
+      "ordinal": 5,
+      "legacy_source": "src/_ZN18NestedHeapIterator7AddLastEP13HeapAllocator.cpp"
+    },
+    {
+      "symbol": "SetFirstObject",
+      "address": "0x0204dee0",
+      "size": "0x40",
+      "ordinal": 6,
+      "legacy_source": "src/_ZN18NestedHeapIterator4InitEP13HeapAllocator.cpp"
+    },
+    {
+      "symbol": "NNS_FndInitList",
+      "address": "0x0204df20",
+      "size": "0x18",
+      "ordinal": 7,
+      "legacy_source": "src/_ZN18NestedHeapIteratorC1Ej.cpp"
+    },
+    {
+      "symbol": "NNSi_FndFinalizeHeap",
+      "address": "0x0204df38",
+      "size": "0x1c",
+      "ordinal": 8,
+      "legacy_source": "src/_ZN13HeapAllocator6RemoveEv.cpp"
+    },
+    {
+      "symbol": "NNSi_FndInitHeapHead",
+      "address": "0x0204df54",
+      "size": "0x94",
+      "ordinal": 9,
+      "legacy_source": "src/func_0204df54.cpp"
+    },
+    {
+      "symbol": "FindListContainHeap",
+      "address": "0x0204dfe8",
+      "size": "0x2c",
+      "ordinal": 10,
+      "legacy_source": "src/_ZN18NestedHeapIterator10FindNestedEPv.cpp"
+    },
+    {
+      "symbol": "FindContainHeap",
+      "address": "0x0204e014",
+      "size": "0x70",
+      "ordinal": 11,
+      "legacy_source": "src/_ZN18NestedHeapIterator19RecursiveFindNestedEPv.cpp"
+    }
+  ],
+  "data": [],
+  "bss": [],
+  "compiler_only_output": [],
+  "notes": "NitroSystem fnd list and heap-common code, bodies as pret/pokediamond's arm9/lib/libnns NNS_FND_list.c and NNS_FND_heapcommon.c write them. Folded from twelve legacy shards; source definitions run ROM-descending because mwccarm emits .text in reverse source order. heapcommon's .bss (sRootListInitialized, sRootList) is declared extern: no arm9 .bss range is enrolled.",
+  "verification": {
+    "round": "tools/tubuild.py verify -- text-only, whole shadow TU compiled once",
+    "toolchain": "tools/mwccarm/2004/b56/mwccarm.exe",
+    "flags": "-O4,p -enum int -lang c++ -char signed -interworking -proc arm946e -gccext,on -msgstyle gcc -Cpp_exceptions off",
+    "object": "build/tu/arm9-NestedHeapIterator/NestedHeapIterator.o (gitignored)",
+    "comparison": "tools/match.py extract_func+compare (bytes/relocs) AND tools/objisolate.py plan() (relocation type/addend) AND tools/reloc_audit.py check_destinations() (relocation target identity)",
+    "functions_matched": 12,
+    "functions_declared": 12,
+    "compilerOnlyOutput": {
+      "requested": [],
+      "deadstripped": [],
+      "data": [],
+      "dataExternalized": []
+    },
+    "criteria": {
+      "every_declared_function_defined": "PASS",
+      "every_declared_function_bytes_match": "PASS",
+      "declared_function_set_equals_defined_function_set": "PASS",
+      "functions_occur_in_expected_order": "PASS",
+      "relocation_destinations_verified": "PASS"
+    }
+  }
+}

@@ -1,0 +1,224 @@
+//cpp
+/* daObjFm_Battan_c -- the slamming slab (FM_BATTAN), ov023.
+ *
+ * It waits until the player is within 1000.0 (sound 0x43), then tips over
+ * about X, accelerating until it lies flat (mAngleX -0x4000). On impact it
+ * shakes the ground, plays 0x44 and raises dust 400.0 behind its heading
+ * (position - 400.0 * facing). After 60 frames it swings back upright
+ * (0x45), rests 60 frames, and the cycle starts over. The shadow stretches with the tilt (UpdateShadow).
+ *
+ * daObjFm_Battan_c_classInit and g_profile_FM_BATTAN are reconstructed
+ * source-style names. SM64DS proves the RTTI class, FM_BATTAN registry ID,
+ * descriptor/factory relationship, and object shape; later EAD lineage
+ * supplies the spelling prior. Historical project aliases: Squasher_Spawn
+ * and Squasher_SpawnInfo. Private helper spellings are likewise inferred;
+ * their class ownership, bodies, calls, and ordering are byte/relocation
+ * proven.
+ *
+ * _ZTS16daObjFm_Battan_c 0x02111fac. _ZTI16daObjFm_Battan_c 0x02111fa0.
+ * _ZTV16daObjFm_Battan_c 0x02111fe4. InitResources is the key function;
+ * with the inline destructor in the real header this emits retail D1
+ * (0x021111a0) then D0 (0x021111ec).
+ *
+ * DO NOT "TIDY" THESE -- each one is load-bearing:
+ *   Source is reverse ROM order: keep the ROM-high factory first and the
+ *   ROM-low helper last. InitResources is the key function; with the inline
+ *   destructor in the real header this emits retail D1 then D0 and the
+ *   class RTTI/vtable without a forcing object.
+ *   VecFx32 locals: a local Vector3 would emit vague-linkage ~Vector3.
+ *   common.h first (via dBgActor_c.h): Matrix4x3 is s32 m[12], so the
+ *   translation stays m[9]/m[10]/m[11].
+ *
+ * Known limits:
+ *   func_0200fa04 is Behavior's impact dust; no named method in this TU.
+ *   VEC_Add: no shared header declares it.
+ *   data_ov023_02112088 / 02112080 are resource handles this TU's sinit
+ *   owns; data_ov064_0211ba4c (CLPS) is overlay .data.
+ *   No daPly_c.h / dCamera_c.h.
+ */
+
+/* Runtime asset handles resolved through the overlay 0 file table. */
+enum d_a_obj_fm_battan_AssetId { ASSET_FM_BATTAN_BMD = 0x0616, ASSET_FM_BATTAN_KCL = 0x0617 };
+
+#include "daObjFm_Battan_c.h"
+#include "SpawnInfo.h"
+#include "SharedFilePtr.h"
+#include "Sound.h"
+#include "nitro/fx/fx.h"
+#include "nitro/fx/fx_trig.h"
+#include "math/MtxStack.h"
+
+/* local extern: no shared header declares these. */
+extern CLPS_Block data_ov064_0211ba4c;
+extern "C" {
+extern void VEC_Add(Vector3 *, Vector3 *, Vector3 *);
+extern void *func_0200fa04(dActor_c *, Vector3 *, int);
+/* NATIVE (port/game/game_rt.cpp) */
+int sm64ds_half_step(void);
+int sm64ds_native_first(void);
+int sm64ds_native_part(int v);
+int sm64ds_native_whole(void);
+
+/* The 8-byte store into the mesh collider's +0x18 callback slot. */
+}
+
+/* The retail static initializer constructs these two 8-byte resource handles
+ * in source order and lets the C++ runtime register their destructors.  The
+ * family spellings are reconstructed; the constructor/destructor addresses,
+ * file IDs, object widths, BSS order, and registration topology are direct ROM
+ * evidence.  The intact-TU manifest maps their compiler-generated undefined
+ * member imports to the existing evidence-bounded ROM symbols without claiming
+ * that those project names were the original source spellings. */
+struct BattanModelFilePtr : SharedFilePtr {
+    BattanModelFilePtr(u32 fileID);
+    ~BattanModelFilePtr();
+};
+
+struct BattanCollisionFilePtr : SharedFilePtr {
+    BattanCollisionFilePtr(u32 fileID);
+    ~BattanCollisionFilePtr();
+};
+
+BattanModelFilePtr data_ov023_02112088(ASSET_FM_BATTAN_BMD);
+BattanCollisionFilePtr data_ov023_02112080(ASSET_FM_BATTAN_KCL);
+
+/* Every instruction the cartridge has here falls out of the one `new`.
+ * sizeof(daObjFm_Battan_c) is 0x37c, passed to the inherited
+ * fBase_c::operator new; the implicit constructor calls dBgActor_c's C2,
+ * stores this class's vptr, and constructs mShadowModel. The null check is
+ * the one `new` itself emits. */
+extern "C" daObjFm_Battan_c *daObjFm_Battan_c_classInit() {
+    return new daObjFm_Battan_c();
+}
+
+extern "C" SpawnInfo<daObjFm_Battan_c> g_profile_FM_BATTAN = {
+    daObjFm_Battan_c_classInit, 0x0054, 0x0124, 0x02000000, 0, 0x00500000, 0x01000000, 0x01000000};
+
+int daObjFm_Battan_c::InitResources() {
+    mModel.SetFile((BMD_File *)dExtSimpleModel_c::LoadFile(data_ov023_02112088), 1, -1);
+    mShadowModel.InitCuboid();
+    UpdateModelTransform();
+    UpdateClsnPosAndRot();
+
+    KCL_File *file = (KCL_File *)dBgW_Kc::LoadFile(data_ov023_02112080);
+    mMeshCollider.SetFile(file, mClsnMat, 0x1000, mAngleY, data_ov064_0211ba4c);
+    mMeshCollider.SetBeforeClsnCallback(&dBgW::UpdatePosWithTransform);
+    mMeshCollider.Enable(this);
+
+    mAngVelX = 0;
+    mStateTimer = 0;
+    mState = 0;
+    return 1;
+}
+
+int daObjFm_Battan_c::Behavior() {
+    switch (mState) {
+    case 0:
+        if (sm64ds_native_whole() && DistToCPlayer() < 0x3e8000) { /* NATIVE: tested once a DS step */
+            mState++;
+            Sound::PlayBank3(0x43, mCamSpacePos);
+        }
+        break;
+
+    case 1:
+        if (!sm64ds_half_step() || sm64ds_native_first()) { /* NATIVE: the speed-up once a DS step */
+            mAngVelX -= 0x40;
+            if (mAngVelX <= -0x1000)
+                mAngVelX = -0x1000;
+        }
+        mAngleX += sm64ds_native_part(mAngVelX); /* NATIVE: the turn in shares */
+        if (mAngleX <= -0x4000) {
+            VecFx32 offset;
+            VecFx32 pos;
+            VecFx32 dustPos;
+
+            mAngleX = -0x4000;
+            mAngVelX = 0;
+            mStateTimer = 0;
+
+            pos.x = mPosX;
+            pos.y = mPosY;
+            pos.z = mPosZ;
+            Earthquake(*(const Vector3 *)&pos, 0x04000000);
+            Sound::PlayBank3(0x44, mCamSpacePos);
+
+            offset.x = FX_MUL(FX_SinIdx((u16)mAngleY >> 4), -0x190000);
+            offset.z = FX_MUL(FX_CosIdx((u16)mAngleY >> 4), -0x190000);
+            VEC_Add((Vector3 *)&offset, (Vector3 *)&mPosX, (Vector3 *)&offset);
+
+            dustPos.x = offset.x;
+            dustPos.y = offset.y;
+            dustPos.z = offset.z;
+            func_0200fa04(this, (Vector3 *)&dustPos, 1);
+            mState++;
+        }
+        break;
+
+    case 2:
+        if (!sm64ds_native_whole()) /* NATIVE: the count and its test once a DS step */
+            break;
+        if (mStateTimer >= 0x3c) {
+            mAngVelX = 0x80;
+            mState++;
+            Sound::PlayBank3(0x45, mCamSpacePos);
+        } else {
+            mStateTimer++;
+        }
+        break;
+
+    case 3:
+        mAngleX += sm64ds_native_part(mAngVelX); /* NATIVE: shares */
+        if (mAngleX >= 0) {
+            mAngVelX = 0;
+            mAngleX = 0;
+            mStateTimer = 0;
+            mState++;
+        }
+        break;
+
+    case 4:
+        if (!sm64ds_native_whole()) /* NATIVE: the count and its test once a DS step */
+            break;
+        if (mStateTimer >= 0x3c)
+            mState = 0;
+        else
+            mStateTimer++;
+        break;
+    }
+
+    UpdateModelTransform();
+    UpdateClsnPosAndRot();
+    UpdateShadow();
+    return 1;
+}
+
+int daObjFm_Battan_c::Render() {
+    mModel.Render(0);
+    return 1;
+}
+
+int daObjFm_Battan_c::CleanupResources() {
+    mMeshCollider.Disable();
+    data_ov023_02112088.Release();
+    data_ov023_02112080.Release();
+    return 1;
+}
+
+void daObjFm_Battan_c::UpdateModelTransform() {
+    Matrix4x3_FromRotationXYZExt(&mModel.mat4x3, mAngleX, mAngleY, mAngleZ);
+    mModel.mat4x3.m[9] = mPosX >> 3;
+    mModel.mat4x3.m[10] = mPosY >> 3;
+    mModel.mat4x3.m[11] = mPosZ >> 3;
+}
+
+void daObjFm_Battan_c::UpdateShadow() {
+    int tableIndex = (u16)mAngleX >> 4;
+    int sinX = FX_SinIdx(tableIndex);
+    int depth = FX_MUL(sinX, 0x49c000);
+
+    Matrix4x3_FromRotationY(&mShadowMat, mAngleY);
+    mShadowMat.m[9] = mPosX >> 3;
+    mShadowMat.m[10] = mPosY >> 3;
+    mShadowMat.m[11] = mPosZ >> 3;
+    DropShadowScaleXYZ(mShadowModel, mShadowMat, 0x258000, 0x32000, -depth, 0xf);
+}

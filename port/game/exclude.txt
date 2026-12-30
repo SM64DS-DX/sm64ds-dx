@@ -1,0 +1,30 @@
+# TUs the whole-game build leaves out, one src/-relative path per line, with why.
+#
+# The decomp's own C++ runtime: the host's libc++abi provides these.
+src/__cxa_vec_delete.cpp
+src/lib/runtime/NMWException.cpp
+src/lib/runtime/__cxa_vec_cleanup.cpp
+src/lib/runtime/__cxa_vec_ctor.cpp
+src/lib/runtime/__cxa_vec_new.cpp
+src/unnamed/arm9/0207/func_02073300.cpp
+src/unnamed/arm9/0207/func_02073534.cpp
+
+# The platform layer owns these: ntr/runtime.cpp performs the DMA itself (the
+# src/ versions program DMA registers through a pointer the host cannot see).
+src/MIi_DmaSetParams.cpp
+src/MIi_DmaSetParams_wait.cpp
+
+# The HAL owns these on the host:
+#   OS_Arena.cpp     the arena is one host allocation (hal/os_arena.cpp), not
+#                    the DS memory map's linker-symbol bounds
+#   OS_Terminate     traps loudly with a symbolised guest backtrace
+#   MI_SendGXCommand forwards to the display-list pump gate 4a proved exact
+src/engine/os/OS_Arena.cpp
+src/OS_Terminate.cpp
+src/MI_SendGXCommand.c
+
+# Cartridge reads: the hardware halves of CARDi_ReadRom (card DMA and the
+# register-driven read loop) -- port/game/card_rom.cpp serves them from the
+# user's dump and finishes through the original CARDi_ReadEnd.
+src/CARDi_ReadRomSyncCore.c
+src/CARDi_TryReadCardDma.cpp

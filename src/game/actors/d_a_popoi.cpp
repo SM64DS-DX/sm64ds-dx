@@ -1,0 +1,789 @@
+//cpp
+/* POPOI foe (ov077/daPopoi_c, aliased HeaveHo_Spawn), 22 functions, all
+ * daPopoi_c members except the classInit factory. REVERSE ROM order (highest
+ * address first); do not reorder.
+ *
+ * What the actor does, as far as these functions show: it wanders around the
+ * spot it spawned at; when the daPly_c comes within 1000 units of that spot (and
+ * is not Metal or Mega and GetHurtState() is negative) it chases; when its
+ * sensor touches the daPly_c it enters the Grab state, which launches them
+ * (func_ov002_020db674 sets the daPly_c's heading, horizontal speed 0x28000 and
+ * vertical speed 0x70000, then calls daPly_c::ChangeState with
+ * data_ov002_02110094, which symbols/verified.tsv names _ZN7daPly_c7ST_HURTE).
+ * It is driven by a five-record state table of {enter, update} PMF pairs on
+ * this class, described with the fields in include/daPopoi_c.h; the state names
+ * there and in the comments below say what the handlers do, they are not
+ * recovered labels. The records are data_ov077_02127ce8 Wander, 02127cf8 Pause,
+ * 02127d08 Chase, 02127d18 TurnAway, 02127cd8 Grab -- bss copies of the .data
+ * templates at data_ov077_02127a00..02127a48, filled by __sinit_ov077_021275fc.
+ *
+ * The Wander, Chase and Pause handlers read mStateTimer as an unsigned short
+ * (ldrh; a plain read of dEnemyBase_c's s16 is ldrsh), so they convert it with
+ * (unsigned short). "heading" below means mPrevAngleY, which Behavior copies
+ * into mAngleY every frame.
+ *
+ * deslop leftovers:
+ *   - The state records and the four file homes keep decl_common.h's char
+ *     spelling, so each install site casts to daPopoi_StateRecord *.
+ *   - dExtAnmModel_c::SetAnim and the three collision Init calls stay spelled-out
+ *     _ZN identifiers (Fix12<int> by value; the real headers can't express the
+ *     call-site mangling). Sound::PlayLong and dBgCh_Actr::GetFloorResult are
+ *     real calls.
+ *   - UpdateTurnAwayState calls AngleDiff through an (int(*)(short,short))
+ *     pointer cast: decl_common declares (int,int), and the short call-site
+ *     typing is byte-load-bearing.
+ *   - Render calls dExtAnmModel_c::Render through a dExtAnmModel_c pointer, so it
+ *     dispatches through vtable slot 5 as the ROM does.
+ *   - unk_41c is only ever zeroed here, and nothing reads it in this file.
+ *   - the Grab enter handler passes flags 0x40000000 to dExtAnmModel_c::SetAnim
+ *     where every other state passes 0; what that bit does is not recovered.
+ *   - the flag words passed to dCcAc_c::Init / dCcAcPos_c::Init
+ *     (0x800004 and 0x200004) are not decoded here.
+ *   - pad_3cc (0x30 bytes at 0x3cc) is untouched by any function in this file.
+ */
+
+/* Runtime asset handles resolved through the overlay 0 file table. */
+enum daPopoi_c_AssetId {
+    ASSET_POPOI_BMD = 0x040d,
+    ASSET_POPOI_ATTACK_BCA = 0x040e,
+    ASSET_POPOI_MOVE1_BCA = 0x040f,
+    ASSET_POPOI_MOVE2_BCA = 0x0410
+};
+
+#include "common.h"
+#include "types.h"
+#include "daPopoi_c.h"
+#include "dExtSimpleModel_c.h"
+#include "daPly_c.h"
+#include "dExtFrameCtrl_c.h"
+#include "SurfaceInfo.h"
+#include "dBgCh_Lin.h"
+#include "SharedFilePtr.h"
+#include "Sound.h"
+#include "decl_common.h"
+#include "math/Approach.h"
+#include "math/CalcLib.h"
+#include "LevelRng.h"
+
+/* Static-init ownership (was the handwritten __sinit_ov077_021275fc shard).
+ * The file-scope objects at the end of this file construct the four
+ * resource handles (model file 0x40d, animation files 0x40e, 0x40f, 0x410)
+ * and fill the five two-entry state records. mwcc emits
+ * __sinit_d_a_popoi.cpp from those definitions. */
+typedef int (daPopoi_c::*PopoiPMF)();
+
+struct PopoiModelFile : SharedFilePtr {
+    PopoiModelFile(u32 fileID);
+    ~PopoiModelFile();
+};
+
+struct PopoiAnimationFilePtr : SharedFilePtr {
+    PopoiAnimationFilePtr(u32 fileID);
+    ~PopoiAnimationFilePtr();
+};
+
+struct PopoiTurnAwayRec {
+    PopoiPMF enter;
+    PopoiPMF update;
+    /* Section-alignment fill: retail BSS runs 0x18 bytes past the update slot,
+     * to the section end at 0x02127d40. The constructor never stores here. */
+    u8 tailFill[0x18];
+
+    PopoiTurnAwayRec()
+    {
+        enter = &daPopoi_c::EnterTurnAwayState;
+        update = &daPopoi_c::UpdateTurnAwayState;
+    }
+};
+
+extern PopoiModelFile data_ov077_02127c88;
+extern PopoiAnimationFilePtr data_ov077_02127ca0;
+extern PopoiAnimationFilePtr data_ov077_02127c90;
+extern PopoiAnimationFilePtr data_ov077_02127c98;
+extern PopoiPMF data_ov077_02127ce8[2];
+extern PopoiPMF data_ov077_02127cf8[2];
+extern PopoiPMF data_ov077_02127d08[2];
+extern PopoiTurnAwayRec data_ov077_02127d18;
+extern PopoiPMF data_ov077_02127cd8[2];
+
+/* Member bodies have C++ linkage and mwccarm does not inherit C linkage into
+ * their block-scope externs, so every external FUNCTION declaration lives in
+ * this file-scope region (extern data names are unmangled either way; they are
+ * kept here too so each call site reads identically). The _ZN spellings are
+ * the Fix12-by-value signatures the real headers cannot express. */
+extern "C" {
+extern int data_0209f32c;               /* WATER_HEIGHT */
+extern signed char gCurrentSublevel;    /* LEVEL_ID */
+extern Matrix4x3 data_020a0e68;         /* scratch Matrix4x3 */
+extern Vector3 data_ov077_02127a5c;     /* sensor offset (0, 0, 44 units) */
+
+/* Named local declarations preserve this TU's compiler-numbered @NNN symbols;
+   each signature matches math/CalcLib.h. */
+unsigned short DecIfAbove0_Short(unsigned short *p);      /* local extern: preserve @NNN names */
+int RandomIntInternal(int *s);                            /* local extern: preserve @NNN names */
+int Vec3_Dist(const Vector3 *a, const Vector3 *b);        /* local extern: preserve @NNN names */
+short Vec3_HorzAngle(const Vector3 *a, const Vector3 *b); /* local extern: preserve @NNN names */
+extern s16 func_02010844(void *unused, Vector3 *v, s16 angle);
+extern int func_ov002_020db674(void *c, int a1, int a2, int a3);
+void func_02012694(unsigned int id, const Vector3 *pos);
+extern void Matrix4x3_FromRotationY(void *m, int angle);
+extern void Matrix4x3_ApplyInPlaceToRotationX(void *m, short angle);
+/* local extern: no shared math header declares MTX_MultVec43. */
+extern void MTX_MultVec43(Vector3 *in, Matrix4x3 *m, Vector3 *out);
+}
+
+/* Actor ID daPopoi_ACTOR_PLAYER (0xbf) is the daPly_c. These int-returning
+ * predicates are what make the ROM materialize 0/1 before testing it. */
+static inline int IsPlayerActor(dActor_c *actor) {
+    return actor->actorID == daPopoi_ACTOR_PLAYER;
+}
+
+static inline int IsNoControl(daPly_c *player) {
+    return player->mIsNoControl != 0;
+}
+
+/* resolved: VT0 = _ZTV9daPopoi_c */
+extern "C" int *daPopoi_c_classInit(void)
+{
+    return (int *)new daPopoi_c;
+}
+
+
+/* Loads the four files (data_ov077_02127c88 = file 0x40d, the model; 02127ca0 =
+ * 0x40e, 02127c90 = 0x40f and 02127c98 = 0x410, the three animations, the way
+ * __sinit_ov077_021275fc constructs them), sets gravity (-1.0 per frame squared)
+ * and terminal fall speed (-30 units per frame), and initialises the three
+ * collision objects:
+ *   mdCcAc_c      radius 82, height 82 (0x52000), flags 0x800004
+ *   mdCcAcPos_c   radius 84, height 50 (0x54000, 0x32000), flags 0x200004, offset
+ *                 data_ov077_02127a5c = (0, 0, 44 units)
+ *   mWithMeshClsn both size arguments 100 units (0x64000)
+ * then copies the spawn position into mHomePos and mSavedPos, starts the
+ * animation at normal speed, and installs the Wander state. */
+int daPopoi_c::InitResources()
+{
+    Vector3 v;
+    mAnmModel.SetFile((BMD_File *)dExtSimpleModel_c::LoadFile(data_ov077_02127c88), 1, -1);
+    dExtFrameCtrl_c::LoadFile(data_ov077_02127ca0);
+    dExtFrameCtrl_c::LoadFile(data_ov077_02127c90);
+    dExtFrameCtrl_c::LoadFile(data_ov077_02127c98);
+    mVertAccel = -0x1000;
+    mTerminalVelocity = -0x1e000;
+    mdCcAc_c.Init(this, 0x52000, 0x52000, 0x800004, 0);
+    v.x = data_ov077_02127a5c.x;
+    v.y = data_ov077_02127a5c.y;
+    v.z = data_ov077_02127a5c.z;
+    mdCcAcPos_c.Init(this, v, 0x54000, 0x32000, 0x200004, 0);
+    mAngleY = mPrevAngleY;
+    mWithMeshClsn.Init(this, 0x64000, 0x64000, 0, 0);
+    mCaughtPlayer = 0;
+    mHomePosX = mPosX;
+    mHomePosY = mPosY;
+    mHomePosZ = mPosZ;
+    mAnmModel.speed = 0x1000;
+    mSavedPosX = mPosX;
+    mSavedPosY = mPosY;
+    mSavedPosZ = mPosZ;
+    ChangeState((daPopoi_StateRecord *)&data_ov077_02127ce8); /* start in Wander */
+    return 1;
+}
+
+/* The state machine, as this member sees it. mState points at a record of two
+ * pointer-to-member functions on this class: the ENTER handler at offset 0
+ * (run once by ChangeState as the state is installed) and the UPDATE
+ * handler at offset 8 (run each frame below). */
+struct daPopoi_StateRecord { int (daPopoi_c::*enter)(); int (daPopoi_c::*update)(); };
+
+/* The per-frame update (vtable slot 6).
+ *
+ * Below the water surface (data_0209f32c, WATER_HEIGHT) the actor is put back at its
+ * spawn position and the frame ends. Otherwise: count down mStateTimer and
+ * mCooldown, run the current state's update handler, UpdatePos with the sensor
+ * (mdCcAcPos_c), measure the slope under the feet, undo the step if it would go
+ * off a ledge or onto steep ground, refresh the model matrix, look for a daPly_c to
+ * grab (unless already in Grab), then refresh both collision objects and step the
+ * animation. */
+int daPopoi_c::Behavior()
+{
+    int goingOffCliff;
+    Vector3 floorNormal;
+    int slope;
+    daPopoi_StateRecord *state;
+
+    /* Below the water surface (data_0209f32c): snap back to the spawn position
+     * and skip the frame. */
+    if (mPosY < data_0209f32c) {
+        mPosX = mHomePosX;
+        mPosY = mHomePosY;
+        mPosZ = mHomePosZ;
+        return 1;
+    }
+
+    DecIfAbove0_Short((unsigned short *)&mStateTimer);
+    DecIfAbove0_Short(&mCooldown);
+
+    state = mState;
+    if (state->update != 0)
+        (this->*state->update)();
+
+    UpdatePos(&mdCcAcPos_c);
+
+    /* Slope under the feet, as an angle relative to the way we are facing. */
+    slope = 0;
+    if (mWithMeshClsn.IsOnGround()) {
+        dBgPi *floorResult = mWithMeshClsn.GetFloorResult();
+        floorResult->surface.CopyNormalTo(floorNormal);
+        slope = func_02010844(((char *)this), &floorNormal, mAngleY);
+    }
+
+    /* Roll back to last frame's position if this step would walk off a ledge,
+     * or onto ground tilted more than 0x100 either way (0x100 = 1.4 degrees).
+     * IsGoingOffCliff gets a downward probe of 60 units (0x3c000), a steepest
+     * acceptable slope of 0x2888 (57 degrees), detectWater 0, skipPipeCheck 1 and an
+     * upward probe of 50 units (0x32000). */
+    goingOffCliff = IsGoingOffCliff(mWithMeshClsn, 0x3c000, (s16)0x2888, 0, 1, 0x32000);
+    if (goingOffCliff != 0 || (slope < 0 ? (s16)-slope : slope) > 0x100) {
+        mPosX = mSavedPosX;
+        mPosY = mSavedPosY;
+        mPosZ = mSavedPosZ;
+    }
+    mSavedPosX = mPosX;
+    mSavedPosY = mPosY;
+    mSavedPosZ = mPosZ;
+    UpdateWMClsn(mWithMeshClsn, 2);
+
+    mAngleY = mPrevAngleY;
+    UpdateModelTransform();
+
+    /* On the ground and not already in Grab (data_ov077_02127cd8): see whether the
+     * sensor is touching a daPly_c to grab. */
+    if (mWithMeshClsn.IsOnGround() && mState != (daPopoi_StateRecord *)data_ov077_02127cd8) {
+        TryGrabPlayer();
+    }
+    mdCcAc_c.Clear();
+    mdCcAc_c.Update();
+    mdCcAcPos_c.Clear();
+    mdCcAcPos_c.Update();
+
+    mAnmModel.Advance();
+    return 1;
+}
+
+int daPopoi_c::Render()
+{
+    /* Nothing below the water surface is drawn. */
+    if (mPosY < data_0209f32c) return 1;
+    /* Through a pointer, so the call dispatches through vtable slot 5 as the
+       ROM does instead of binding dExtAnmModel_c::Render directly. */
+    dExtAnmModel_c *model = &mAnmModel;
+    model->Render(0);
+    return 1;
+}
+
+/* recovered: shared header, real C++ method
+ *
+ * fBase_c slot 12. Empty in the ROM: four bytes, `bx lr`.
+ */
+
+void daPopoi_c::OnPendingDestroy()
+{
+}
+
+/* recovered: shared header, real C++ method
+ *
+ * Releases the 4 shared file(s) InitResources claimed.
+ *
+ * TOUCHES NO FIELD. The ROM body takes no `this`; as a method it now receives
+ * one and ignores it, which measured byte-free.
+ */
+int daPopoi_c::CleanupResources()
+{
+    data_ov077_02127c88.Release();
+    data_ov077_02127ca0.Release();
+    data_ov077_02127c90.Release();
+    data_ov077_02127c98.Release();
+    return 1;
+}
+
+/* Rebuilds the model's matrix (mAnmModel.mat4x3): a rotation about Y by mAngleY,
+ * with the translation (words 9..11 of the flat 12-word spelling this TU sees) set
+ * to the actor's position >> 3. Called from Behavior after the position writeback. */
+void daPopoi_c::UpdateModelTransform() {
+    Matrix4x3_FromRotationY(&mAnmModel.mat4x3, mAngleY);
+    mAnmModel.mat4x3.m[9] = mPosX >> 3;
+    mAnmModel.mat4x3.m[10] = mPosY >> 3;
+    mAnmModel.mat4x3.m[11] = mPosZ >> 3;
+}
+
+/* Install a state and run its entry action on the same frame.
+ *
+ * `next` is a state record (data_ov077_02127cd8..02127d18, see
+ * include/daPopoi_c.h); it lands in mState (+0x3fc). The record's first
+ * pointer-to-member word is the ENTER handler: a null one returns 1 without
+ * calling anything, otherwise its result is returned.
+ *
+ * The record pointer is read back out of the field after the store rather than
+ * reused from the argument -- mwccarm emits the str and then an ldr of the same
+ * slot, and sourcing it from `next` instead collapses that pair. */
+int daPopoi_c::ChangeState(daPopoi_StateRecord *next) {
+    mState = next;
+
+    if (mState->enter == 0) return 1;
+    return (this->*mState->enter)();
+}
+
+/* Wander, ENTER handler (record data_ov077_02127ce8). Picks a random heading (one of
+ * 16 multiples of 0x1000 = 22.5 degrees) as the target angle, a random duration of
+ * 170..233 frames (0xaa + 0..63) in mStateTimer, sets the animation to normal
+ * speed and plays file 0x40f's animation (data_ov077_02127c90), and starts walking
+ * at 8 units/frame (0x8000). Always returns 1. */
+int daPopoi_c::EnterWanderState() {
+    mTargetAngleY =
+        (short)((((unsigned int)RandomIntInternal(&data_0209e650.value) >> 8) & 0xf) << 0xc);
+    mStateTimer =
+        (short)((((unsigned int)RandomIntInternal(&data_0209e650.value) >> 8) & 0x3f) + 0xaa);
+    mAnmModel.speed = 0x1000;
+    mHorzSpeed = 0x8000;
+    unk_41c = 0;
+    mAnmModel.SetAnim((BCA_File *)((void *)((int *)&data_ov077_02127c90)[1]), 0, 0x1000, 0);
+    return 1;
+}
+
+/* Wander, UPDATE handler (record data_ov077_02127ce8). Each frame:
+ *   - distance from the actor to its home position, and the movement sound
+ *     (daPopoi_SND_MOVE_LOOP) kept alive through mSoundHandle;
+ *   - the ahead probe (IsBlockedAhead) firing -> TurnAway (data_ov077_02127d18),
+ *     return;
+ *   - against a wall -> position restored from mSavedPos;
+ *   - more than 500 units (0x1f4000) from home -> the target heading becomes the
+ *     direction to home, mStateTimer is raised to at least 20 frames, and the
+ *     heading is stepped toward it by 0x400 (5.6 degrees);
+ *   - the heading is stepped toward mTargetAngleY by 0x100 (1.4 degrees);
+ *   - mStateTimer below 100: the animation speed becomes 0x1000 / (100 - timer)
+ *     (raw fixed point, so it tapers from 1.0 over the last 99 frames);
+ *   - mStateTimer == 0 -> Pause (data_ov077_02127cf8), return;
+ *   - mCooldown nonzero -> return;
+ *   - otherwise take the nearest daPly_c; if that daPly_c is within 1000 units
+ *     (0x3e8000) of the HOME position (not of the actor), is not Metal or Mega,
+ *     and GetHurtState() is negative -> Chase (data_ov077_02127d08).
+ * Always returns 1. */
+int daPopoi_c::UpdateWanderState() {
+    int dist;
+    daPly_c *player;
+    struct Vector3 pp;
+
+    dist = Vec3_Dist(reinterpret_cast<const Vector3 *>(&mPosX),
+                     reinterpret_cast<const Vector3 *>(&mHomePosX));
+    mSoundHandle = Sound::PlayLong(mSoundHandle, 3, daPopoi_SND_MOVE_LOOP, mCamSpacePos, 0);
+
+    if (IsBlockedAhead() != 0) {
+        ChangeState((daPopoi_StateRecord *)&data_ov077_02127d18); /* TurnAway */
+        return 1;
+    }
+
+    if (mWithMeshClsn.IsOnWall() != 0) {
+        mPosX = mSavedPosX;
+        mPosY = mSavedPosY;
+        mPosZ = mSavedPosZ;
+    }
+
+    if (dist > 0x1f4000) {
+        mTargetAngleY = Vec3_HorzAngle(reinterpret_cast<const Vector3 *>(&mPosX),
+                                       reinterpret_cast<const Vector3 *>(&mHomePosX));
+        if ((unsigned short)mStateTimer < 0x14)
+            mStateTimer = 0x14;
+        ApproachLinear(mPrevAngleY, mTargetAngleY, 0x400);
+    }
+    ApproachLinear(mPrevAngleY, mTargetAngleY, 0x100);
+
+    if ((unsigned short)mStateTimer < 0x64)
+        mAnmModel.speed = 0x1000 / (0x64 - (unsigned short)mStateTimer);
+
+    if ((unsigned short)mStateTimer == 0) {
+        ChangeState((daPopoi_StateRecord *)data_ov077_02127cf8); /* Pause */
+        return 1;
+    }
+
+    if (mCooldown != 0)
+        return 1;
+
+    player = ClosestPlayer();
+    if (player != 0) {
+        struct Vector3 *src = &player->mPos;
+        pp.x = src->x;
+        pp.y = src->y;
+        pp.z = src->z;
+        if (Vec3_Dist(reinterpret_cast<const Vector3 *>(&mHomePosX), &pp) < 0x3e8000 &&
+            player->mIsMetal == 0 && player->mIsMega == 0 && player->GetHurtState() < 0) {
+            ChangeState((daPopoi_StateRecord *)data_ov077_02127d08); /* Chase */
+            return 1;
+        }
+    }
+    return 1;
+}
+
+/* Pause, ENTER handler (record data_ov077_02127cf8): stop (horizontal speed 0),
+ * stand for 70 frames (mStateTimer = 0x46), normal animation speed, and play file
+ * 0x410's animation (data_ov077_02127c98). Returns 1. */
+int daPopoi_c::EnterPauseState() {
+    mHorzSpeed = 0;
+    mStateTimer = 0x46;
+    mAnmModel.speed = 0x1000;
+    mAnmModel.SetAnim((BCA_File *)((void *)((void **)&data_ov077_02127c98)[1]), 0, 0x1000, 0);
+    return 1;
+}
+
+/* Pause, UPDATE handler (record data_ov077_02127cf8): when mStateTimer reaches 0,
+ * go back to Wander (data_ov077_02127ce8). Returns 1. */
+int daPopoi_c::UpdatePauseState() {
+    unsigned short timer = mStateTimer;
+    if (timer == 0) {
+        ChangeState((daPopoi_StateRecord *)&data_ov077_02127ce8); /* Wander */
+    }
+    return 1;
+}
+
+/* TurnAway, ENTER handler (record data_ov077_02127d18): the target heading becomes
+ * mAngleY + 0x4000 (a quarter turn), animation at normal speed, file 0x40f's
+ * animation (data_ov077_02127c90). Returns 1. */
+int daPopoi_c::EnterTurnAwayState() {
+    mTargetAngleY = mAngleY + 0x4000;
+    mAnmModel.speed = 0x1000;
+    mAnmModel.SetAnim((BCA_File *)(((void **)&data_ov077_02127c90)[1]), 0, 0x1000, 0);
+    return 1;
+}
+
+/* TurnAway, UPDATE handler (record data_ov077_02127d18): step the heading toward
+ * mTargetAngleY by 0x500 (7.0 degrees) per frame; once AngleDiff of the two is below
+ * 0x100 (1.4 degrees), set mCooldown to 30 frames and go back to Wander
+ * (data_ov077_02127ce8). Returns 1. */
+int daPopoi_c::UpdateTurnAwayState() {
+    /* (short,short) view of AngleDiff (decl_common says int,int); the cast keeps
+       C linkage and the short call-site typing, which is byte-load-bearing. */
+    short tgt = mTargetAngleY;
+    ApproachLinear(mPrevAngleY, tgt, 0x500);
+    int diff = ((int (*)(short, short))AngleDiff)(mPrevAngleY, mTargetAngleY);
+    if (diff < 0x100) {
+        mCooldown = 0x1e;
+        ChangeState((daPopoi_StateRecord *)&data_ov077_02127ce8); /* Wander */
+    }
+    return 1;
+}
+
+/* Chase, ENTER handler (record data_ov077_02127d08): random duration of 170..233
+ * frames in mStateTimer, horizontal speed 6 units/frame (0x6000), turn rate zeroed,
+ * and file 0x40f's animation (data_ov077_02127c90). The store of 0x2000 (2.0) to
+ * mAnmModel.speed is overwritten by SetAnim's speed argument 0x1000, so the
+ * animation ends up at speed 1.0. Returns 1. */
+int daPopoi_c::EnterChaseState() {
+    mStateTimer =
+        (short)(((unsigned int)RandomIntInternal(&data_0209e650.value) >> 8 & 0x3f) + 0xaa);
+    mHorzSpeed = 0x6000;
+    mTurnRate = 0;
+    unk_41c = 0;
+    mAnmModel.speed = 0x2000;
+    mAnmModel.SetAnim((BCA_File *)((void *)((int *)&data_ov077_02127c90)[1]), 0, 0x1000, 0);
+    return 1;
+}
+
+/* Chase, UPDATE handler (record data_ov077_02127d08). Each frame:
+ *   - distance from the actor to its home position;
+ *   - the ahead probe firing -> TurnAway, return;
+ *   - against a wall -> position restored from mSavedPos;
+ *   - nearest daPly_c (if any): the target heading becomes the direction to them;
+ *   - the heading is stepped toward mTargetAngleY by mTurnRate, and mTurnRate is
+ *     itself stepped toward 0x600 (8.4 degrees) by 0x100 -- so the turn tightens
+ *     over the first few frames of a chase;
+ *   - the movement sound (daPopoi_SND_MOVE_LOOP) through mSoundHandle;
+ *   - mStateTimer below 100: the animation speed becomes 0x1000 / (5 - timer / 20),
+ *     which falls from 1.0 to 0.2 in five 20-frame bands (1/1, 1/2, 1/3, 1/4, 1/5);
+ *   - more than 1500 units (0x5dc000) from home, or the timer at 0, or the ahead
+ *     probe firing -> Pause (data_ov077_02127cf8).
+ * Always returns 1. */
+int daPopoi_c::UpdateChaseState() {
+    struct Vector3 pv;
+    struct Vector3 *pp;
+    int dist;
+    daPly_c *p;
+    unsigned short spd;
+
+    dist = Vec3_Dist(reinterpret_cast<const Vector3 *>(&mPosX),
+                     reinterpret_cast<const Vector3 *>(&mHomePosX));
+
+    if (IsBlockedAhead() != 0) {
+        ChangeState((daPopoi_StateRecord *)&data_ov077_02127d18); /* TurnAway */
+        return 1;
+    }
+
+    if (mWithMeshClsn.IsOnWall() != 0) {
+        mPosX = mSavedPosX;
+        mPosY = mSavedPosY;
+        mPosZ = mSavedPosZ;
+    }
+
+    p = ClosestPlayer();
+    if (p != 0) {
+        pp = &p->mPos;
+        pv.x = pp->x;
+        pv.y = pp->y;
+        pv.z = pp->z;
+        mTargetAngleY = Vec3_HorzAngle(reinterpret_cast<const Vector3 *>(&mPosX), &pv);
+    }
+
+    ApproachLinear(mPrevAngleY, mTargetAngleY, mTurnRate);
+    ApproachLinear(mTurnRate, 0x600, 0x100);
+
+    mSoundHandle = Sound::PlayLong(mSoundHandle, 3, daPopoi_SND_MOVE_LOOP, mCamSpacePos, 0);
+
+    spd = mStateTimer;
+    if (spd < 0x64) {
+        mAnmModel.speed = 0x1000 / (5 - spd / 20);
+    }
+
+    if (dist > 0x5dc000 || (unsigned short)mStateTimer == 0 || IsBlockedAhead() != 0)
+        ChangeState((daPopoi_StateRecord *)data_ov077_02127cf8); /* Pause */
+
+    return 1;
+}
+
+/* Grab, ENTER handler (record data_ov077_02127cd8): stop (horizontal speed 0),
+ * normal animation speed, and play file 0x40e's animation (data_ov077_02127ca0) with
+ * SetAnim flags 0x40000000 (every other state passes 0). Returns 1. */
+int daPopoi_c::EnterGrabState() {
+    mHorzSpeed = 0;
+    mAnmModel.speed = 0x1000;
+    mAnmModel.SetAnim((BCA_File *)(((void **)&data_ov077_02127ca0)[1]), 0x40000000, 0x1000, 0);
+    return 1;
+}
+
+/* Grab, UPDATE handler (record data_ov077_02127cd8). Older note, kept as found:
+ * "daTgz_c::Kill - recovered from vtable slot identity". That label does not fit:
+ * this body is at 0x02126640, past the 0x0212624c end of daTgz_c's range (see
+ * d_a_tgz.cpp), so it is daPopoi_c's.
+ * While mCaughtPlayer is set: re-seat the
+ * sensor (mdCcAcPos_c) at the (0, 0, 44 units) offset data_ov077_02127a5c; then,
+ * if the sensor's otherOwner names an actor, and that actor is the caught daPly_c, and
+ * the daPly_c is not Metal, not Mega, not mIsNoControl and has a negative
+ * GetHurtState(), launch them with func_ov002_020db674 (horizontal speed 0x28000 = 40
+ * units/frame, vertical speed 0x70000 = 112 units/frame, heading argument mAngleY +
+ * 0x8000; the callee stores that argument as the daPly_c's mPrevAngleY and the argument
+ * + 0x8000 as the daPly_c's mAngleY, so the daPly_c ends up facing this actor's heading,
+ * and puts the daPly_c in ST_HURT). If that call returns nonzero, mCaughtPlayer = 0 and
+ * daPopoi_SND_THROW_PLAYER plays at the actor's position.
+ * Whether or not anything was caught, once the animation has Finished the state goes
+ * to Pause (data_ov077_02127cf8). Returns 1. */
+int daPopoi_c::UpdateGrabState() {
+    Vector3 v;
+    daPly_c *a;
+    if (mCaughtPlayer != 0) {
+        v.x = data_ov077_02127a5c.x;
+        v.y = data_ov077_02127a5c.y;
+        v.z = data_ov077_02127a5c.z;
+        mdCcAcPos_c.SetPosRelativeToActor(v);
+        if (mdCcAcPos_c.otherOwner != 0) {
+            a = (daPly_c *)dActor_c::FindWithID(mdCcAcPos_c.otherOwner);
+            if (a != 0) {
+                if (a == mCaughtPlayer) {
+                    if (a->mIsMetal == 0) {
+                        if (a->mIsMega == 0) {
+                            if (!IsNoControl(a)) {
+                                if (a->GetHurtState() < 0) {
+                                    if (func_ov002_020db674(a, 0x28000, 0x70000,
+                                            (int)(short)(mAngleY + 0x8000)) != 0) {
+                                        mCaughtPlayer = 0;
+                                        func_02012694(daPopoi_SND_THROW_PLAYER, &mCamSpacePos);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    if (mAnmModel.Finished() != 0) {
+        ChangeState((daPopoi_StateRecord *)&data_ov077_02127cf8); /* Pause */
+    }
+    return 1;
+}
+
+/* Looks for a daPly_c to grab; called from Behavior while on the ground and not
+ * already in Grab. Re-seats the sensor (mdCcAcPos_c) at the (0, 0, 44 units) offset
+ * data_ov077_02127a5c, then returns without doing anything unless: the sensor's
+ * otherOwner is nonzero and names a live actor; that actor's actorID is PLAYER; it is
+ * not Metal and not Mega; mIsNoControl is zero; GetHurtState() is negative; and
+ * IsCollectingCap() is zero. If every test passes, mCaughtPlayer = that daPly_c and
+ * the Grab state (data_ov077_02127cd8) is installed. */
+void daPopoi_c::TryGrabPlayer() {
+    Vector3 v;
+    daPly_c *a;
+    v.x = data_ov077_02127a5c.x;
+    v.y = data_ov077_02127a5c.y;
+    v.z = data_ov077_02127a5c.z;
+    mdCcAcPos_c.SetPosRelativeToActor(v);
+    if (mdCcAcPos_c.otherOwner == 0) return;
+    a = (daPly_c *)dActor_c::FindWithID(mdCcAcPos_c.otherOwner);
+    if (a == 0) return;
+    if (!IsPlayerActor(a))
+        return;
+    if (a->mIsMetal == 1)
+        return;
+    if (a->mIsMega == 1)
+        return;
+    if (IsNoControl(a) == 1)
+        return;
+    if (a->GetHurtState() >= 0) return;
+    if (a->IsCollectingCap() != 0) return;
+    mCaughtPlayer = a;
+    ChangeState((daPopoi_StateRecord *)&data_ov077_02127cd8); /* Grab */
+}
+
+/* Probe ahead for a wall or a missing floor. Returns 1 if the way is blocked,
+ * and in that case also rolls the actor back to last frame's position (mSavedPos)
+ * and zeroes its horizontal speed (mHorzSpeed). Returns 0 when the path is clear.
+ *
+ * Two rays leave 40 units (0x28000) above the actor's position: a long level one
+ * 200 units (0xc8000) ahead, and a short one 44 units (0x2c000) ahead pitched
+ * down 0x3000 (67.5 degrees). "Ahead" is the +Z direction rotated by mAngleY.
+ * Blocked means "the level ray hit something, OR the pitched ray found no ground".
+ *
+ * Guarded by gCurrentSublevel (LEVEL_ID) == 0x2a (42), so the probe only casts in
+ * that level; in every other level it returns 0 without casting anything.
+ *
+ * NOTE on the two `end.x = sx; end.x = sx + ox;` pairs below: the dead first
+ * store is deliberate. mwccarm writes the base and then the sum, and folding
+ * them into one assignment changes the store sequence this function's ROM bytes
+ * record. Leave them. */
+int daPopoi_c::IsBlockedAhead() {
+    int y;
+
+    if (gCurrentSublevel == 0x2a) {
+        dBgCh_Lin ray1;
+        dBgCh_Lin ray2;
+        Vector3 start;
+        Vector3 end;
+        Vector3 dir;
+        Vector3 out;
+
+        start.x = 0;
+        start.y = 0;
+        start.z = 0;
+        end.x = 0;
+        end.y = 0;
+        end.z = 0;
+        dir.x = 0;
+        dir.y = 0;
+        dir.z = 0;
+        out.x = 0;
+        out.y = 0;
+        out.z = 0;
+
+        start.x = mPosX;
+        y = mPosY;
+        start.y = y;
+        start.z = mPosZ;
+        start.y = y + 0x28000;
+        dir.z = 0xc8000;
+        Matrix4x3_FromRotationY(&data_020a0e68, mAngleY);
+        MTX_MultVec43(&dir, &data_020a0e68, &out);
+        {
+            int sx = start.x;
+            int ox = out.x;
+            int sy = start.y;
+            int sz = start.z;
+            int oy;
+            int oz;
+            end.x = sx;
+            end.x = sx + ox;
+            oy = out.y;
+            oz = out.z;
+            end.y = sy;
+            end.y = sy + oy;
+            end.z = sz;
+            end.z = sz + oz;
+        }
+        ray1.SetObjAndLine(start, end, this);
+
+        start.x = mPosX;
+        y = mPosY;
+        start.y = y;
+        start.z = mPosZ;
+        start.y = y + 0x28000;
+        dir.x = 0;
+        dir.y = 0;
+        dir.z = 0x2c000;
+        Matrix4x3_FromRotationY(&data_020a0e68, mAngleY);
+        Matrix4x3_ApplyInPlaceToRotationX(&data_020a0e68, 0x3000);
+        MTX_MultVec43(&dir, &data_020a0e68, &out);
+        {
+            int sx = start.x;
+            int ox = out.x;
+            int sy = start.y;
+            int sz = start.z;
+            int oy;
+            int oz;
+            end.x = sx;
+            end.x = sx + ox;
+            oy = out.y;
+            oz = out.z;
+            end.y = sy;
+            end.y = sy + oy;
+            end.z = sz;
+            end.z = sz + oz;
+        }
+        ray2.SetObjAndLine(start, end, this);
+
+        if (ray1.DetectClsn() != 0 || ray2.DetectClsn() == 0) {
+            mPosX = mSavedPosX;
+            mPosY = mSavedPosY;
+            mPosZ = mSavedPosZ;
+            mHorzSpeed = 0;
+            return 1;
+        }
+    }
+    return 0;
+}
+
+/* D0 is the DELETING destructor: destroy through this class (dEnemyBase_c
+ * chain) then return the object to its heap via an inline operator delete.
+ * Both variants are emitted from the single inline destructor in
+ * daPopoi_c.h (class-form skill): D1 then D0 in ROM order, no leaf D2. */
+
+/* (no separate definition: the single ~daPopoi_c() below emits the D0 and
+ * D1 variants together; mwccarm orders the variant group itself.) */
+
+/* D1 is emitted from the inline destructor in daPopoi_c.h alongside D0
+ * (class-form skill); this marker at D1's ROM ordinal keeps the
+ * accounting naming it. Members are destroyed in reverse declaration
+ * order, then dEnemyBase_c::~dEnemyBase_c. */
+
+/* Static-init globals (was the handwritten __sinit_ov077_021275fc shard).
+ * Definition order is the retail initializer's construction order: the model
+ * handle, then the three animation handles, then the five state records in
+ * Wander, Pause, Chase, TurnAway, Grab order. */
+PopoiModelFile data_ov077_02127c88(ASSET_POPOI_BMD);
+PopoiAnimationFilePtr data_ov077_02127ca0(ASSET_POPOI_ATTACK_BCA);
+PopoiAnimationFilePtr data_ov077_02127c90(ASSET_POPOI_MOVE1_BCA);
+PopoiAnimationFilePtr data_ov077_02127c98(ASSET_POPOI_MOVE2_BCA);
+
+PopoiPMF data_ov077_02127ce8[2] = {
+    &daPopoi_c::EnterWanderState,
+    &daPopoi_c::UpdateWanderState,
+};
+
+PopoiPMF data_ov077_02127cf8[2] = {
+    &daPopoi_c::EnterPauseState,
+    &daPopoi_c::UpdatePauseState,
+};
+
+PopoiPMF data_ov077_02127d08[2] = {
+    &daPopoi_c::EnterChaseState,
+    &daPopoi_c::UpdateChaseState,
+};
+
+PopoiTurnAwayRec data_ov077_02127d18;
+
+PopoiPMF data_ov077_02127cd8[2] = {
+    &daPopoi_c::EnterGrabState,
+    &daPopoi_c::UpdateGrabState,
+};

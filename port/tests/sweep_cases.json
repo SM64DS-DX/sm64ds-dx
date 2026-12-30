@@ -1,0 +1,470 @@
+{
+ "_about": "The gameplay sweep's matrix (port/tests/sweep.py). Sublevels are the game's (port/game/app/core/settings/settings.cpp go_level_sublevel). Main courses are reached through their star select (SM64DS_STARSEL, the earlier stars marked collected with SM64DS_STARS so the select's first free plate is the mission); everything else by SM64DS_WARP. Frame numbers are batch frames (60 a second).",
+ "adventure": {
+  "players": [
+   1,
+   2,
+   3,
+   4
+  ],
+  "boot": {
+   "replay": "c2_to2700.inputs",
+   "save": "start.sav",
+   "go_at": 2750
+  },
+  "missions": 7,
+  "courses": [
+   {
+    "sub": 6,
+    "name": "Bob-omb Battlefield"
+   },
+   {
+    "sub": 7,
+    "name": "Whomp's Fortress"
+   },
+   {
+    "sub": 8,
+    "name": "Jolly Roger Bay"
+   },
+   {
+    "sub": 10,
+    "name": "Cool, Cool Mountain"
+   },
+   {
+    "sub": 12,
+    "name": "Big Boo's Haunt"
+   },
+   {
+    "sub": 13,
+    "name": "Hazy Maze Cave"
+   },
+   {
+    "sub": 14,
+    "name": "Lethal Lava Land"
+   },
+   {
+    "sub": 16,
+    "name": "Shifting Sand Land"
+   },
+   {
+    "sub": 18,
+    "name": "Dire, Dire Docks"
+   },
+   {
+    "sub": 19,
+    "name": "Snowman's Land"
+   },
+   {
+    "sub": 21,
+    "name": "Wet-Dry World"
+   },
+   {
+    "sub": 22,
+    "name": "Tall, Tall Mountain"
+   },
+   {
+    "sub": 24,
+    "name": "Tiny-Huge Island (tiny)"
+   },
+   {
+    "sub": 27,
+    "name": "Tick Tock Clock"
+   },
+   {
+    "sub": 28,
+    "name": "Rainbow Ride"
+   }
+  ],
+  "inner": [
+   {
+    "sub": 9,
+    "name": "Jolly Roger Bay: ship"
+   },
+   {
+    "sub": 11,
+    "name": "Cool, Cool Mountain: slide"
+   },
+   {
+    "sub": 15,
+    "name": "Lethal Lava Land: volcano"
+   },
+   {
+    "sub": 17,
+    "name": "Shifting Sand Land: pyramid"
+   },
+   {
+    "sub": 20,
+    "name": "Snowman's Land: igloo"
+   },
+   {
+    "sub": 23,
+    "name": "Tall, Tall Mountain: slide"
+   },
+   {
+    "sub": 25,
+    "name": "Tiny-Huge Island (huge)"
+   },
+   {
+    "sub": 26,
+    "name": "Tiny-Huge Island: inside"
+   }
+  ],
+  "secret": [
+   {
+    "sub": 29,
+    "name": "Princess's Secret Slide"
+   },
+   {
+    "sub": 30,
+    "name": "Secret Aquarium"
+   },
+   {
+    "sub": 31,
+    "name": "Sunshine tower (sublevel 31, the lobby sun's level)",
+    "probe": true
+   },
+   {
+    "sub": 32,
+    "name": "Vanish Cap Under the Moat"
+   },
+   {
+    "sub": 33,
+    "name": "Cavern of the Metal Cap"
+   },
+   {
+    "sub": 34,
+    "name": "Wing Mario Over the Rainbow"
+   },
+   {
+    "sub": 44,
+    "name": "Goomboss Battle"
+   },
+   {
+    "sub": 45,
+    "name": "Goomboss Battle: arena"
+   },
+   {
+    "sub": 46,
+    "name": "Big Boo Battle"
+   },
+   {
+    "sub": 47,
+    "name": "Big Boo Battle: arena"
+   },
+   {
+    "sub": 48,
+    "name": "Chief Chilly Challenge"
+   },
+   {
+    "sub": 49,
+    "name": "Chief Chilly Challenge: arena"
+   },
+   {
+    "sub": 35,
+    "name": "Bowser in the Dark World"
+   },
+   {
+    "sub": 36,
+    "name": "Bowser in the Dark World: fight"
+   },
+   {
+    "sub": 37,
+    "name": "Bowser in the Fire Sea"
+   },
+   {
+    "sub": 38,
+    "name": "Bowser in the Fire Sea: fight"
+   },
+   {
+    "sub": 39,
+    "name": "Bowser in the Sky"
+   },
+   {
+    "sub": 40,
+    "name": "Bowser in the Sky: fight"
+   },
+   {
+    "sub": 41,
+    "name": "sublevel 41 (not in Go to level)",
+    "probe": true
+   }
+  ],
+  "castle": [
+   {
+    "sub": 1,
+    "name": "Castle grounds"
+   },
+   {
+    "sub": 2,
+    "name": "Castle: main hall"
+   },
+   {
+    "sub": 4,
+    "name": "Castle: basement"
+   },
+   {
+    "sub": 5,
+    "name": "Castle: upper floors"
+   },
+   {
+    "sub": 3,
+    "name": "Castle: back courtyard"
+   },
+   {
+    "sub": 50,
+    "name": "Castle: Rec Room"
+   }
+  ],
+  "castle_subs": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   50
+  ]
+ },
+ "vs": {
+  "players": [
+   2,
+   3,
+   4
+  ],
+  "modes": [
+   "star",
+   "battle"
+  ],
+  "_courses": "the course select's order: the DS's four, then the port's extra courses (game_rt.cpp kVsExtraLevels); k presses of Right pick course k. sub: the level the match loads (checked against the position trace)",
+  "courses": [
+   {
+    "k": 0,
+    "name": "Castle Grounds",
+    "sub": 51
+   },
+   {
+    "k": 1,
+    "name": "Sunshine Isles",
+    "sub": 43
+   },
+   {
+    "k": 2,
+    "name": "Princess's Secret Slide",
+    "sub": 29
+   },
+   {
+    "k": 3,
+    "name": "Battle Fort",
+    "sub": 42
+   },
+   {
+    "k": 4,
+    "name": "Bob-omb Battlefield",
+    "sub": 6
+   },
+   {
+    "k": 5,
+    "name": "Castle Courtyard",
+    "sub": 3
+   },
+   {
+    "k": 6,
+    "name": "Whomp's Fortress",
+    "sub": 7
+   },
+   {
+    "k": 7,
+    "name": "Bowser's Arena",
+    "sub": 36
+   },
+   {
+    "k": 8,
+    "name": "Hazy Maze Cave",
+    "sub": 13
+   }
+  ]
+ },
+ "minigames": {
+  "_rows": "the minigame list's rows (sMiniGmRows, 0-35; SM64DS_MG_ROWS=1 lists them). Every row is started by SM64DS_MG under Touchless mode (Start pauses, the D-pad and A pick), played with the same mixed inputs, then quit from its pause or its end page",
+  "rows": 36
+ },
+ "assets": {
+  "_about": "files the new groups need, copied from these paths (under DSPorts) into the runner cache's sweep-assets folder before a run",
+  "hall_c2.inputs": "trailer/capture/env/c2.inputs",
+  "hall_start.sav": "trailer/capture/env/start.sav",
+  "user_2026-11-28_battle_wf.inputs": "test_replays/battle_wf_gpu_freeze_2026-11-28.inputs",
+  "user_2026-11-28_battle_wf.sav": "test_replays/battle_wf_gpu_freeze_2026-11-28.sav",
+  "user_2026-11-30_2143.inputs": "test_replays/user_2026-11-30_2143.inputs",
+  "user_2026-11-30_2143.sav": "test_replays/user_2026-11-30_2143.sav",
+  "user_2026-11-30_2217.inputs": "test_replays/user_2026-11-30_2217.inputs",
+  "user_2026-11-30_2217.sav": "test_replays/user_2026-11-30_2217.sav",
+  "user_2026-12-11_1701.inputs": "test_replays/user_2026-12-11_1701.inputs",
+  "user_2026-12-11_1701.sav": "test_replays/user_2026-12-11_1701.sav",
+  "user_2026-12-13_2150.inputs": "test_replays/user_2026-12-13_2150.inputs",
+  "user_2026-12-13_2150.sav": "test_replays/user_2026-12-13_2150.sav",
+  "user_2026-12-14_vs_white.inputs": "test_replays/user_2026-12-14_vs_white/session.inputs",
+  "user_2026-12-14_vs_white.sav": "test_replays/user_2026-12-14_vs_white/start.sav",
+  "user_2026-12-14_starsel_coop.inputs": "test_replays/user_2026-12-14_starsel_coop/session.inputs",
+  "user_2026-12-14_starsel_coop.sav": "test_replays/user_2026-12-14_starsel_coop/start.sav",
+  "user_1214_castle_head.inputs": "sweep/assets/user_1214_castle_head.inputs"
+ },
+ "assisted": {
+  "_about": "cases where the game state does the hard part (SM64DS_SPAWN a star on player one, SM64DS_FLAGS + SM64DS_GOTO into a cannon, SM64DS_COOP_ASK on the co-op start board, SM64DS_COOP_LIVES/_HURT): marked assisted in the report",
+  "star_players": [
+   1,
+   2
+  ],
+  "star_extra": [
+   {
+    "sub": 6,
+    "players": 4
+   },
+   {
+    "sub": 24,
+    "players": 3
+   }
+  ],
+  "cannon_sub": 6,
+  "hall_players": [
+   2,
+   3,
+   4
+  ]
+ },
+ "replays": {
+  "_about": "recorded sessions (the live window records build/last_run.inputs + .sav; kept copies in DSPorts/test_replays), replayed to their end with a fresh copy of their starting save; 'press' adds the route after the recording",
+  "cases": [
+   {
+    "name": "user-1128-battlewf",
+    "inputs": "user_2026-11-28_battle_wf.inputs",
+    "save": "user_2026-11-28_battle_wf.sav",
+    "title": "28 Nov: VS Battle on Whomp's Fortress (a GPU freeze, fixed)"
+   },
+   {
+    "name": "user-1130-2143",
+    "inputs": "user_2026-11-30_2143.inputs",
+    "save": "user_2026-11-30_2143.sav",
+    "title": "30 Nov 21:43"
+   },
+   {
+    "name": "user-1130-2217",
+    "inputs": "user_2026-11-30_2217.inputs",
+    "save": "user_2026-11-30_2217.sav",
+    "title": "30 Nov 22:17 (49,000 frames)"
+   },
+   {
+    "name": "user-1211-1701",
+    "inputs": "user_2026-12-11_1701.inputs",
+    "save": "user_2026-12-11_1701.sav",
+    "title": "11 Dec 17:01"
+   },
+   {
+    "name": "user-1213-2150",
+    "inputs": "user_2026-12-13_2150.inputs",
+    "save": "user_2026-12-13_2150.sav",
+    "title": "13 Dec 21:50"
+   },
+   {
+    "name": "user-1214-vswhite",
+    "inputs": "user_2026-12-14_vs_white.inputs",
+    "save": "user_2026-12-14_vs_white.sav",
+    "title": "14 Dec: adventure, quit, then VS (the white screen route)",
+    "frames": 15600,
+    "args": [
+     "--press",
+     "0x1@11320+4",
+     "--press",
+     "0x1@11365+4",
+     "--press",
+     "0x1@11410+4",
+     "--press",
+     "0x1@11455+4",
+     "--press",
+     "0x1@11500+4",
+     "--press",
+     "0x1@11545+4",
+     "--press",
+     "0x1@11590+4",
+     "--press",
+     "0x1@11635+4",
+     "--press",
+     "0x1@11680+4",
+     "--press",
+     "0x1@11725+4",
+     "--press",
+     "0x1@11770+4",
+     "--press",
+     "0x8@11850+4",
+     "--press",
+     "0x10@11960+4",
+     "--press",
+     "0x1@12000+4",
+     "--press",
+     "0x10@12900+4",
+     "--press",
+     "0x1@12940+4",
+     "--press",
+     "0x8@14200+4",
+     "--press",
+     "0x20@14700+4",
+     "--press",
+     "0x1@14760+4"
+    ],
+    "_args_about": "the route after the recording (test_replays/user_2026-12-14_vs_white/route.sh): finish the dialogue, Start, Right + A (Quit), Right + A (Save), Start at the title, Left + A (VS)"
+   }
+  ]
+ },
+ "fuzz": {
+  "_about": "random-input rounds: every player gets random keys from a small set (stick directions, A jump, B attack, camera) in 10-40 frame runs, from a fixed seed so a failure replays exactly",
+  "rounds": 16,
+  "seed": 1214,
+  "frames": 2400,
+  "places": [
+   6,
+   7,
+   8,
+   10,
+   12,
+   13,
+   14,
+   16,
+   18,
+   19,
+   21,
+   22,
+   24,
+   27,
+   28,
+   2,
+   4,
+   5,
+   35,
+   37,
+   39
+  ]
+ },
+ "coopgap": {
+  "_about": "co-op gaps from the wifi co-op mod's list: an enemy near player 2 while player 1 is far (DS off-screen sleep uses one camera); enemy is an actor id (200 KURIBO, a Goomba) and nth which of them (3: at 4255,738,1622 on Bob-omb Battlefield, far from the start)",
+  "sub": 6,
+  "enemy": 200,
+  "nth": 3,
+  "enemy_name": "Goomba", "woken": {"actor": 220, "nth": 3, "_about": "an iron ball (220 IRONBALL) rolling by the Goomba: kept asleep by the DS's one-camera rule (SM64DS_COOP_ONE_VIEW), moving with player 2's camera (892 units vs 0)"}
+ },
+ "coopspots": {
+  "_about": "co-op start spots: a course's main entrance keeps a 4-player list (entry 0 player 1's, 1-3 beside it; VS-only on the DS); co-op plans each player's place (coop.cpp coop_plan): a spot of player 1's within 450 of where player 1 lands and seen from the entry camera (80 across its line from everyone else, not in front of player 1, within 300 across), else a free place across player 1's line. Each place at 2, 3 and 4 players; cam: a fixed overview (SM64DS_CAM: camera x,y,z, looking at x,y,z, field of view) so the shots show the team's placement. arrive: places entered with the game's own camera, each team size, everyone dropping in with player 1 (justWoody's choice, B) -- one picture from arrival, never split while coming in, and coop.cpp's arrival check once landed: everyone 60+ apart, 95% in the picture, at most 25% covered, at most 10% under the HUD (justWoody, 2026-12-15)",
+  "players": [2, 3, 4],
+  "places": [
+   {"sub": 6, "cam": "-7431,1076,6773,-6416,0,5758,60"},
+   {"sub": 7, "cam": "2200,2650,4700,3100,1950,4700,60"},
+   {"sub": 8, "cam": "-7091,1800,-775,-6312,1100,-325,60"},
+   {"sub": 10, "cam": "-2500,3200,-2200,-1600,2500,-2200,60"},
+   {"sub": 1, "cam": "-1290,954,7525,-1290,254,6625,60"},
+   {"sub": 5, "cam": null}
+  ],
+  "arrive": [
+   {"sub": 6},
+   {"sub": 13},
+   {"sub": 10},
+   {"sub": 16}
+  ]
+ }
+}
