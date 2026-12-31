@@ -10,6 +10,11 @@ It's built on the [Super Mario 64 DS decompilation](https://github.com/tangosdev
 real game running as an app rather than an emulator, with a lot of new things added on top. You can play it
 exactly as it was on the DS, or turn on as much of the modern stuff as you like.
 
+<p align="center">
+  <a href="https://youtu.be/laqsxpXNtDM"><img src="docs/screenshots/trailer.jpg" alt="Watch the SM64DS DX trailer on YouTube" width="720"></a><br>
+  <b><a href="https://youtu.be/laqsxpXNtDM">Watch the trailer</a></b> (1 min 36 s, on YouTube)
+</p>
+
 > [!IMPORTANT]
 > **No Nintendo game data is included.** This repository and the app contain none of the game's data: no
 > graphics, models, music, sounds or text from the cartridge. To play, you need your own dump of the European
