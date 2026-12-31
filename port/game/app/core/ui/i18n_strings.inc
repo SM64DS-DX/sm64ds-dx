@@ -67,6 +67,18 @@
 {"Auto", "Auto", "Auto", "Auto", "Auto"},
 // settings help for "Lives and stars" (two lines of small text under the list)
 {"Where the life and star counters go. Auto: on the main screen, under the coins, in Single + map; on the touch screen otherwise.", "Emplacement des compteurs de vies et d'étoiles. Auto: sur l'écran principal, sous les pièces, en Un écran + carte; sinon sur l'écran tactile.", "Wo die Leben- und Sternzähler stehen. Auto: bei Einzeln + Karte auf dem Hauptbildschirm unter den Münzen, sonst auf dem Touchscreen.", "Dove vanno i contatori di vite e Stelle. Auto: sullo schermo principale, sotto le Monete, in Singolo + mappa; altrimenti sul touch screen.", "Dónde van los contadores de vidas y estrellas. Auto: en la pantalla principal, bajo las monedas, en Única + mapa; si no, en la táctil."},
+// settings row label [Display/map_still]
+{"Map", "Carte", "Karte", "Mappa", "Mapa"},
+// settings value of "Map" (right-aligned, short)
+{"Turns with the camera", "Suit la caméra", "Dreht sich mit", "Ruota con la visuale", "Gira con la cámara"},
+// settings value of "Map" (right-aligned, short)
+{"Stays still", "Fixe", "Steht still", "Fissa", "Fijo"},
+// settings help for "Map" (two lines of small text under the list)
+{"Turns with the camera: as on the DS. Stays still: north is always up, and your marker moves and turns on the map instead. In split screen the shared map always stays still.", "Suit la caméra: comme sur DS. Fixe: le nord reste en haut et c'est votre repère qui bouge et tourne sur la carte. En écran partagé, la carte commune est toujours fixe.", "Dreht sich mit: mit der Kamera, wie auf dem DS. Steht still: Norden ist immer oben, und deine Markierung bewegt und dreht sich auf der Karte. Im geteilten Bild steht die gemeinsame Karte immer still.", "Ruota con la visuale: come sul DS. Fissa: il nord è sempre in alto e il tuo segnalino si muove e gira sulla mappa. A schermo diviso la mappa comune è sempre fissa.", "Gira con la cámara: como en la DS. Fijo: el norte queda siempre arriba y tu marcador se mueve y gira sobre el mapa. En pantalla dividida, el mapa compartido siempre está fijo."},
+// settings row label [Display/mg_gap]
+{"Seamless minigames", "Mini-jeux d'un seul tenant", "Nahtlose Minispiele", "Minigiochi senza stacco", "Minijuegos sin cortes"},
+// settings help for "Seamless minigames" (two lines of small text under the list)
+{"Minigames played over both screens as one picture, the DS's space between the two filled in. Off: two separate screens, a little bigger.", "Les mini-jeux sur deux écrans en une seule image, l'espace qui les sépare sur DS étant comblé. Non: deux écrans distincts, un peu plus grands.", "Minispiele auf beiden Bildschirmen als ein Bild, der Abstand des DS dazwischen ausgefüllt. Aus: zwei getrennte Bildschirme, etwas größer.", "I minigiochi su due schermi in un'unica immagine, con lo spazio che li separa sul DS riempito. No: due schermi distinti, un po' più grandi.", "Los minijuegos de dos pantallas en una sola imagen, con el espacio que las separa en la DS relleno. No: dos pantallas distintas, algo más grandes."},
 // settings row label [Display/map_size]
 {"Corner map size", "Taille de la carte", "Eckkartengröße", "Dimensioni mappa", "Tamaño del minimapa"},
 // settings value of "Corner map size" (right-aligned, short)

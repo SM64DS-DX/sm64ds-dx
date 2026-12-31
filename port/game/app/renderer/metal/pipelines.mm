@@ -47,12 +47,19 @@
     pd.colorAttachments[0].pixelFormat = format;
     _pipe = [device newRenderPipelineStateWithDescriptor:pd error:&err];
     if (!_pipe) { NSLog(@"pipeline: %@", err); return nil; }
+    pd.fragmentFunction = [lib newFunctionWithName:@"mg_gap_fs"];   // (the room between a minigame's screens: mg_gap.mm)
+    _gap_pipe = [device newRenderPipelineStateWithDescriptor:pd error:&err];
+    if (!_gap_pipe) NSLog(@"mg_gap pipeline: %@", err);
+    pd.fragmentFunction = [lib newFunctionWithName:@"quad_fs"];
     pd.colorAttachments[0].blendingEnabled = YES;
     pd.colorAttachments[0].sourceRGBBlendFactor = MTLBlendFactorSourceAlpha;
     pd.colorAttachments[0].destinationRGBBlendFactor = MTLBlendFactorOneMinusSourceAlpha;
     pd.colorAttachments[0].sourceAlphaBlendFactor = MTLBlendFactorOne;
     pd.colorAttachments[0].destinationAlphaBlendFactor = MTLBlendFactorOneMinusSourceAlpha;
     _blend = [device newRenderPipelineStateWithDescriptor:pd error:&err];
+    pd.colorAttachments[0].sourceRGBBlendFactor = MTLBlendFactorOne;
+    _blend_pm = [device newRenderPipelineStateWithDescriptor:pd error:&err];   // (premultiplied: mg_gap.mm)
+    pd.colorAttachments[0].sourceRGBBlendFactor = MTLBlendFactorSourceAlpha;
     if (!_blend) { NSLog(@"pipeline: %@", err); return nil; }
     {   // the 2D composed layer by layer (compose2D): its two pictures -- the backdrop (no blending), each layer over
         // what is beneath it (premultiplied over: the GPU's blending), the picture layer's smooth sky

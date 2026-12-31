@@ -342,6 +342,17 @@ void load_table() {   // (under g_table.m)
         }
         g_table.figures.push_back(std::move(fg));
     }
+    // (the shell games draw each shell on both screens, by both engines: its other one's figure, where the table has none)
+    for (size_t i = 0, n = g_table.figures.size(); i < n; ++i) {
+        const Figure &F = g_table.figures[i];
+        if (F.scene != 0x176 && F.scene != 0x177) continue;
+        bool has = false;
+        for (size_t k = 0; k < n; ++k) has = has || (g_table.figures[k].scene == F.scene && g_table.figures[k].model == F.model && g_table.figures[k].engine != F.engine);
+        if (has) continue;
+        Figure other = F;
+        other.engine = 1 - F.engine;
+        g_table.figures.push_back(std::move(other));
+    }
     std::fprintf(stderr, "sm64ds: minigame models: %zu figures (%s)\n", g_table.figures.size(), path.c_str());
 }
 

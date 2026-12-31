@@ -10,6 +10,7 @@
 #include "runtime.h"
 #include "ntr/mmio.h"   // (OAM_MORE, OAM_N: the port's sprites past 128)
 #include "minigames.h"
+#include "mg_gap.h"
 #include "camera.h"   // (the camera chain and the host's sticks, read-only: rt/camera.cpp)
 #include "coop.h"     // (the window wipe the screen shows: rt::g_wipe_interp, rt::wipe_lines)
 
@@ -159,6 +160,7 @@ extern "C" void sm64ds_obj_group(int eng, int n, int px, int py, int rx, int ry,
 extern "C" void sm64ds_obj_group_reset(int engines) {
     for (int e = 0; e < 2; ++e)
         if (engines >> e & 1) std::memset(g_obj_group_build[e], 0, sizeof g_obj_group_build[e]);
+    rt::mg_gap_reset(engines);
 }
 // The port's sprites past the DS's 128 a screen (ntr::OAM_N): each buffer's count as OAM::Flush leaves it (the frame
 // built), and OAM::Load's copy of entries 128 on to the hardware past its OAM (ntr::OAM_MORE), the rest of those hidden
@@ -167,6 +169,7 @@ extern "C" int data_0209e664, data_0209e670;            // (... how many are in 
 static int g_oam_flushed[2];
 extern "C" void sm64ds_obj_group_flush(void) {
     std::memcpy(g_obj_group, g_obj_group_build, sizeof g_obj_group);
+    rt::mg_gap_flush();
     g_oam_flushed[0] = data_0209e664;
     g_oam_flushed[1] = data_0209e670;
 }
@@ -936,6 +939,13 @@ static void mg_pad(uint32_t &keys, int32_t &tx, int32_t &ty, uint32_t &down) {
 namespace rt {
 const uint64_t &g_mg_press_at = ::g_mg_press_at;
 const uint32_t (&g_obj_group)[2][128][2] = ::g_obj_group;
+int mg_kind(uint16_t scene) { return ::mg_kind(scene); }
+void obj_group_take(int eng, int n, uint32_t *g) {
+    g[0] = g[1] = 0;
+    if (n < 0 || n >= 128) return;
+    std::memcpy(g, g_obj_group_build[eng][n], sizeof g_obj_group_build[eng][n]);
+    std::memset(g_obj_group_build[eng][n], 0, sizeof g_obj_group_build[eng][n]);
+}
 void mg_debug_step() { ::mg_debug_step(); }
 void mg_pad(uint32_t &keys, int32_t &tx, int32_t &ty, uint32_t &down) { ::mg_pad(keys, tx, ty, down); }
 }

@@ -141,7 +141,8 @@ C2DOut c2d_layer_fs(float4 pos : SV_Position) {
             const uint l = llay.Load(int4(px, int(k), 0));
             over = (l & 0x40008000u) == 0x40008000u && slot_rank(k, l) > r;
         }
-        if (!over) fx = 0;
+        // (flags 32: over another picture, that a blend is with: a minigame's gap)
+        if (!over && ((c.flags & 32) == 0 || ((fx >> 10) & 3) != 1)) fx = 0;
     }
 #ifdef C2D_FX
     const Fx2Use fu = fx2_use(min(c.slot, 8u), px);   // (the effects: the art in its look, before the game's blend or fade)

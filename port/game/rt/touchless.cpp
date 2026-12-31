@@ -302,6 +302,7 @@ int sm64ds_pause_nav(unsigned char *sel, int count, int state, int next, int wai
 // it (co-op: on the left edge, a part's), the next the DS's TOUCH TO SELECT at the whole window's size; unpaused, the
 // first part's picture still had the pause's panel in it. The host keeps the last picture it showed instead. Two
 // frames at most in a row, so a pause that never brings its page (no touchless page for it) still shows
+extern "C" int sm64ds_mg_turns_edge();   // (mg_gap_games.cpp: Mario's 3D minigames, as their pause opens or shuts)
 EXPORT("game_hold_frame") uint32_t game_hold_frame(void) {
     static uint64_t at = ~0ull, edge;
     static uint32_t res;
@@ -318,6 +319,7 @@ EXPORT("game_hold_frame") uint32_t game_hold_frame(void) {
         else h = was_tl && g_frames - edge <= 1;   // (the panel lingered a frame: co-op the first, alone the second)
     }
     if (gGamePaused) was_tl = tl_up;
+    if (sm64ds_mg_turns_edge()) h = true;
     {   // the game-over prompt's first frame: its buttons not on the touch screen yet
         static uint64_t over_seen;
         if (g_tl_over_frame != over_seen) {

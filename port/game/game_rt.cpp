@@ -55,6 +55,7 @@ extern "C" uint8_t gLocalPlayerId;
 #include "rt/runtime.h"   // (EXPORT, and the read-only views below)
 #include "rt/text.h"      // (TextStrip, g_text: the running text, rt/text.cpp)
 #include "rt/rumble_fx.h" // (rumble and the effects: rt/rumble_fx.cpp)
+#include "rt/mg_gap.h"
 #include "rt/minigames.h" // (the minigames' handling: rt/minigames.cpp)
 #include "rt/vs_course.h" // (VS on an adventure map: rt/vs_course.cpp)
 #include "rt/native.h"    // (native 60/120's state, read-only: rt/native.cpp)
@@ -80,6 +81,7 @@ using rt::cam_player_in_cannon; using rt::cam_player_looking;
 // (declared here for present)
 extern "C" int NumStars(void);
 extern unsigned char gMeterShownHealth[];   // (dMeter_c: the POWER meter's wedges shown)
+extern "C" void sm64ds_mg_jump_clear(int now);   // (mg_gap_games.cpp)
 extern "C" int sm64ds_wipe_armed(void);
 extern volatile uint32_t data_0209f60c;   // (the table built last: the one shown -- the port has no HBlank to latch one)
 extern "C" int sm64ds_battle_shield(int k);
@@ -620,6 +622,7 @@ EXPORT("game_frame") uint32_t game_frame() {
         }
     }
     mg_debug_step();   // Debug -> Minigames
+    rt::mg_gap_step();   // (the space between the screens of a minigame played over both)
     // SM64DS_MG="row@frame" (scripted test runs): with the minigame menu up (SM64DS_SCENE=5@...), start its row
     // 0-35 (sMiniGmRows) as a tap on its picture does; every minigame unlocked first. SM64DS_MG_ROWS: list them
     if (const char *mg = std::getenv("SM64DS_MG")) {   // (every minigame unlocked: sm64ds_mg_all_unlocked)
@@ -669,6 +672,9 @@ EXPORT("game_frame") uint32_t game_frame() {
             warped_at = g_frames;
         }
     }
+    // SM64DS_MG_JUMP_CLEAR=F (scripted test runs): at game frame F the first of Mario's Jump games has its stage cleared
+    // (dScMgJump_c::BeginFinal, as the last Goomba stomped) -- the climb out of it and the next stage's start
+    if (const char *jc = std::getenv("SM64DS_MG_JUMP_CLEAR"); jc && gMgScene) sm64ds_mg_jump_clear(g_frames >= (uint64_t)std::atoll(jc));
     // SM64DS_MG_LEVEL=N (scripted test runs): the minigame running plays from level N (1 the first) -- its level
     // counter (dScMgBase_c::mLevel, 0 the first) raised to N - 1 whenever it is below (a miss puts it back to 0)
     if (const char *ml = std::getenv("SM64DS_MG_LEVEL")) {
@@ -1400,6 +1406,27 @@ EXPORT("game_vs_view") uint32_t game_vs_view(uint32_t k) {
     std::memcpy(data_0209e674, oam_a, sizeof oam_a);
     std::memcpy(data_0209ea74, oam_b, sizeof oam_b);
     return hp;
+}
+
+// ---- Mario's 3D minigames: both screens every step ----------------------------------------------
+// They draw their two screens in turn, a frame each (the DS has one 3D engine), so each moves every second frame -- seen side
+// by side at one moment (Interface -> Seamless minigames) the sky stood still and then went twice as far. Before the step's own
+// refresh (the host's game_step), one more that only draws, as another player's picture is made (game_vs_view): the other
+// screen, of the same moment. The 3D is shown a frame after it is drawn: this refresh shows the last step's first drawing and
+// the step's own its second. The game's turns go on by themselves (two a step). The picture drawn last, or 0 (none now)
+extern "C" int sm64ds_two_turns();   // (mg_gap_games.cpp: such a game on, in play)
+EXPORT("game_mg_turn") uint32_t game_mg_turn() {
+    if (!g_cur || !sm64ds_two_turns()) return 0;
+    extern int data_0209d514;
+    const int vblanks = data_0209d514;
+    g_view_pass = g_sub_refresh = true;
+    run_subframe_hardware();
+    g_sub_refresh = false;
+    g_next = g_cur;
+    game_rt_host_loop();
+    g_view_pass = false;
+    data_0209d514 = vblanks;
+    return sm64ds_two_turns() ? game_present_hires() : 0;
 }
 
 // Headless bring-up: run n frames (wasmtime --invoke game_run <module> n).

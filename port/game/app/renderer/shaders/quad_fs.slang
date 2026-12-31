@@ -231,6 +231,10 @@ float4 quad_fs_body(VOut i) {
     if ((q.tiles & 1) != 0 && inside) {   // the composed 2D (the corner map: see-through where only its backdrop is)
         const float4 c3 = q.textured == 3 ? hi3d2(i.uv - q.tall.zw, uv2) : float4(0);
         const float4 r = composed(uv2, c3);
+        if ((q.tiles & 131072) != 0) {   // (premultiplied, what only adds light too: a minigame's gap, mg_gap.mm)
+            if (max(max(r.r, r.g), max(r.b, r.a)) <= 0.002) discard;
+            return r;
+        }
         if (r.a <= 0.002) discard;
         return float4(r.rgb / r.a, r.a);
     }
@@ -281,6 +285,7 @@ float4 quad_fs_body(VOut i) {
     }
     if (q.textured == 4) {   // the menu panel: premultiplied, filtered
         const float4 m = tex.Sample(s_linear, i.uv);
+        if ((q.tiles & 65536) != 0) return float4(min(m.rgb, float3(1.0)), m.a);   // (the 3D between a minigame's screens: mg_gap.mm)
         float4 o = float4(m.a > 0 ? m.rgb / m.a : m.rgb, m.a) * q.color;
         // (q.tiles 1024: the minigame cursor's halo under a window wipe -- only inside its shape, as what it is round;
         //  q.box its screen's place: x, y, a DS pixel's window pixels; ui.mm drawPointer)
@@ -393,6 +398,7 @@ float4 quad_fs(VOut i) : SV_Target {
         if ((q.tiles & 1) == 0 && (ld(zone, int3(uint2(clamp(i.uv * float2(256, 192), float2(0), float2(255, 191))), 0)).r & 0x80) != 0) c.a = 0;
         const float e = min(min(i.uv.x, 1 - i.uv.x), min(i.uv.y, 1 - i.uv.y));
         c.a *= q.color.a * ((q.tiles & 16) != 0 ? 1.0 : smoothstep(0.0, 0.04, e));
+        if ((q.tiles & 131073) == 131072) c.rgb *= c.a;
     } else if (q.textured == 1 || q.textured == 3) {
         c.a = q.color.a;   // a screen: see-through as its quad says
     }

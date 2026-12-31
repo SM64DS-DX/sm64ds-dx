@@ -19,6 +19,7 @@
 #include "text.h"
 #include "rumble_fx.h"
 #include "minigames.h"
+#include "mg_gap.h"
 #include "native.h"
 #include "hud.h"
 #include "touchless.h"
@@ -227,6 +228,10 @@ struct HiresPresent {
                                                 // pixels), 1 stretched / 0 none -- from the fork's tips (108, 34) and (148, 34)
     uint32_t title_start;                       // Touchless: the title waits for a start -- the opening star or the logo (TOUCH TO
                                                 // START), nothing to pick: any main button or a click anywhere will do (core/session/input)
+    uint32_t mg_gap;                            // a minigame over both screens: the DS rows of its field between them
+                                                // (rt/mg_gap.cpp; its picture game_mg_gap_view), 0 none or the setting off
+    uint32_t mg_gap_open[2];                    // ... while the window wipe opens or shuts: how much of it shows, from DS column to
+                                                // column (x | end << 16; the same: none), at the top screen's edge and at the touch screen's
 };
 static_assert(sizeof(HiresTri) == 192, "HiresTri layout");
 
@@ -413,6 +418,7 @@ static int msg_sprites_hide(bool in_box, MsgHid *hid, int max) {
 static void msg_sprites_back(const MsgHid *hid, int n) {
     for (int i = n - 1; i >= 0; --i) hid[i].e[0] = hid[i].a0;
 }
+static uint32_t scene_id();   // (below)
 EXPORT("game_present_hires") uint32_t game_present_hires() {
     // Each picture's 2D in its own buffers: player 1's here (VS's other players show player 1's: bit 22); a co-op part's
     // leader, who composes their own HUD (coop_own_hud), in theirs -- kept until the host builds that picture, which may
@@ -457,7 +463,8 @@ EXPORT("game_present_hires") uint32_t game_present_hires() {
     // (native 60/120 only: elsewhere 30 full frames a second have the time, and a cave's 2D blended over a
     // soft 3D edge came out up to 3 levels apart) -- and VS as one game (split screen, at the DS's rate): its HUD is
     // the host's, the time 4 players' pictures take wants the 3-4 ms (4 players: 17 fps, the main thread full)
-    const bool sky3d = (g_native_on || g_cam_n > 1) && g_meter_frame_seen() && !sw3d_always;
+    // (and Mario's Jump minigames' other screen, game_mg_turn: their sky too is 3D, over all of it)
+    const bool sky3d = (((g_native_on || g_cam_n > 1) && g_meter_frame_seen()) || (g_view_pass && (scene_id() == 0x174 || scene_id() == 0x175))) && !sw3d_always;
     if (!reuse2d && !no_sw3d) {
         if (sky3d) { for (auto &row : l3.px) for (auto &p : row) p = 0xFF000000u; }
         else render_3d_layer(l3);
@@ -1139,6 +1146,8 @@ EXPORT("game_present_hires") uint32_t game_present_hires() {
     out.mg_box = g_mg_box;
     out.mg_press = g_mg_press_at + 1 >= g_frames ? g_mg_press : 0;
     std::memcpy(out.obj_group, g_obj_group, sizeof out.obj_group);
+    out.mg_gap = static_cast<uint32_t>(sm64ds_gap_rows);
+    for (int k = 0; k < 2; ++k) out.mg_gap_open[k] = rt::mg_gap_open(k != 0);
     mg_trace(out);
     out.mg_line = g_mg_line;
     out.title_start = g_title_start ? 1u : 0u;
@@ -1209,6 +1218,78 @@ static void own_2d_present(Own2D &m, HiresPresent &mo) {
     mo.sublevel = static_cast<uint32_t>(static_cast<int32_t>(gCurrentSublevel));
     mo.menu_screen = -1;
     mo.sprite_ovr_screen = a_on_top ? 1 : 0;
+}
+// The space between the two screens of a minigame played over both (rt/mg_gap.cpp), two pictures: field 0, its rows (the
+// first ones of the touch screen's picture) -- every sprite there, and the backgrounds in a game that has its own there
+// (mg_gap 1; 3 the same, the top screen's its picture; 2: none, the sprites alone); field 1, the two screens' scenery as they show it, no sprites, for the others:
+// the host carries it on into the space. 0: none now
+extern "C" int sm64ds_gap_field(int on);   // (mg_gap_games.cpp: each game's scenery made whole there, and put back)
+extern "C" int sm64ds_gap_scenery(int on);
+extern "C" uint32_t sm64ds_gap_drawn();
+extern "C" int sm64ds_gap_city(int on);
+static uint32_t scene_id() { return gCurrentScene ? *reinterpret_cast<const uint16_t *>(static_cast<const uint8_t *>(gCurrentScene) + 0xc) : 0; }
+static void gap_dump(const char *what, const Own2D &m) {   // debugging, SM64DS_GAP_DUMP="folder/name": both engines' pictures
+    static const char *d = std::getenv("SM64DS_GAP_DUMP");
+    if (!d || g_frames % 200) return;
+    for (int e = 0; e < 2; ++e) {
+        char path[512];
+        std::snprintf(path, sizeof path, "%s_%05u_%s%s.bmp", d, static_cast<unsigned>(g_frames), what, e ? "B" : "A");
+        ntr::ppu_write_bmp(path, e ? m.b : m.a);
+    }
+}
+EXPORT("game_mg_gap_view") uint32_t game_mg_gap_view(uint32_t field) {   // (0 its sprites, 1 the scenery it carries on, 2 the sprites taken)
+    if (field == 2) { rt::mg_gap_taken(); return 0; }
+    if (!sm64ds_gap_rows) return 0;
+    static Own2D *m[2] = {};
+    static HiresPresent mo[2];
+    static uint32_t group[2][128][2];
+    const int k = field ? 1 : 0;
+    if (!m[k]) m[k] = static_cast<Own2D *>(std::calloc(1, sizeof(Own2D)));
+    const uint32_t da = reg32(0x04000000), db = reg32(0x04001000);
+    const uint16_t ba = reg16(0x04000050), bb = reg16(0x04001050);
+    int own = 0, city = -1;
+    if (field) {   // (no sprites, no 3D)
+        own = sm64ds_gap_scenery(1);
+        city = sm64ds_gap_city(1);
+        reg32(0x04000000) = da & ~(0x1000u | (da & 8 ? 0x108u : 0u));
+        reg32(0x04001000) = db & ~0x1000u;
+        for (const uint32_t a : {0x04000000u, 0x04001000u}) reg32(a) = reg32(a) & ~sm64ds_gap_drawn();
+        if (wipe_lines()) for (const uint32_t a : {0x04000000u, 0x04001000u}) reg32(a) = reg32(a) & ~0xE000u;   // (all of it: mg_gap_open)
+    } else {
+        rt::mg_gap_load(group);
+        own = sm64ds_gap_field(1);
+        const uint32_t drawn = sm64ds_gap_drawn();
+        // (the scenery it lies over is another picture: what is blended with a background is, here, with the backdrop)
+        if (!own) for (const uint32_t a : {0x04000050u, 0x04001050u}) reg16(a) = static_cast<uint16_t>(reg16(a) | 0x2000);
+        if (!own) for (const uint32_t a : {0x04000000u, 0x04001000u}) reg32(a) = reg32(a) & ~(drawn == 0x100u && scene_id() != 0x178 && a != 0x04000000u ? 0xE00u : 0xF00u);   // (Slides' ropes)
+        else if (da & 8) reg32(0x04000000) = reg32(0x04000000) & ~0x108u;   // (its 3D goes there by itself: mg_gap.mm gap3D)
+        if (own) reg32(0x04000000) = reg32(0x04000000) & ~drawn;
+    }
+    own_2d_draw(*m[k]);
+    if (field) {
+        sm64ds_gap_scenery(0);
+        sm64ds_gap_city(0);
+        reg32(0x04000000) = da;
+        reg32(0x04001000) = db;
+    } else {
+        sm64ds_gap_field(0);
+        reg16(0x04000050) = ba;
+        reg16(0x04001050) = bb;
+        reg32(0x04000000) = da;
+        reg32(0x04001000) = db;
+    }
+    own_2d_present(*m[k], mo[k]);
+    if (!field) {
+        rt::mg_gap_restore();
+        std::memcpy(mo[k].obj_group, group, sizeof mo[k].obj_group);
+    }
+    mo[k].mg_gap = field ? (own ? 4 : 2) : own == 1 ? 1 : own ? 3 : 2;   // (4: Pinball's board, the space's own rows in it)
+    if (city >= 0) mo[k].mg_gap = 5u | static_cast<uint32_t>(city) << 8;   // (5: the city's top screen, taken 16 rows on)
+    if (sm64ds_gx_d3d_on()) mo[k].alt_screen = reg16(0x04000304) & 0x8000 ? 0u : 1u;   // (the 3D games: only this turn's screen is there)
+    mo[k].scene = scene_id();
+    mo[k].mg = g_mg_present & 0xFFu;   // (the game's number: its own art and its 3D figures)
+    gap_dump(field ? "field" : "", *m[k]);
+    return static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&mo[k]));
 }
 // Co-op's message drawn on its own over the split window (coop.cpp coop_msg_overlay): its picture alone --
 // engine A's message layer (BG3, inside the box's window) and the box's own sprites (the next-page arrow, a choice's

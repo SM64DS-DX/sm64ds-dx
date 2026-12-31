@@ -64,6 +64,8 @@ int game_call_coop_bubble_colour(struct w2c_game *inst, uint32_t *asked) { GUARD
 int game_call_coop_hud_view(struct w2c_game *inst, uint32_t *present) { GUARDED(*present = w2c_game_game_coop_hud_view(inst)); }
 int game_call_coop_hud_taken(struct w2c_game *inst) { GUARDED(w2c_game_game_coop_hud_taken(inst)); }
 int game_call_coop_msg_line(struct w2c_game *inst, uint32_t *line) { GUARDED(*line = w2c_game_game_coop_msg_line(inst)); }
+int game_call_mg_turn(struct w2c_game *inst, uint32_t *present) { GUARDED(*present = w2c_game_game_mg_turn(inst)); }
+int game_call_mg_gap_view(struct w2c_game *inst, uint32_t field, uint32_t *present) { GUARDED(*present = w2c_game_game_mg_gap_view(inst, field)); }
 int game_call_coop_msg_view(struct w2c_game *inst, uint32_t *present) { GUARDED(*present = w2c_game_game_coop_msg_view(inst)); }
 int game_call_battle(struct w2c_game *inst, uint32_t k, uint32_t *b) { GUARDED(*b = w2c_game_game_battle(inst, k)); }
 int game_call_battle_view(struct w2c_game *inst, uint32_t *v) { GUARDED(*v = w2c_game_game_battle_view(inst)); }

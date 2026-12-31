@@ -47,7 +47,7 @@ struct Recorder {
     FenceRecipe &R;
     const Basis &g;
     struct Hash { size_t operator()(const FenceCorner &c) const {
-        uint32_t w[10];
+        uint32_t w[sizeof c / 4];
         std::memcpy(w, &c, sizeof w);
         uint64_t h = 1469598103934665603ull;
         for (uint32_t x : w) { h ^= x; h *= 1099511628211ull; }

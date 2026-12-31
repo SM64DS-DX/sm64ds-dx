@@ -1157,13 +1157,24 @@ void render_tris(const std::vector<GxTriangle> &tris, Framebuffer &fb) {
     for (int y = 0; y < SCREEN_H; ++y)
         for (int x = 0; x < SCREEN_W; ++x) { depth[y][x] = 1e30f; trans_id[y][x] = 0xFF; }
 
+    // Shadow volumes (polygon mode 3). One of polygon ID 0 is a mask: nothing of it is drawn, it marks the pixels where
+    // it is *behind* what is there (the volume's far side, under the ground). The shadow polygons after it then draw only
+    // where marked and in front, and never on a pixel of their own ID (a player is not in their own shadow). A mask that
+    // follows anything else starts afresh: a mark counts only for its own group's number.
+    static uint8_t solid_id[SCREEN_H][SCREEN_W];     // the opaque polygon there (0xFF none)
+    static uint16_t marked[SCREEN_H][SCREEN_W];      // the mask group that marked it (0 none)
+    std::memset(solid_id, 0xFF, sizeof solid_id);
+    std::memset(marked, 0, sizeof marked);
+    uint16_t group = 1;                              // (a shadow with no mask before it draws nothing)
+    bool was_mask = false;
+
     // The hardware renders opaque polygons first and translucent ones after
     // (polygon alpha below 31, or an A3I5 / A5I3 texture), whatever order they
     // were sent in; translucent polygons leave depth alone, so drawn in send
     // order the moat's water was painted over by the opaque ground sent after it.
     auto translucent = [](const GxTriangle &t) {
         const unsigned fmt = (t.teximage >> 26) & 7;
-        return ((t.polyattr >> 16) & 31) < 31 || (t.tex && (fmt == 1 || fmt == 6));
+        return ((t.polyattr >> 16) & 31) < 31 || ((t.polyattr >> 4) & 3) == 3 || (t.tex && (fmt == 1 || fmt == 6));
     };
     std::vector<const GxTriangle *> order;
     order.reserve(tris.size());
@@ -1174,6 +1185,10 @@ void render_tris(const std::vector<GxTriangle> &tris, Framebuffer &fb) {
     for (const GxTriangle *tp : order) {
         const GxTriangle &t = *tp;
         if (only && static_cast<long>((t.polyattr >> 24) & 63) != std::strtol(only, nullptr, 0)) continue;
+        const uint8_t id = static_cast<uint8_t>((t.polyattr >> 24) & 63);
+        const bool shadow = ((t.polyattr >> 4) & 3) == 3, mask = shadow && id == 0;
+        if (mask && !was_mask) ++group;
+        was_mask = mask;
         if (((t.polyattr >> 16) & 31) == 0) continue;   // alpha 0: wireframe, not filled
         const GxVertex &a = t.v[0], &b = t.v[1], &c = t.v[2];
         const float area = (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
@@ -1208,7 +1223,12 @@ void render_tris(const std::vector<GxTriangle> &tris, Framebuffer &fb) {
                     continue;
                 const float l0 = w1, l1 = w2, l2 = w0;   // barycentric for a, b, c
                 const float z = l0 * a.z + l1 * b.z + l2 * c.z;
+                if (mask) {
+                    if (z >= depth[y][x]) marked[y][x] = group;
+                    continue;
+                }
                 if (z >= depth[y][x]) continue;
+                if (shadow && (marked[y][x] != group || solid_id[y][x] == id)) continue;
                 // Depth is written only after the texel passes the alpha test
                 // below -- a transparent texel must not occlude what is behind it.
                 // Texture first; the vertex colour modulates it. Texture
@@ -1259,11 +1279,11 @@ void render_tris(const std::vector<GxTriangle> &tris, Framebuffer &fb) {
                 const uint32_t pa = (t.polyattr >> 16) & 31;
                 const uint32_t src = (ch(16) << 16) | (ch(8) << 8) | ch(0);
                 const float alpha = (pa / 31.0f) * (((texel >> 24) & 0xFF) / 255.0f);
-                if (alpha >= 0.999f) {
+                if (alpha >= 0.999f && !shadow) {
                     depth[y][x] = z;
+                    solid_id[y][x] = id;
                     fb.px[y][x] = 0xFF000000u | src;
                 } else {
-                    const uint8_t id = static_cast<uint8_t>((t.polyattr >> 24) & 63);
                     if (trans_id[y][x] == id) continue;
                     trans_id[y][x] = id;
                     const uint32_t dst = fb.px[y][x];

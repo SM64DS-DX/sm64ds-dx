@@ -45,6 +45,8 @@ int game_call_coop_switch(struct w2c_game *inst, uint32_t k);   // ... player k'
 int game_call_coop_answer(struct w2c_game *inst, uint32_t packed);   // ... the adventure's start answered: bits 0-2 players (1 solo), 8+4k each one's character; bit 31 keep the team as is
 int game_call_coop_groups(struct w2c_game *inst, uint32_t split_all, uint32_t *groups);   // ... each player's group's leader, 2 bits each (a part a group)
 int game_call_coop_hud_left(struct w2c_game *inst, uint32_t mask);   // ... the moving split line: which leaders' HUDs go to the left corner
+int game_call_mg_turn(struct w2c_game *inst, uint32_t *present);   // Mario's 3D minigames: the other screen drawn too, before a step (0: none now)
+int game_call_mg_gap_view(struct w2c_game *inst, uint32_t field, uint32_t *present);   // a minigame over both screens: what is between them (field: the screens' scenery alone), 0 none
 int game_call_coop_msg_view(struct w2c_game *inst, uint32_t *present);   // co-op: a team message's own picture (its box alone), 0 none
 int game_call_coop_bubble_colour(struct w2c_game *inst, uint32_t *asked);   // co-op: in a bubble, L / R for a Yoshi colour: bits 0-3 next, 4-7 previous, 8-11 whose L / R do that
 int game_call_coop_hud_view(struct w2c_game *inst, uint32_t *present);   // co-op, split: the counters' own picture (kCoopHudCell), 0 none

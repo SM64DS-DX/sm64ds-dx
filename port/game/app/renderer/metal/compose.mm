@@ -11,7 +11,16 @@
 - (Box)threeDBox:(float)W height:(float)H {
     const Placement p = [self placement:W height:H];
     if (!_have_hp || _hp.three_d > 1) return Box{};
-    return _hp.three_d == 0 ? p.top : p.bottom;
+    return [self gap3DBox:_hp.three_d == 0 ? p.top : p.bottom];
+}
+// ... with the space between the screens it is drawn on into (_gap3d)
+- (Box)gap3DBox:(Box)b {
+    _gap3d_h = b.h;
+    if (_gap3d <= 0) return b;
+    const float more = b.h * _gap3d / DS_H;
+    if (_hp.three_d == 1) b.y -= more;
+    b.h += more;
+    return b;
 }
 
 // Where the screens go: the layout, or Touchless mode's one screen -- the corner map in
@@ -40,6 +49,13 @@
 }
 
 - (Placement)placement:(float)W height:(float)H0 {
+    if (GameRenderer *of = _turn_of) return [of placement:W height:H0];
+    if (_gap_part) {   // (a minigame's gap, mg_gap.mm: a renderer of its own, the two screens one over the other)
+        Placement p;
+        p.top = Box{0, 0, W, H0 / 2, _gap_scr != 1};
+        p.bottom = Box{0, H0 / 2, W, H0 / 2, _gap_scr != 0};
+        return p;
+    }
     float H = H0;
     [self hintBand:W height:H0 above:&H];   // (the picture above the hints' bar)
     if (vs_choice_open() && (vs_choice_adventure() ? g_coop_hall : vs_choice_page() == 1 || vs_choice_page() == 2)) return place(SINGLE, W, H, true, _corner);   // (in every
@@ -47,7 +63,7 @@
     //  host's board -- hidden. The co-op start's boards over the hall too -- in Focus a blank touch screen sat in
     //  the corner)
     if (touchless() && (vs_choice_page() == 1 || vs_choice_page() == 2 || vs_choice_adventure()) && (!vs_choice_adventure() || g_coop_hall)) return place(SINGLE, W, H, true, _corner);   // the VS colour page and the mode page (the lobby behind it): the hall, its Yoshis (and the co-op start's board over the hall)
-    if (Layout k = [self minigameLayout:W height:H]) return place(k, W, H, k == STACKED, _corner);
+    if (Layout k = [self minigameLayout:W height:H]) return place(k, W, H, k == STACKED, _corner, k == STACKED ? (int)_hp.mg_gap : 0);
     // (before the game's first picture there is nothing to read the screen from: the main screen alone -- the corner's
     //  framed menu screen, empty, showed its outline at start-up)
     if (touchless() && !_pic_seen) return place(SINGLE, W, H, [self mainIsTop], _corner);
@@ -62,7 +78,7 @@
     }
     if (touchless() && _have_hp && _map_hidden_at && _hp.frame >= _map_hidden_at && _hp.frame < _map_hidden_at + 4)
         return place(SINGLE, W, H, [self mainIsTop], _corner);
-    Placement p = place(touchless() ? MAP : _layout, W, H, [self mainIsTop], _corner);
+    Placement p = place(touchless() ? MAP : _layout, W, H, [self mainIsTop], _corner, _have_hp ? (int)_hp.mg_gap : 0);
     if (p.has_inset && p.overlay && g_opt.split > 0) {   // split screen: one map, in the middle of the window (drawSplitMap)
         (p.inset_is_top ? p.top : p.bottom).on = false;
         p.has_inset = false;
@@ -109,6 +125,11 @@
 // and its 2D sits in its own half (part 0 the top, 1 the bottom) -- the line cuts each picture at the middle
 - (bool)band2d:(const Box &)b ow:(float *)ow tx:(float *)tx ty:(float *)ty {
     if (b.w <= 0 || b.h <= 0) return false;
+    if (_gap3d_quad) {   // (a minigame's 3D carried on into the space between the screens, over or under its own)
+        *ow = 1; *tx = _gap3d_h / b.h;   // (in whole pixels where the picture is: a line of it past its band is bare)
+        *ty = _hp.three_d == 1 ? 1 - *tx : 0.0f;
+        return true;
+    }
     if (_ultra || _hplus) { *ow = std::min(1.0f, b.h * DS_W / DS_H / b.w); *tx = 1; *ty = 0; return true; }
     if (g_opt.split == 2 && split2_rows() && line_wanted() && g_line.on && _have_hp && _hp.play && _split_index < 2) {
         const float y = std::floor(b.h * g_line.fy) / b.h;   // (the line: its half's share -- splitCompose's row)
@@ -231,7 +252,7 @@
             }
             const TileRefs *tr = reinterpret_cast<const TileRefs *>(game_memory(&g_game) + ta);
             [_map_zone replaceRegion:MTLRegionMake2D(0, 0, DS_W, DS_H) mipmapLevel:0 withBytes:tr->zone bytesPerRow:DS_W];
-            q.tiles |= _map_key_hard ? 4 | 16 : 4;
+            q.tiles |= (_map_key_hard ? 4 | 16 : 4) | (_gap_part == 1 && _keyed2d ? 131072 : 0);   // (131072: premultiplied, mg_gap.mm)
             if (_key_smooth && !(q.tiles & 1) && q.opt[1] > 2.5f) q.tiles |= 32768;   // (no hi-res art: its pixels smooth, edges too)
             [enc setFragmentTexture:_map_zone atIndex:10];
         }
@@ -294,7 +315,11 @@
     _fx_shade_ok[0] = _fx_shade_ok[1] = false;
     if (!_have_hp || !_c2d_base_pipe || g_set.filter2d == 1 || g_set.filter2d == 2) return;   // (LCD, CRT: the DS's own pixels)
     const Placement p = [self placement:W height:H];
+    _win_w = W; _win_h = H;
+    [self gapPrep:cb placement:p];
+    const int turn = [self turnScreen];   // (Mario's 3D minigames, both screens each step: this turn's alone)
     for (int i = 0; i < 2; ++i) {
+        if (turn >= 0 && i != turn) continue;
         if (_tiles_skip[i] && !_t2d.ready[i]) {   // (a screen left unbuilt as hidden (hiddenScreens): never one this layout shows -- a bug if so)
             const Box &sb = i == 0 ? p.top : p.bottom;
             if (p.has_inset || (sb.on && sb.w >= 1 && sb.h >= 1)) {
@@ -343,7 +368,7 @@
         // map, split play's map, a touchless pause button): its backdrop shows nothing, so what lies straight over it is
         // drawn as it is, no blend or fade with the backdrop
         const bool see_through = (p.has_inset && p.overlay && i == (p.inset_is_top ? 0 : 1)) || elsewhere || _keyed2d;   // (_keyed2d: co-op's team message)
-        c.flags = (margins ? 1u : 0u) | (i == 0 && _wide && _hud_zone ? 4u : 0u) | (_t2d.any_pic[i] ? 8u : 0u) | (see_through ? 16u : 0u);
+        c.flags = (margins ? 1u : 0u) | (i == 0 && _wide && _hud_zone ? 4u : 0u) | (_t2d.any_pic[i] ? 8u : 0u) | (see_through ? 16u : 0u) | (_gap_part == 1 && _keyed2d ? 32u : 0u);
         for (int k = 0; k < 4; ++k) c.clip[k] = k == 3 ? 0.0f : _hp.iris[k];   // (Wanted!'s curtains: x, x, y, radius)
         if (_have_hp && _hp.iris[3] > 0 && i == (_hp.sprite_ovr_screen == 1 ? 0 : 1)) c.clip[3] = _hp.iris[3];   // (engine A's screen)
         for (int k = 0; k < 4; ++k) c.sling[k] = _have_hp && i == (int)_hp.sprite_ovr_screen ? _hp.sling[k] : 0.0f;   // (the slingshots' band: engine B's screen)
@@ -684,10 +709,40 @@ static void blur2D(id<MTLDevice> dev, id<MTLCommandBuffer> cb, id<MTLTexture> sr
     _fx_shade_ok[i] = true;
 }
 
+// One screen in its box. The two-screen 3D games: the screen showing the DS's capture of its last frame shows that frame's
+// high-res picture instead (keepAltPicture), in the box it was drawn in (a wide one stays wide); the 3D screen's box noted
+- (void)drawScreen:(id<MTLRenderCommandEncoder>)enc index:(int)i box:(const Box &)box width:(float)W height:(float)H {
+    static const float white[4] = {1, 1, 1, 1};
+    const int mode = _hires && _have_hp && _t3 && (int)_hp.three_d == i ? 3 : 1;
+    const bool alt = _hires && _have_hp && _alt_run >= 2 && _hp.alt_screen < 2;
+    if (alt && (int)_hp.alt_screen == i) {
+        _alt_box[i] = box;
+        _alt_wh[i][0] = W; _alt_wh[i][1] = H;
+    } else if (alt && _alt_ok[i] && _alt_pic[i] && _hp.frame - _alt_at[i] <= 5 && _alt_wh[i][0] == W && _alt_wh[i][1] == H &&
+               (int)_alt_pic[i].width == (int)_alt_box[i].w && (int)_alt_pic[i].height == (int)_alt_box[i].h) {
+        [self quad:enc box:_alt_box[i] tex:_alt_pic[i] color:white width:W height:H mode:4];
+        _alt_used[i] = true;
+        return;
+    }
+    if (_gap3d > 0 && mode == 3) {   // (its own part of the 3D's picture)
+        const Box &b = box;
+        const int y0 = std::clamp((int)std::lround(b.y), 0, (int)H), y1 = std::clamp((int)std::lround(b.y + b.h), y0, (int)H);
+        [enc setScissorRect:MTLScissorRect{0, (NSUInteger)y0, (NSUInteger)W, (NSUInteger)(y1 - y0)}];
+        _gap3d_quad = true;
+        [self quad:enc box:[self gap3DBox:b] tex:_screen[i] color:white width:W height:H mode:3 screen:i];
+        _gap3d_quad = false;
+        [enc setScissorRect:MTLScissorRect{0, 0, (NSUInteger)W, (NSUInteger)H}];
+    } else
+    [self quad:enc box:box tex:_screen[i] color:white width:W height:H mode:mode screen:i];
+    if (i == 1) [self drawCourseTouch:enc box:box width:W height:H];
+}
+
 - (void)encode:(id<MTLRenderCommandEncoder>)enc width:(float)W height:(float)H {
     if (H > 0) _view_aspect = W / H;   // (the next upload decides a tall view by it)
     [enc setRenderPipelineState:_pipe];
     Placement p = [self placement:W height:H];
+    const bool pair = [self drawPair:enc placement:p width:W height:H];
+    if (!pair) [self drawMgGap:enc placement:p width:W height:H];
     // Touchless mode's pause: the main screen alone, and the other's two buttons along its foot
     int tl_buttons = -1;
     if (touchless() && _have_hp && _hp.tl_pause && p.has_inset) {
@@ -699,27 +754,13 @@ static void blur2D(id<MTLDevice> dev, id<MTLCommandBuffer> cb, id<MTLTexture> sr
     // the main screen (or both, side by side / stacked), then any inset over it
     const Box *boxes[2] = {&p.top, &p.bottom};
     auto screen_mode = [&](int i) { return _hires && _have_hp && _t3 && (int)_hp.three_d == i ? 3 : 1; };
-    // the two-screen 3D games: the screen showing the DS's capture of its last frame shows that frame's high-res
-    // picture instead (keepAltPicture), in the box it was drawn in (a wide one stays wide); the 3D screen's box noted
-    _alt_used[0] = _alt_used[1] = false;
-    auto draw_screen = [&](int i) {
-        const bool alt = _hires && _have_hp && _alt_run >= 2 && _hp.alt_screen < 2;
-        if (alt && (int)_hp.alt_screen == i) {
-            _alt_box[i] = *boxes[i];
-            _alt_wh[i][0] = W; _alt_wh[i][1] = H;
-        } else if (alt && _alt_ok[i] && _alt_pic[i] && _hp.frame - _alt_at[i] <= 5 && _alt_wh[i][0] == W && _alt_wh[i][1] == H &&
-                   (int)_alt_pic[i].width == (int)_alt_box[i].w && (int)_alt_pic[i].height == (int)_alt_box[i].h) {
-            [self quad:enc box:_alt_box[i] tex:_alt_pic[i] color:white width:W height:H mode:4];
-            _alt_used[i] = true;
-            return;
-        }
-        [self quad:enc box:*boxes[i] tex:_screen[i] color:white width:W height:H mode:screen_mode(i) screen:i];
-        if (i == 1) [self drawCourseTouch:enc box:*boxes[i] width:W height:H];
-    };
+    if (!pair) _alt_used[0] = _alt_used[1] = false;
+    auto draw_screen = [&](int i) { if (!pair) [self drawScreen:enc index:i box:*boxes[i] width:W height:H]; };
     for (int i = 0; i < 2; ++i) {
         if (!boxes[i]->on || (p.has_inset && (i == 0) == p.inset_is_top)) continue;
         draw_screen(i);
     }
+    [self gap3DAcross:enc placement:p width:W height:H];
     if (p.has_inset && p.overlay) {   // the corner map: see-through, no frame
         const int i = p.inset_is_top ? 0 : 1;
         static const float alphas[4] = {0.25f, 0.5f, 0.75f, 1.0f};

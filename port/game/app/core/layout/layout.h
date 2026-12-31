@@ -8,7 +8,7 @@ enum Layout { FOCUS = 1, STACKED, SIDE, SINGLE, MAP };   // MAP: single, the tou
 
 // ---- layout -------------------------------------------------------------------------
 struct Box { float x = 0, y = 0, w = 0, h = 0; bool on = false; };   // pixels, top-left origin
-struct Placement { Box top, bottom; bool inset_is_top = false, has_inset = false, overlay = false; };   // overlay: a see-through inset, no frame
+struct Placement { Box top, bottom; bool inset_is_top = false, has_inset = false, overlay = false; float gap = 0; };   // overlay: a see-through inset, no frame; gap: place()'s rows
 extern bool g_in_play;   // the game is in play (game_rt.cpp's HiresPresent::play): MAP shows its corner map
 
 // Each screen's shape: 4:3, or 16:9 for the 3D screen in widescreen
@@ -25,7 +25,8 @@ extern uint32_t g_view_part;
 // The largest box of that shape inside (x, y, w, h), centred; with
 // "2D scaling: Whole pixels", a whole multiple of the DS's 192 lines.
 Box fit(float x, float y, float w, float h, float aspect = (float)DS_W / DS_H);
-Placement place(Layout layout, float W, float H, bool main_is_top, int corner);
+// rows: (STACKED) a minigame's own space between the screens, in DS rows (HiresPresent::mg_gap), 0 the usual thin line
+Placement place(Layout layout, float W, float H, bool main_is_top, int corner, int rows = 0);
 // A screen's DS picture inside its box: the middle 3/4 of a widescreen one.
 Box ds_area(const Box &b, int screen);
 const char *layout_name(Layout l);

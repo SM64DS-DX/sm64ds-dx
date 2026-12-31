@@ -50,10 +50,23 @@ std::vector<SettingTab> &settings_tabs() {
               "In widescreen, the counters at the sides move out to the screen's edges, as far in as on a 4:3 screen."},
              {"counters", "Lives and stars", {"Auto", "Touch screen", "Main screen"}, &g_set.counters,
               "Where the life and star counters go. Auto: on the main screen, under the coins, in Single + map; on the touch screen otherwise."},
+             {"map_still", "Map", {"Turns with the camera", "Stays still"}, &g_set.map_still,
+              "Turns with the camera: as on the DS. Stays still: north is always up, and your marker moves and turns on the map instead. In split screen the shared map always stays still."},
              {"map_size", "Corner map size", {"Small", "Medium", "Large"}, &g_set.map_size,
               "Single + map: how big the corner map is."},
              {"map_opacity", "Corner map opacity", {"25%", "50%", "75%", "100%"}, &g_set.map_opacity,
               "Single + map: how solid the corner map is drawn over the game."},
+             // (the minigames')
+             {"mg_gap", "Seamless minigames", {"Off", "On"}, &g_set.mg_gap,
+              "Minigames played over both screens as one picture, the DS's space between the two filled in. Off: two separate screens, a little bigger."},
+             {"mg_models", "Minigame characters in 3D", {"Off", "On"}, &g_set.mg_models,
+              "Characters in the minigames drawn from the game's own 3D models, posed as the DS's pictures of them, instead of those flat pictures."},
+             {"mg_fx", "Minigame effects", {"Off", "On"}, &g_set.mg_fx,
+              "Light in the minigames, game by game (Pinball so far): a lit number on the board glows warm, and the sparkles of a ball landing flash with a soft halo. Needs the texture pack."},
+             {"smooth_wipe", "Smooth wipes", {"Off", "On"}, &g_set.smooth_wipe,
+              "The star and circle that open and close the minigames drawn with smooth edges at full resolution, instead of the DS's stepped lines. Needs the texture pack."},
+             {"menu_halo", "Menu halo glow", {"Off", "On"}, &g_set.menu_halo,
+              "In the minigames' menus and games, the white halo round your pick glows a little brighter for a moment each time the pick moves."},
              {"sharp_text", "Sharp text", {"Off", "On"}, &g_set.sharp_text,
               "Dialogue, signs, course and star names and menu text drawn letter by letter from the high-resolution fonts."},
              {"hud_shadow", "HUD shadows", {"Off", "On"}, &g_set.hud_shadow,
@@ -72,12 +85,8 @@ std::vector<SettingTab> &settings_tabs() {
               "While you have a power-up, the edges of your picture take on a faint tint of its colour, pulsing as it runs out. In co-op and split screen, each player's own picture. Needs the texture pack."},
              {"frost_corners", "Frost corners", {"Off", "On"}, &g_set.frost_corners,
               "On the snow courses, the corners of the picture are faintly frosted: a little softer and cooler there. Needs the texture pack."},
-             {"smooth_wipe", "Smooth wipes", {"Off", "On"}, &g_set.smooth_wipe,
-              "The star and circle that open and close the minigames drawn with smooth edges at full resolution, instead of the DS's stepped lines. Needs the texture pack."},
              {"pause_blur", "Pause blur", {"Off", "On"}, &g_set.pause_blur,
               "While the game is paused, the world behind the pause screen softens: a little blurred, less colourful and slightly darker. The pause screen itself stays sharp. Needs the texture pack."},
-             {"menu_halo", "Menu halo glow", {"Off", "On"}, &g_set.menu_halo,
-              "In the minigames' menus and games, the white halo round your pick glows a little brighter for a moment each time the pick moves."},
              {"menu_star", "Menu star glow", {"Off", "On"}, &g_set.menu_star,
               "On the file select and the star select, the gold stars have a faint warm haze around them. Needs the texture pack."},
              {"art_glow", "Glowing art", {"Off", "On"}, &g_set.art_glow,
@@ -89,10 +98,6 @@ std::vector<SettingTab> &settings_tabs() {
               "How 2D art without an upscaled tile is drawn. Smooth rounds its pixel edges (Scale4x)."},
              {"integer2d", "2D scaling", {"Fill", "Whole pixels"}, &g_set.integer2d,
               "Whole pixels keeps every DS pixel the same size (with a border)."},
-             {"mg_fx", "Minigame effects", {"Off", "On"}, &g_set.mg_fx,
-              "Light in the minigames, game by game (Pinball so far): a lit number on the board glows warm, and the sparkles of a ball landing flash with a soft halo. Needs the texture pack."},
-             {"mg_models", "Minigame characters in 3D", {"Off", "On"}, &g_set.mg_models,
-              "Characters in the minigames drawn from the game's own 3D models, posed as the DS's pictures of them, instead of those flat pictures."},
          }},
         {"Graphics",
          {
@@ -382,7 +387,7 @@ static const struct { const char *key; int rt, quick; } kRays[] = {{"shadows", 1
 //  played here, not what the DS did; and the multiplayer modes the DS never had.)
 static const struct { const char *key; int v; } kDsRows[] = {
     {"audio_quality", 0}, {"reverb", 0}, {"native_effects", 0}, {"cam_style", 0}, {"movement", 0}, {"swim_invert", 0}, {"cannon_invert", 0},
-    {"vs_stars", 0},
+    {"vs_stars", 0}, {"map_still", 0},
 };
 
 static SettingRow *find_row(const char *key) {

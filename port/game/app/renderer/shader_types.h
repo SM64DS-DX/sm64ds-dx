@@ -34,13 +34,15 @@ typedef uint32_t uint;
 // colour toward the 3D's edges, w how much of it at the corners (the hit flash); g2d (q.tiles 4096, 2D matches the 3D): the level grade
 // (lib/grade_common.slang's g0-g2); m2d (q.tiles 8192, its bloom: c2glow): x the 3D bloom's strength; y
 // (q.tiles 32) the margins' columns a side (WideMargins::m)
+// q.tiles 131072: a picture that comes premultiplied, what only adds light too (a minigame's gap: mg_gap.mm)
 struct QuadParams { float4 rect; float4 color; float2 viewport; int textured; int tiles; float4 fx; float4 opt; float4 tall; float4 world; float4 wipe; float4 edge; float4 box; float4 boxsh; float4 boxfx; float4 glow; float4 frost; float4 g2d[3]; float4 m2d; };
 // ---- the 2D composed layer by layer: c2d_vs / c2d_base_fs / c2d_layer_fs / c2d_sky_fs, read by quad_fs ---------------
 // box: the screen's quad (x, y, w, h, the window's pixels); org: xy the window pixel of the picture's corner, z its pixels
 // per window pixel's 1/n (n x n a window pixel, drawn small), w n; opt: x the 2D's share of the quad's width (0.75 a 16:9
 // 3D screen), y of its height (a tall view), z the 2D filter (3 Smooth), w the layer
 // maps' column of the screen's x 0 (its margins' columns a side); flags: 1 the margins' layers drawn, 2 the corner
-// map (no backdrop), 4 the HUD's counters drawn out (zone bit 0), 8 a picture layer's smooth sky (c2d_sky_fs); slot, prio:
+// map (no backdrop), 4 the HUD's counters drawn out (zone bit 0), 8 a picture layer's smooth sky (c2d_sky_fs),
+// 32 over another picture, that a blend is with (a minigame's gap); slot, prio:
 // the layer a pass draws (slot 8: the whole-sprite replacements); side: the picture it draws in (0 beneath the 3D, 1 over)
 // fig: a minigame figure's picture (renderer/metal/figure.mm) in the layer maps' points -- x, y its corner, z, w its size
 // (the layer art of source 3, x 0x7FF: tiles2d's kFigureCell)

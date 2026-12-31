@@ -29,8 +29,8 @@ void TileFrame::find_figures() {
         // (a minigame's by its number; elsewhere the game's scene -- star select's face -- when the table has figures there)
         const uint32_t fig_scene = minigame_scene(hp) ? minigame_scene(hp) : hp.scene;
         if (g_set.mg_models && fig_scene) {
-            static MgFigures figs_of[4][2];   // (each renderer's, each engine's)
-            figs_of[in.split_index & 3][e].frame(in.mem, hp, fig_scene, e, figure);
+            static MgFigures figs_of[8][2];   // (each renderer's, each engine's: a part's, co-op's 2D, a minigame's gap and other turn)
+            figs_of[in.split_index & 7][e].frame(in.mem, hp, fig_scene, e, figure);
             if (figure.on)
                 for (uint64_t tk : figure.tile_keys)
                     for (uint64_t f = 0; f < 0x100; f += 0x40) tiles.cell_by_ref[tk | f] = UiCell{Tiles2D::kFigureCell, 0, 3};   // (any flips)
@@ -95,6 +95,9 @@ TileFrame::UiCell TileFrame::find_scoped(uint64_t ref, uint64_t key) const {
             if ((sc = tiles.scoped.find(ui_with_key(key, data, pal, pa, ui_vram_pat(mem, pa)))) != tiles.scoped.end()) break;
     if (sc == tiles.scoped.end() && mg_scene) sc = tiles.scoped.find(ui_scoped_key(key, data, pal, mg_scene));
     if (sc == tiles.scoped.end()) sc = tiles.scoped.find(ui_scoped_key(key, data, pal));
+    // (a minigame's sprites are on both screens' engines, and its art may name them on one: Slides' heads)
+    if (sc == tiles.scoped.end() && mg_scene && (data & 0xFFC00000u) == 0x06400000u && (pal & 0xFFFFFA00u) == 0x05000200u)
+        sc = tiles.scoped.find(ui_scoped_key(key, data ^ 0x200000u, pal ^ 0x400u, mg_scene));
     if (uint32_t cr, cc; sc == tiles.scoped.end() && menu_card_cell(data, cr, cc)) {   // a menu card's place
         const uint64_t ph = menu_card_pal(mem, pal);
         if (cc > 0) sc = tiles.scoped.find(ui_card_key(key, cr, cc, ph, ui_tile_key(mem, ref - (1ull << 10))));

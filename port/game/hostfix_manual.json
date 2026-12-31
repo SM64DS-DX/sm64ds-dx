@@ -1117,6 +1117,32 @@
    "Port: the minigames' high-score sparkles drawn as one picture turned and scaled smoothly -- the tall star through OAM::Render's matrix, its size following the DS frames' sizes round the 16-frame cycle and turning steadily -- instead of the DS's five swapped pictures (rt/minigames.cpp sm64ds_mg_sparkle)"
   ],
   [
+   "int dScMgBase_c::graphCallback_c::GraphCallback0()",
+   "extern \"C\" int sm64ds_mg_drawing_only(void); extern \"C\" int sm64ds_mg_both_turns(void); int dScMgBase_c::graphCallback_c::GraphCallback0()",
+   "Port (Seamless minigames): Mario's 3D minigames draw both screens each step, by a refresh more that only draws (game_rt.cpp game_mg_turn) -- in it the scene's own handler, which takes a let-go pen (a line made, its sound), waits for the step's"
+  ],
+  [
+   "p->OnGraphCallback0();",
+   "if (!sm64ds_mg_drawing_only()) p->OnGraphCallback0();",
+   "Port (Seamless minigames): Mario's 3D minigames draw both screens each step, by a refresh more that only draws (game_rt.cpp game_mg_turn) -- in it the scene's own handler, which takes a let-go pen (a line made, its sound), waits for the step's"
+  ],
+  [
+   "sl->mTallyAnimTimer += 2;",
+   "sl->mTallyAnimTimer += sm64ds_mg_both_turns() ? 1 : 2;",
+   "Port (Seamless minigames): the score's tally counts only on one of the two screens' turns, two at a time for the turns it misses -- with both screens drawn each step (mg_gap_games.cpp sm64ds_mg_both_turns) it has one each step, so one at a time, and its filling's sound on one count, not two"
+  ],
+  [
+   "if (c == b || c == b + 1) {",
+   "if (c == b || (c == b + 1 && !sm64ds_mg_both_turns())) {",
+   "Port (Seamless minigames): the score's tally counts only on one of the two screens' turns, two at a time for the turns it misses -- with both screens drawn each step (mg_gap_games.cpp sm64ds_mg_both_turns) it has one each step, so one at a time, and its filling's sound on one count, not two",
+   "all"
+  ],
+  [
+   "mPromptBlinkTimer++;",
+   "if (!sm64ds_mg_drawing_only()) mPromptBlinkTimer++;",
+   "Port (Seamless minigames): the opening prompt's blink counts as it is drawn -- not in the refresh that only draws Mario's 3D minigames' other screen (game_rt.cpp game_mg_turn), or it blinks twice as fast"
+  ],
+  [
    "void Mg_DrawRecordTable(dScMgBase_c *scene) {",
    "extern \"C\" void sm64ds_mg_table_drawn(int digits); void Mg_DrawRecordTable(dScMgBase_c *scene) { { int sm_d = 1; for (int q = 0; q < 6; ++q) { int v = q < 5 ? func_02013580(Mg_GetSaveTable(scene), q) : scene->mRankedScore, dd = 1; while (v >= 10) { v /= 10; ++dd; } if (dd > sm_d) sm_d = dd; } sm64ds_mg_table_drawn(sm_d); }",
    "Port (Touchless mode): the high scores drawn this frame -- they stay up beside Play Again / Quit (game_rt.cpp sm64ds_mg_table_drawn, sm64ds_mg_scores_keep)"
@@ -1174,6 +1200,8 @@
   ["void dScMgMemory_c::DrawCards() {", "extern \"C\" int sm64ds_card_turn(int state, int frame, int timer, const unsigned short *times, int *face); extern \"C\" int sm64ds_oam_shrink_x; void dScMgMemory_c::DrawCards() {", "Port: the card games' turning cards drawn turning -- the full back or face stretched across by |cos| of the turn, smoothly over the DS's three in-between steps (back narrow, edge, face narrow), instead of those pictures (game_rt.cpp sm64ds_card_turn, OAM::Render's sm64ds_oam_shrink_x)"]
  ],
 "src/minigames/d_s_mg_curling.cpp": [
+  ["void dScMgCurling_c::Bit_DrawAll() {", "extern \"C\" int sm64ds_gap_snow(int i, void *sprite, int x, int y); void dScMgCurling_c::Bit_DrawAll() {", "(the next entry's)"],
+  ["Mg_RenderSubSpriteMtx(sCurlingBitSprites[mBit[i].spriteA], x, y, 0);", "if (!sm64ds_gap_snow(i, sCurlingBitSprites[mBit[i].spriteB], x, y)) Mg_RenderSubSpriteMtx(sCurlingBitSprites[mBit[i].spriteA], x, y, 0);", "Port (Interface -> Seamless minigames): the snow falls down the top screen, the space between the screens and the touch screen as one (mg_gap_games.cpp sm64ds_gap_snow)"],
   [
    "void dScMgCurling_c::DrawAimMarker() {",
    "extern \"C\" int sm64ds_touchless; void dScMgCurling_c::DrawAimMarker() { if (sm64ds_touchless) return;",
@@ -1186,6 +1214,8 @@
   ["if (cstd::sqrt((dx * dx + dy2)) <= 1) {", "if (cstd::sqrt((dx * dx + dy2)) <= 1 && !(sm64ds_touchless && dy != 0 && mAimY == 0x94000)) {", "Port (Touchless mode): a one-dot move onto the throw line counts -- the DS undoes moves of a dot, so a swing that stopped a dot short of the line (the shell's box clamps it there) never threw (sm64ds_touchless; the power comes from sm64ds_curl_get)."]
  ],
  "src/minigames/d_s_mg_curling2.cpp": [
+  ["void dScMgCurling2_c::DrawPieces() {", "extern \"C\" int sm64ds_gap_snow(int i, void *sprite, int x, int y); void dScMgCurling2_c::DrawPieces() {", "(the next entry's)"],
+  ["Mg_RenderSubSpriteMtx(sCurlingBitSprites[mPiece[i].sprite0], x, y, 0);", "if (!sm64ds_gap_snow(i, sCurlingBitSprites[mPiece[i].sprite1], x, y)) Mg_RenderSubSpriteMtx(sCurlingBitSprites[mPiece[i].sprite0], x, y, 0);", "Port (Interface -> Seamless minigames): the snow falls down the top screen, the space between the screens and the touch screen as one (mg_gap_games.cpp sm64ds_gap_snow)"],
   [
    "void dScMgCurling2_c::DrawCursor() {",
    "extern \"C\" int sm64ds_touchless; void dScMgCurling2_c::DrawCursor() { if (sm64ds_touchless) return;",
@@ -1623,8 +1653,8 @@
   ],
   [
    "this->mAngle = (s16)(cam->mAngleY & 0xffe0);",
-   "this->mAngle = sm64ds_cam_n() > 1 ? 0 : (s16)(cam->mAngleY & 0xffe0);",
-   "Port (VS as one game): the shared map holds still, north up -- it turned with player 1's camera."
+   "{ extern int sm64ds_map_still; this->mAngle = sm64ds_map_still || sm64ds_cam_n() > 1 ? 0 : (s16)(cam->mAngleY & 0xffe0); }",
+   "Port (VS as one game): the shared map holds still, north up -- it turned with player 1's camera. For one player too with Display -> Map at Stays still (sm64ds_map_still, rt/split_view.cpp)."
   ],
   [
    "OAM::RenderSub(OAM::MM_STAR_MARKERS[icon], x, y, -1, 2);",
@@ -3071,6 +3101,11 @@
   ]
  ],
  "src/engine/oam/OAM.cpp": [
+  ["if (y + w < 0 || y > 0xc0) {", "if ((y + w < 0 && !(sm64ds_gap_rows && y >= -64)) || y > 0xc0) {", "Port (Interface -> Seamless minigames): a sprite wholly over the screen kept on the list (it shows nothing there), so that what is left of a 3D figure's sprites at a screen's top edge is still known as it"],
+  ["if (y + h < 0 || y > 0xc0) {", "if ((y + h < 0 && !(sm64ds_gap_rows && y >= -64)) || y > 0xc0) {", "Port (Interface -> Seamless minigames): a sprite wholly over the screen kept on the list (it shows nothing there), so that what is left of a 3D figure's sprites at a screen's top edge is still known as it"],
+  ["if (((y + w) < 0) || (y > 0xc0)) {", "if ((y + w < 0 && !(sm64ds_gap_rows && y >= -64)) || y > 0xc0) {", "Port (Interface -> Seamless minigames): a sprite wholly over the screen kept on the list (it shows nothing there), so that what is left of a 3D figure's sprites at a screen's top edge is still known as it"],
+  ["if (((y + h) < 0) || (y > 0xc0)) {", "if ((y + h < 0 && !(sm64ds_gap_rows && y >= -64)) || y > 0xc0) {", "Port (Interface -> Seamless minigames): a sprite wholly over the screen kept on the list (it shows nothing there), so that what is left of a 3D figure's sprites at a screen's top edge is still known as it"],
+  ["if (y + h < 0)", "if (y + h < 0 && !(sm64ds_gap_rows && y >= -64))", "Port (Interface -> Seamless minigames): a sprite wholly over the screen kept on the list (it shows nothing there), so that what is left of a 3D figure's sprites at a screen's top edge is still known as it"],
   [
    "if (*pCount >= 0x80)",
    "if (*pCount >= 0x100)",
@@ -3110,22 +3145,22 @@
   ],
   [
    "void OAM::Render(bool sub, struct OamAttr *attr_, int xOff, int yOff, int palette, int priority,",
-   "extern \"C\" void sm64ds_hud_shift(int *x, int *y); extern \"C\" int sm64ds_oam_shrink; extern \"C\" int sm64ds_oam_shrink_x; extern \"C\" int sm64ds_oam_turn; extern \"C\" void sm64ds_obj_group(int eng, int n, int px, int py, int rx, int ry, int first, int flips); void OAM::Render(bool sub, struct OamAttr *attr_, int xOff, int yOff, int palette, int priority,",
+   "extern \"C\" int sm64ds_gap_rows, sm64ds_gap_y(int y); extern \"C\" int sm64ds_gap_enter(int sub); extern \"C\" void sm64ds_gap_leave(void); extern \"C\" void sm64ds_hud_shift(int *x, int *y); extern \"C\" int sm64ds_oam_shrink; extern \"C\" int sm64ds_oam_shrink_x; extern \"C\" int sm64ds_oam_turn; extern \"C\" void sm64ds_obj_group(int eng, int n, int px, int py, int rx, int ry, int first, int flips); void OAM::Render(bool sub, struct OamAttr *attr_, int xOff, int yOff, int palette, int priority,",
    "Co-op, the moving split line: declared below"
   ],
   [
    "int scaleX, int scaleY, int rotation, int mode) {",
-   "int scaleX, int scaleY, int rotation, int mode) { { if (!sub) sm64ds_hud_shift(&xOff, &yOff); } if (sm64ds_oam_shrink) { scaleX = (int)(((long long)scaleX * sm64ds_oam_shrink) >> 12); scaleY = (int)(((long long)scaleY * sm64ds_oam_shrink) >> 12); } if (sm64ds_oam_shrink_x) scaleX = (int)(((long long)scaleX * sm64ds_oam_shrink_x) >> 12); if (sm64ds_oam_turn) rotation = (int)(short)(rotation + sm64ds_oam_turn); int sm_first = -1;",
+   "int scaleX, int scaleY, int rotation, int mode) { if (sm64ds_gap_rows && sm64ds_gap_enter(sub)) { OAM::Render(sub, attr_, xOff, sm64ds_gap_y(yOff), palette, priority, scaleX, scaleY, rotation, mode); sm64ds_gap_leave(); } { if (!sub) sm64ds_hud_shift(&xOff, &yOff); } if (sm64ds_oam_shrink) { scaleX = (int)(((long long)scaleX * sm64ds_oam_shrink) >> 12); scaleY = (int)(((long long)scaleY * sm64ds_oam_shrink) >> 12); } if (sm64ds_oam_shrink_x) scaleX = (int)(((long long)scaleX * sm64ds_oam_shrink_x) >> 12); if (sm64ds_oam_turn) rotation = (int)(short)(rotation + sm64ds_oam_turn); int sm_first = -1;",
    "Port (co-op, the moving split line): the left part's HUD in the window's left corner (sm64ds_hud_shift)"
   ],
   [
    "int rot0) {",
-   "int rot0) { { if (!draw) sm64ds_hud_shift(&px, &py); }",
+   "int rot0) { if (sm64ds_gap_rows && sm64ds_gap_enter(draw)) { OAM::Render(draw, obj_, px, sm64ds_gap_y(py), pal, prio, scale0, rot0); sm64ds_gap_leave(); } { if (!draw) sm64ds_hud_shift(&px, &py); }",
    "Port (co-op, the moving split line): ... the same"
   ],
   [
    "void OAM::Render(bool draw, OamAttr *obj_, int px, int py, int pal, int prio, Matrix2x2 *mtx) {",
-   "void OAM::Render(bool draw, OamAttr *obj_, int px, int py, int pal, int prio, Matrix2x2 *mtx) { { if (!draw) sm64ds_hud_shift(&px, &py); } Matrix2x2 sm_m; if (sm64ds_oam_shrink) { const GXOamAttr *o = (const GXOamAttr *)obj_; int ox = o->x; if (ox >= 0x100) ox -= 0x200; const int cx = ox + (GetObjWidth(o->shape, o->size) >> 1), cy = (s8)o->y + (GetObjHeight(o->shape, o->size) >> 1); px += (int)(((long long)cx << 12) / sm64ds_oam_shrink) - cx; py += (int)(((long long)cy << 12) / sm64ds_oam_shrink) - cy; if (mtx) sm_m = *mtx; else { sm_m.m00 = sm_m.m11 = 0x1000; sm_m.m01 = sm_m.m10 = 0; } sm_m.m00 = (int)(((long long)sm_m.m00 * sm64ds_oam_shrink) >> 12); sm_m.m01 = (int)(((long long)sm_m.m01 * sm64ds_oam_shrink) >> 12); sm_m.m10 = (int)(((long long)sm_m.m10 * sm64ds_oam_shrink) >> 12); sm_m.m11 = (int)(((long long)sm_m.m11 * sm64ds_oam_shrink) >> 12); mtx = &sm_m; }",
+   "void OAM::Render(bool draw, OamAttr *obj_, int px, int py, int pal, int prio, Matrix2x2 *mtx) { if (sm64ds_gap_rows && sm64ds_gap_enter(draw)) { OAM::Render(draw, obj_, px, sm64ds_gap_y(py), pal, prio, mtx); sm64ds_gap_leave(); } { if (!draw) sm64ds_hud_shift(&px, &py); } Matrix2x2 sm_m; if (sm64ds_oam_shrink) { const GXOamAttr *o = (const GXOamAttr *)obj_; int ox = o->x; if (ox >= 0x100) ox -= 0x200; const int cx = ox + (GetObjWidth(o->shape, o->size) >> 1), cy = (s8)o->y + (GetObjHeight(o->shape, o->size) >> 1); px += (int)(((long long)cx << 12) / sm64ds_oam_shrink) - cx; py += (int)(((long long)cy << 12) / sm64ds_oam_shrink) - cy; if (mtx) sm_m = *mtx; else { sm_m.m00 = sm_m.m11 = 0x1000; sm_m.m01 = sm_m.m10 = 0; } sm_m.m00 = (int)(((long long)sm_m.m00 * sm64ds_oam_shrink) >> 12); sm_m.m01 = (int)(((long long)sm_m.m01 * sm64ds_oam_shrink) >> 12); sm_m.m10 = (int)(((long long)sm_m.m10 * sm64ds_oam_shrink) >> 12); sm_m.m11 = (int)(((long long)sm_m.m11 * sm64ds_oam_shrink) >> 12); mtx = &sm_m; }",
    "Port (co-op, the moving split line): ... the same"
   ],
   ["*pCount = *pCount + 1;", "if (scaleX != 0x1000 || scaleY != 0x1000 || rotation != 0) { int sm_x = attr->x; if (sm_x >= 0x100) sm_x -= 0x200; if (sm_first < 0) sm_first = *pCount; sm64ds_obj_group((sub && data_0209e660 != 1) ? 1 : 0, *pCount, xOff, yOff, sm_x, (s8)attr->y, sm_first, (int)((attr->attr01 >> 28) & 3)); } *pCount = *pCount + 1;", "Port: a list drawn turned or scaled is one picture -- each piece's place in it and the point it turns about handed to the renderer, which composes the picture and draws it turned whole (sm64ds_obj_group -> HiresPresent::obj_group)"],
@@ -3491,7 +3526,34 @@
    "Port (Touchless Trampoline Terror): the Mario A puts a trampoline under glows, as in Trampoline Time"
   ]
  ],
+ "src/minigames/d_s_mg_trampoline2.cpp": [
+  [
+   "void RenderOamMainScreen(OamAttr *a0, int a1, int a2, int a3, int a4);",
+   "void RenderOamMainScreen(OamAttr *a0, int a1, int a2, int a3, int a4); void sm64ds_gap_towers(void);",
+   "(the next entry's)"
+  ],
+  [
+   "NTR_MMIO(int, 0x4000018) = 0;",
+   "NTR_MMIO(int, 0x4000018) = 0; sm64ds_gap_towers();",
+   "(the next entry's)"
+  ],
+  [
+   "NTR_MMIO(int, 0x4000018) = 0xc00000;",
+   "NTR_MMIO(int, 0x4000018) = 0xc00000; sm64ds_gap_towers();",
+   "Port: the towers' top picture comes down to meet the touch screen's when the space between the screens is shown (mg_gap_games.cpp)"
+  ]
+ ],
  "src/minigames/d_s_mg_smartball.cpp": [
+  [
+   "extern void Mg_RenderSpriteBoth(void *a0, int a1, int a2, int a3, int a4);",
+   "extern void Mg_RenderSpriteBoth(void *a0, int a1, int a2, int a3, int a4); extern \"C\" int sm64ds_mg_gap_on(void);",
+   "(the next entry's)"
+  ],
+  [
+   "Mg_RenderSpriteBoth(sSmartballDokanSprites[1], mCurrent0 >> 12, mCurrent1 >> 12, -1, flag);",
+   "if (sm64ds_mg_gap_on()) for (int hk_ = 0x20; hk_; hk_ -= 0x10) Mg_RenderSpriteBoth(sSmartballDokanSprites[1], mCurrent0 >> 12, (mCurrent1 >> 12) - hk_, -1, flag); Mg_RenderSpriteBoth(sSmartballDokanSprites[1], mCurrent0 >> 12, mCurrent1 >> 12, -1, flag);",
+   "Port (Interface -> Seamless minigames): the second Pinball table's pipe runs from one screen to the other; the DS leaves out its two pieces hidden by the hinge -- drawn when the space between the screens is shown"
+  ],
   [
    "void dScMgSmartball_c::RenderSparks() {",
    "extern \"C\" void sm64ds_mg_spark_draw(int frame, OamAttr **tab, int idx, int x, int y, int pal, int prio); void dScMgSmartball_c::RenderSparks() {",
@@ -3603,5 +3665,23 @@
  ],
  "src/minigames/unit020bfec0.cpp": [
   ["wave = FX_SinIdx(phase);", "{ unsigned int sm64ds_ds_word(const void *); /* (C linkage: FallingPetal_Update is in an extern \"C\" block) */ wave = (phase >= 0 && phase < 0x1000) ? FX_SinIdx(phase) : (s16)sm64ds_ds_word(&FX_SinCosTable_[phase * 2]); }", "Port (split screen): the falling petal's sway (the Loves Me Not top screen) takes its sine at bits 5-16 of its height read as a SIGNED 12-bit index, so over half of every 32.0 of height the index is -2048..-1 and the DS reads up to 8 KB before FX_SinCosTable_ (DS 0x02082214): the ARM9's own constants, and at -39..-34 the six pointers of data_02082178 (to DS 0x02099f28-0x02099f78). Those hold this build's addresses here, which move with any static data, so the petal's pose depended on the build's memory layout (512 unused bytes changed it). Out of range, the word is read as the DS holds it (rom_fill.cpp's sm64ds_ds_word: the ROM's own word for a resolved pointer); in range, the table as before."]
+ ],
+ "src/minigames/d_s_mg_snowball.cpp": [
+  ["void dScMgSnowball_c::UpdateCamera() {", "extern \"C\" int sm64ds_gap_rows; void dScMgSnowball_c::UpdateCamera() { const int mScreensSwapped = !(*(volatile unsigned short *)0x04000304 & 0x8000);", "(the next entry's); and the snowball missing for one frame as it rolled from the touch screen to the top one: seen from the screen the 3D is shown on now, not the one it goes to at the next V-blank"],
+  ["mCamera.mLookAt.y = 0xd0000;", "mCamera.mLookAt.y = sm64ds_gap_rows ? 0x60000 + (sm64ds_gap_rows << 12) : 0xd0000;", "Port (Interface -> Seamless minigames): once the ball is over to the top screen the DS looks 208 rows up for it, where that screen is 176 from the touch screen (192 and the 80 the hinge hides, less 96): the ball stood 32 rows lower on it than on the course, unseen behind the hinge as it crossed -- with the space between them shown it jumped back. There: where the course is"],
+  ["void dScMgSnowball_c::Bit_DrawAll() {", "extern \"C\" int sm64ds_gap_snow(int i, void *sprite, int x, int y); void dScMgSnowball_c::Bit_DrawAll() {", "(the next entry's)"],
+  ["Mg_RenderSubSpriteMtx(sSnowballBitSprites[mBits[i].spriteA], bb, cc, 0);", "if (!sm64ds_gap_snow(i, sSnowballBitSprites[mBits[i].spriteB], bb, cc)) Mg_RenderSubSpriteMtx(sSnowballBitSprites[mBits[i].spriteA], bb, cc, 0);", "Port (Interface -> Seamless minigames): the snow falls down the top screen, the space between the screens and the touch screen as one (mg_gap_games.cpp sm64ds_gap_snow)"]
+ ],
+ "src/minigames/d_s_mg_jump_methods.cpp": [
+  ["s32 dScMgJump_c::Render()", "extern \"C\" int sm64ds_pair_take(int k, int v); s32 dScMgJump_c::Render()", "(the next entry's)"],
+  ["*(int *)((char *)p + 0x18) = mAccum;", "*(int *)((char *)p + 0x18) = sm64ds_pair_take(0, mAccum);", "Port (Interface -> Seamless minigames): the two screens, drawn in turn, at one scroll -- the top one's (mg_gap_games.cpp sm64ds_pair_take)"]
+ ],
+ "src/minigames/d_s_mg_jump2.cpp": [
+  ["s32 dScMgJump2_c::Render() {", "extern \"C\" int sm64ds_pair_take(int k, int v); s32 dScMgJump2_c::Render() {", "(the next entry's)"],
+  ["material->textureOffsetT = mTextureOffsetT;", "material->textureOffsetT = sm64ds_pair_take(0, mTextureOffsetT);", "Port (Interface -> Seamless minigames): the two screens, drawn in turn, at one scroll -- the top one's (mg_gap_games.cpp sm64ds_pair_take)"]
+ ],
+ "src/minigames/d_s_mg_trampoline.cpp": [
+  ["s32 dScMgTrampoline_c::Render() {", "extern \"C\" int sm64ds_pair_take(int k, int v); s32 dScMgTrampoline_c::Render() { const int mScrollY = sm64ds_pair_take(0, this->mScrollY), mScrollOffsetY = sm64ds_pair_take(1, this->mScrollOffsetY);", "Port (Interface -> Seamless minigames): the two screens, drawn in turn, at one scroll -- the top one's (mg_gap_games.cpp sm64ds_pair_take)"],
+  ["int dScMgTrampoline_c::OnGraphCallback2() {", "extern \"C\" int sm64ds_pair_of(int k, int v); int dScMgTrampoline_c::OnGraphCallback2() { const int mScrollY = sm64ds_pair_of(0, this->mScrollY), mScrollOffsetY = sm64ds_pair_of(1, this->mScrollOffsetY);", "Port (Interface -> Seamless minigames): the two screens, drawn in turn, at one scroll -- the top one's (mg_gap_games.cpp sm64ds_pair_take)"]
  ]
 }

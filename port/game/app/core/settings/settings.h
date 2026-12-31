@@ -18,6 +18,8 @@ struct Settings {
     int swap = 0;              // the other screen is main
     int counters = 0;          // lives and stars: 0 auto (main screen in Single + map), 1 touch screen, 2 main screen
     int map_opacity = 2;       // the corner map (layout 5): 25 / 50 / 75 / 100%
+    int mg_gap = 1;            // the minigames played over both screens: 1 the DS's space between them, what is in it shown
+    int map_still = 0;         // the map: 0 turns with the camera (the DS), 1 stays still, north up
     int map_size = 1;          // the corner map: small / medium / large
     int widescreen = 2;        // the 3D screen 16:9 (the game's view widened); 2 Fill: wider than 16:9 where the picture is (ultra-wide)
     int hud_wide = 1;          // widescreen: the side HUD counters at the wide screen's edges

@@ -5,6 +5,7 @@
 #pragma once
 
 #include <cstdint>
+#include <functional>
 #include <vector>
 
 inline constexpr int kCamRates[3] = {0x180, 0x2c0, 0x400};   // Camera speed: the camera's turn at full tilt, per step
@@ -13,6 +14,7 @@ struct Present { uint32_t top, bottom, three_d, frame; };   // game_rt.cpp's Gam
 bool game_start();
 bool game_step(uint32_t keys, int tx, int ty, bool touch, int sx = 0, int sy = 0, int cx = 0, int cy = 0);
 bool coop_hud_left_step();            // the co-op HUD's sides to the game (game_coop_hud_left)
+extern std::function<void()> g_before_step;   // (the renderer's: Mario's 3D minigames' other screen drawn, mg_gap.mm takeTurn)
 bool game_substep();                  // native 120: a refresh between two of the DS's
 const Present *game_present();
 const uint32_t *guest_pixels(uint32_t addr);

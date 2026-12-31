@@ -25,7 +25,7 @@ Box fit(float x, float y, float w, float h, float aspect) {
     return b;
 }
 
-Placement place(Layout layout, float W, float H, bool main_is_top, int corner) {
+Placement place(Layout layout, float W, float H, bool main_is_top, int corner, int rows) {
     Placement p;
     Box &mainb = main_is_top ? p.top : p.bottom;
     Box &other = main_is_top ? p.bottom : p.top;
@@ -57,6 +57,20 @@ Placement place(Layout layout, float W, float H, bool main_is_top, int corner) {
         break;
     }
     case STACKED:   // the DS's order regardless of which is main
+        if (rows > 0) {   // (the DS's own space between them, at their scale: rt/mg_gap.cpp)
+            const float all = 2 * DS_H + rows, wide = std::max(g_aspect[0], g_aspect[1]);
+            float s = std::min(H / all, W / (DS_H * wide));
+            if (g_set.integer2d && s >= 1.0f) s = std::floor(s);
+            const float y = (H - all * s) * 0.5f;
+            for (int i = 0; i < 2; ++i) {
+                Box &b = i ? p.bottom : p.top;
+                b.h = DS_H * s; b.w = b.h * g_aspect[i];
+                b.x = (W - b.w) * 0.5f; b.y = y + i * (DS_H + rows) * s;
+                b.on = true;
+            }
+            p.gap = (float)rows;
+            break;
+        }
         p.top = fit(0, 0, W, (H - gap) * 0.5f, g_aspect[0]);
         p.bottom = fit(0, (H + gap) * 0.5f, W, (H - gap) * 0.5f, g_aspect[1]);
         break;

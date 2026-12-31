@@ -10,6 +10,7 @@ puts everything back the way it was on the DS.
 - **Touchless mode:** the whole game on one screen, everything playable with a controller: the menus, star
   select, pause, the map and every minigame.
 - **Layouts:** one screen, one screen with the map in a corner, both screens stacked or side by side.
+- **The map** turns with the camera as on the DS, or stays still with north up while your marker moves.
 - **Widescreen:** 16:9, and on 21:9 and 32:9 monitors the 3D fills those too, never stretched.
 - **High resolution** 3D and 2D, with MetalFX upscaling and dynamic resolution to keep the frame rate up.
 
@@ -29,6 +30,8 @@ puts everything back the way it was on the DS.
 
 - Every minigame plays with a controller (a white halo shows what you can pick).
 - The characters are real 3D models from the main game, moving with its own animations.
+- **Seamless minigames:** the sixteen played across both screens are one picture, with the DS's gap between the
+  screens filled in and everything drawn as it passes through.
 
 ## Graphics
 

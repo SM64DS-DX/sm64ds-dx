@@ -73,7 +73,7 @@ set(SM64DS_CORE_SOURCES        # core/: portable C++ (no Apple headers)
 set(SM64DS_RENDERER_SOURCES   # renderer/: the Metal renderer and its shaders (renderer/metal: GameRenderer's categories)
     renderer/metal/menu_texture.mm renderer/metal/shader_lib.mm renderer/metal/samplers.mm renderer/metal/session_host.mm renderer/metal/metal_renderer.mm renderer/metal/shared.mm
     renderer/metal/pipelines.mm renderer/metal/upload.mm renderer/metal/upload_view.mm renderer/metal/upload_textures.mm renderer/metal/upload_triangles.mm renderer/metal/upload_debug.mm renderer/metal/pass3d.mm renderer/metal/pass3d_void.mm renderer/metal/pass3d_frame.mm renderer/metal/pass3d_draw.mm renderer/metal/pass3d_post.mm renderer/metal/pass3d_motion.mm renderer/metal/world_fx.mm
-    renderer/metal/compose.mm renderer/metal/figure.mm renderer/metal/mg3d.mm renderer/metal/ui.mm renderer/metal/split.mm renderer/metal/coop_msg.mm renderer/metal/coop_hud.mm renderer/metal/frame.mm renderer/metal/readback.mm
+    renderer/metal/compose.mm renderer/metal/figure.mm renderer/metal/mg3d.mm renderer/metal/mg_gap.mm renderer/metal/ui.mm renderer/metal/split.mm renderer/metal/coop_msg.mm renderer/metal/coop_hud.mm renderer/metal/frame.mm renderer/metal/readback.mm
     renderer/metal/post/post_fx.mm renderer/metal/post/shadow_map.mm renderer/metal/post/rt_accel.mm renderer/metal/post/chain.mm
     renderer/metal/vs_pictures.mm)
 set(SM64DS_PLATFORM_SOURCES   # platform/: the interfaces (platform.h) and what picks among them; platform/apple/: the Mac's side
@@ -107,7 +107,7 @@ if(NOT slang_ver STREQUAL SM64DS_SLANG_VERSION)
     message(FATAL_ERROR "slangc is ${slang_ver}, the shaders are checked with ${SM64DS_SLANG_VERSION} (a new version: its own step, golden-checked)")
 endif()
 set(SLANG_DIR "${CMAKE_CURRENT_SOURCE_DIR}/renderer/shaders")
-set(SM64DS_SLANG_SCENE scale4x_kernel quad_vs quad_fs c2d_vs c2d_base_fs c2d_layer_fs c2d_pick_fs halo_seed_kernel halo_jfa_kernel halo_shade_kernel c2d_base_fx_fs c2d_layer_fx_fs c2d_sky_fs c2d_skyres_fs c2d_skyart_fs m2d_bright_kernel split_vs split_fs split_fs_k split_fs_shadow line_vs line_fs figure_vs figure_fs
+set(SM64DS_SLANG_SCENE scale4x_kernel quad_vs quad_fs mg_gap_fs c2d_vs c2d_base_fs c2d_layer_fs c2d_pick_fs halo_seed_kernel halo_jfa_kernel halo_shade_kernel c2d_base_fx_fs c2d_layer_fx_fs c2d_sky_fs c2d_skyres_fs c2d_skyart_fs m2d_bright_kernel split_vs split_fs split_fs_k split_fs_shadow line_vs line_fs figure_vs figure_fs
     grass_vs flower_vs grass_fs flower_fs flutter_vs flutter_fs butterfly_vs butterfly_fs fx_vs fx_fs sil_vs sil_pn_vs sil_fs card_fs
     tri_vs tri_fs tri_water_fs tri_eq_fs tri_fig_fs tri_fig_eq_fs)
 set(SM64DS_SLANG_POST dof_down_kernel after_kernel sil_share_kernel haze_kernel water_kernel ssao_prep_kernel ssao_kernel ssao_resolve_kernel

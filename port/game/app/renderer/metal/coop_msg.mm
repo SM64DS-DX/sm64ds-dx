@@ -49,10 +49,10 @@
     [self put:_screen[1] region:r bytes:guest_pixels(hp->bottom) bytesPerRow:DS_W * 4];
     ++_pre_gen;
     // (engine A's screen alone: the other one is never drawn)
-    const int s = hp->sprite_ovr_screen ? 0 : 1;
+    const int s = _gap_part ? std::max(_gap_scr, 0) : hp->sprite_ovr_screen ? 0 : 1;   // (a minigame's gap: the touch screen's)
     _hp2d = _hp;
     _tiles_skip[s] = false;
-    _tiles_skip[1 - s] = true;
+    _tiles_skip[1 - s] = !_gap_part || _gap_scr >= 0;
     _tiles_held = false;
     [self uploadTiles];
 }

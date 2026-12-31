@@ -5,6 +5,7 @@
 #include <cstdint>
 #include <cstdlib>
 
+#include "mg_gap.h"
 #include "runtime.h"
 #include "native.h"
 #include "split_cam.h"
@@ -48,6 +49,10 @@ int sm64ds_counters_main = 0;
 // The 256x256 map turns with the camera: at 128 x sqrt 2 / 96 it fits 192 rows at any angle.
 extern "C" int sm64ds_map_fit;
 int sm64ds_map_fit = 0;
+// sm64ds_map_still: the map holds still, north up, and the player's marker moves and turns on it (the Map
+// setting); 0, as on the DS, it turns with the camera (dMap_c, hostfix_manual.json)
+extern "C" int sm64ds_map_still;
+int sm64ds_map_still = 0;
 // sm64ds_touchless: the host's Touchless mode -- the in-course pause offers only Continue
 // and Exit Course over the whole map (dScStage_c::UpdateMenuButtons, sm64ds_pause_nav)
 extern "C" int sm64ds_touchless;
@@ -99,6 +104,8 @@ EXPORT("game_cam") void game_cam(int32_t x, int32_t max_rate, uint32_t flags) {
 // watches a teammate through is that teammate's camera's (game_vs_view's watch); player 1's never from here
 extern "C" int sm64ds_coop_watch(int pid);   // (co-op: rt/coop.cpp)
 EXPORT("game_view_voids") void game_view_voids(uint32_t packed) {
+    sm64ds_map_still = packed & 1;   // (player 1's bits here are free, and game_cam's are all taken)
+    rt::mg_gap_want(packed & 2);
     for (int k = 0; k < 4; ++k) g_void_kl[k] = g_void_kr[k] = 0;
     for (int k = 1; k < 4; ++k) {
         const int l = (packed >> (4 * k)) & 3, r = (packed >> (4 * k + 2)) & 3;

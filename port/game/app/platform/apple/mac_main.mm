@@ -291,6 +291,7 @@ int main(int argc, char **argv) {
             GameRenderer *r = [[GameRenderer alloc] initWithDevice:device
                                                             format:std::getenv("SM64DS_SHOT_HDR") ? MTLPixelFormatRGBA16Float : MTLPixelFormatBGRA8Unorm];
             r->_draw_w = g_opt.width; r->_draw_h = g_opt.height;   // (the picture's size from the start, as a window's)
+            [r startTurns];
             if (live_test) return run_live_test(r, test_clock, (unsigned)std::atoi(live_test));
             MacBatchHost host(r);
             return run_batch(host);

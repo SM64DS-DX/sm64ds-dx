@@ -24,7 +24,8 @@ struct MacTilePut : scene::TilePut {
 static id<MTLTexture> g_uis_patlas, g_uis_atlas, g_uis_atlas8;   // (atlas8 never written after: shared as it is)
 static uint32_t g_uis_text_x0, g_uis_text_y0, g_uis_sprite[3][16];
 static bool g_uis_text_ok;
-static std::unordered_map<uint64_t, uint32_t> g_uis_scoped;
+static std::unordered_map<uint64_t, uint32_t> g_uis_scoped, g_uis_places;
+static uint64_t g_uis_place_scenes;
 static int g_uis_gen = -1;
 static id<MTLTexture> ui_copy_texture(id<MTLDevice> dev, id<MTLCommandQueue> q, id<MTLTexture> src) {
     if (!src || !q) return nil;
@@ -168,8 +169,8 @@ static std::vector<GameRenderer *> g_void_queue;
 - (void)upload {
     [self renderWait];   // (the last picture's hand-off done before this one's build writes what it reads)
     // (co-op's team message: its own picture after every part's build is back -- coop_msg.mm)
-    if (_hires && [self uploadBeside]) { [self uploadCoopMsg]; [self uploadCoopHud]; return; }
-    if (_hires) { [self uploadHires]; if (!_handoff_after) [self captureHandoff]; [self uploadViews]; [self uploadCoopMsg]; [self uploadCoopHud]; return; }
+    if (_hires && [self uploadBeside]) { [self uploadMgGap]; [self uploadCoopMsg]; [self uploadCoopHud]; return; }
+    if (_hires) { [self uploadHires]; if (!_handoff_after) [self captureHandoff]; [self uploadViews]; [self uploadMgGap]; [self uploadCoopMsg]; [self uploadCoopHud]; return; }
     _have_hp = false;
     g_aspect[0] = g_aspect[1] = (float)DS_W / DS_H;
     _t2d.ready[0] = _t2d.ready[1] = false;
@@ -435,6 +436,8 @@ struct TilesWait {
         if (_ui_atlas) [self makeUiMaps];
         std::memcpy(_t2d.sprite_ovr_cells, g_uis_sprite, sizeof _t2d.sprite_ovr_cells);
         _t2d.scoped = g_uis_scoped;
+        _t2d.places = g_uis_places;
+        _t2d.place_scenes = g_uis_place_scenes;
         return;
     }
     [self loadUiPackFresh];
@@ -442,6 +445,8 @@ struct TilesWait {
     g_uis_text_x0 = _t2d.text_x0; g_uis_text_y0 = _t2d.text_y0; g_uis_text_ok = _t2d.text_ok;
     std::memcpy(g_uis_sprite, _t2d.sprite_ovr_cells, sizeof g_uis_sprite);
     g_uis_scoped = _t2d.scoped;
+    g_uis_places = _t2d.places;
+    g_uis_place_scenes = _t2d.place_scenes;
     g_uis_gen = g_ui_gen;
 }
 
@@ -832,6 +837,8 @@ static void ui_dump(const char *dir, id<MTLTexture> colour, id<MTLTexture> palet
                     if (in_scene < 0x168u || in_scene >= 0x168u + 64) continue;   // (a minigame's only)
                     _t2d.places[scene::ui_place_key(key, (uint32_t)std::strtoul(place.UTF8String, nullptr, 16), in_scene)] = c;
                     _t2d.place_scenes |= 1ull << (in_scene - 0x168u);
+                    if (const uint32_t up = scene::ui_place_above((uint32_t)std::strtoul(place.UTF8String, nullptr, 16), in_scene))
+                        _t2d.places[scene::ui_place_key(0, up, in_scene)] = c;
                 } else if (by_cell)
                     _t2d.scoped[scene::ui_card_key(key, [cell[0] unsignedIntValue], [cell[1] unsignedIntValue],
                                                    [e[@"card_pal"] isKindOfClass:[NSString class]]
@@ -1200,6 +1207,7 @@ static bool put_verify() { static const bool on = std::getenv("SM64DS_PUT_VERIFY
 - (void)hiddenScreens:(bool *)skip {
     skip[0] = skip[1] = false;
     static const bool off = std::getenv("SM64DS_BUILD_HIDDEN") != nullptr;   // (comparisons: built as before)
+    if (_turn_of && !off && _hp.alt_screen < 2) { skip[1 - _hp.alt_screen] = true; return; }   // (Mario's 3D minigames' other turn: its own screen alone)
     if (off || _split_index < 1 || _split_index > 3 || g_opt.split < 2 || !_have_hp) return;   // (players 2-4's alone)
     const float W = _split_own ? (float)_split_own.width : (float)std::max(64, _draw_w);
     const float H = _split_own ? (float)_split_own.height : (float)std::max(64, _draw_h);

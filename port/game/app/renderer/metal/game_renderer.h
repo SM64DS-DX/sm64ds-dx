@@ -163,7 +163,7 @@ struct MacSessionHost : session::ClockHost {   // (made per call: wrappers)
     int _corner;
     id<MTLDevice> _device;
     id<MTLCommandQueue> _queue;
-    id<MTLRenderPipelineState> _pipe, _blend;
+    id<MTLRenderPipelineState> _pipe, _blend, _blend_pm;
     id<MTLTexture> _screen[2];   // top, bottom
     id<MTLTexture> _screen4x[2];   // Smooth 2D: each screen at 4x (Scale4x)
     // (Smooth's 4x images are made again only when something they are made from changed: a change to a screen, its tile
@@ -392,6 +392,30 @@ struct MacSessionHost : session::ClockHost {   // (made per call: wrappers)
     // is up this frame; _keyed2d: this renderer's 2D always composed see-through where only the backdrop is, as a
     // corner map's (the message view's)
     GameRenderer *_msg_view;
+    // the space between a minigame's two screens (mg_gap.mm): what moves there, and the screens' scenery where the game
+    // has none between them -- a renderer each; the frame the first has, whether there is one now, the second's picture
+    // (both screens, one over the other), the pixels it was made from and its size as made
+    GameRenderer *_gap_view, *_gap_field;
+    id<MTLRenderPipelineState> _gap_pipe;
+    id<MTLTexture> _gap_tex;
+    std::vector<uint8_t> _gap_was;
+    uint32_t _gap_frame;
+    bool _gap_up, _gap_own, _gap_new;   // (_gap_own: the game's own field there; _gap_new: the scenery's picture to draw)
+    uint32_t _gap_scene, _gap_have;     // (whose scenery _gap_was is, and which screens' of it)
+    int _gap_board, _gap_city;          // (the space's own rows are in the scenery's picture: 1 Pinball's board, 2 Trampoline's city and where
+                                        //  its bare row is: rt sm64ds_gap_city)
+    float _gap3d;                       // the 3D games' (their two screens in turn): their 3D drawn on into the space, its DS rows; 0 not
+    float _gap3d_h;                       // (... its screen's own height in the window)
+    id<MTLTexture> _pair_tex;           // ... both screens and the space, whole, of one pair of turns (mg_gap.mm keepPair), the frame it
+    uint32_t _pair_at;                  // was made on, and the window as composed
+    float _win_w, _win_h;
+    // ... each frame both screens, of one moment (mg_gap.mm takeTurn): the other one's own renderer, drawn before the step, and
+    // whose it is (its places on the window and the scenery's picture are that one's)
+    GameRenderer *_turn;
+    __weak GameRenderer *_turn_of;
+    bool _gap3d_quad;                   // (... that whole picture being drawn, the 2D a band of it: band2d)
+    int _gap_scr;                       // (the one screen its picture is, -1 both)
+    int _gap_part;                      // (in those two: 1 what moves, 2 the scenery -- both screens, placed as in _gap_tex)
     bool _msg_up, _keyed2d, _key_smooth;   // (_key_smooth: ... and without hi-res art its pixels smooth: the counters')
     // co-op's counters in split screen (coop_hud.mm): their sheet's own renderer, what it shows, its height as composed
     GameRenderer *_hud_view;
@@ -494,6 +518,8 @@ struct MacSessionHost : session::ClockHost {   // (made per call: wrappers)
 
 @interface GameRenderer (Pass3D)   // renderer/metal/pass3d.mm, its steps' files beside it
 - (void)render3D:(id<MTLCommandBuffer>)cb width:(int)out_w height:(int)out_h;
+- (Box)gap3DBox:(Box)b;
+- (void)drawScreen:(id<MTLRenderCommandEncoder>)enc index:(int)i box:(const Box &)box width:(float)W height:(float)H;
 - (void)keepAltPicture:(id<MTLCommandBuffer>)cb width:(int)w height:(int)h;
 - (void)worldSoft:(id<MTLCommandBuffer>)cb;
 @end
@@ -595,6 +621,16 @@ struct MacSessionHost : session::ClockHost {   // (made per call: wrappers)
 
 @interface GameRenderer (CoopMsg)   // renderer/metal/coop_msg.mm
 - (void)uploadCoopMsg;
+- (void)uploadMgGap;
+- (void)gapPrep:(id<MTLCommandBuffer>)cb placement:(const Placement &)p;
+- (void)keepPair:(id<MTLCommandBuffer>)cb;
+- (void)startTurns;                            // (the window's renderer: both screens each step from now on)
+- (bool)turnFresh;
+- (int)turnScreen;                             // (the one screen of the two this picture's 2D is wanted for, -1 both)
+- (void)keepTurns:(id<MTLCommandBuffer>)cb;
+- (bool)drawPair:(id<MTLRenderCommandEncoder>)enc placement:(const Placement &)p width:(float)W height:(float)H;
+- (void)gap3DAcross:(id<MTLRenderCommandEncoder>)enc placement:(const Placement &)p width:(float)W height:(float)H;
+- (void)drawMgGap:(id<MTLRenderCommandEncoder>)enc placement:(const Placement &)p width:(float)W height:(float)H;
 - (void)coopMsgPrep:(id<MTLCommandBuffer>)cb width:(int)W height:(int)H;
 - (Box)coopMsgBox:(int)W height:(int)H half:(int *)half;
 - (void)drawCoopMsg:(id<MTLRenderCommandEncoder>)enc width:(int)W height:(int)H;

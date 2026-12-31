@@ -391,6 +391,7 @@ int mac_app_run(id<MTLDevice> device) {
     done = false;
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
         made = [[GameRenderer alloc] initWithDevice:device format:MTLPixelFormatRGBA16Float];
+        [made startTurns];
         done = true;
     });
     while (!done) loading_pump(1.0 / 30);

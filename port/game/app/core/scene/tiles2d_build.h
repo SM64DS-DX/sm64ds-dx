@@ -52,6 +52,8 @@ struct TileFrame {
 
     // a found tile's cell to its map texel (see ui_tile, the shader, for the packing): true where it has art
     static bool fill(const UiCell &uc, uint64_t ref, uint16_t *m) {
+        if (uc.upside_down) ref ^= 0x80u | 7u << 3;   // (turned over: its texel's row and its flip)
+        if (uc.mirrored) ref ^= 0x40u | 7u;
     if (uc.cell == ~0u) {   // not in the pack: say whether it's 256-colour art (Smooth filters that)
         m[2] = (uint16_t)(0x800 | (ref & 0x100));
         return false;

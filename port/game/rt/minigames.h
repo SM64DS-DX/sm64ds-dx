@@ -10,6 +10,8 @@ extern uint32_t g_mg_box;       // the cursor's button size (HiresPresent::mg_bo
 namespace rt {
 extern const uint64_t &g_mg_press_at;                // the frame the press mark was drawn (read-only view)
 extern const uint32_t (&g_obj_group)[2][128][2];     // the sprites' groups (read-only view)
+int mg_kind(uint16_t scene);                         // how a scene is shown on one screen (HiresPresent::mg's low bits)
+void obj_group_take(int eng, int n, uint32_t *g);    // a sprite's group, taken off the list being built (mg_gap.cpp)
 void mg_debug_step();                                // Debug -> Minigames, each frame (core's game_frame)
 void mg_pad(uint32_t &keys, int32_t &tx, int32_t &ty, uint32_t &down);   // the D-pad's cursor (core's game_input)
 }

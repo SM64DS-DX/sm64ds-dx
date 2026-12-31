@@ -1415,8 +1415,11 @@ void audio_process_body(AudioJob &job) {
                 if (lag > 3900) step = 1.5;            // (bounds: never behind by more than ~120 ms,
                 else if (lag < 64) step = 0.5;         //  never past what is written)
                 V.r += step;
-                const uint32_t a = (uint32_t)V.r;
-                const float f = (float)(V.r - a);
+                // (a stream's first sound starts before its first sample, below 0: down to the sample before, never
+                // towards 0 -- its first 512 samples were read hundreds of samples off the curve, a burst of noise)
+                const double below = std::floor(V.r);
+                const uint32_t a = (uint32_t)(int64_t)below;
+                const float f = (float)(V.r - below);
                 // cubic between the four around the read point
                 const float p0 = V.fifo[(a - 1) & 8191], p1 = V.fifo[a & 8191], p2 = V.fifo[(a + 1) & 8191], p3 = V.fifo[(a + 2) & 8191];
                 float x = p1 + 0.5f * f * (p2 - p0 + f * (2 * p0 - 5 * p1 + 4 * p2 - p3 + f * (3 * (p1 - p2) + p3 - p0)));

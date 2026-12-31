@@ -269,7 +269,7 @@
 // RULES where the DS's A RULES was -- its sprite at 0xc0, 0xb0 on the main engine's screen (mg_box bit 16 the top), 18
 // dots high, ending at x 226 -- faded with that screen as the DS's sprite would be
 - (void)drawRulesPrompt:(id<MTLRenderCommandEncoder>)enc placement:(const Placement &)p width:(float)W height:(float)H {
-    const bool top = (_hp.mg_box >> 16) & 1;
+    const bool top = _hp.alt_screen < 2 || ((_hp.mg_box >> 16) & 1);   // (Mario's 3D games, that engine on each screen in turn: one place)
     const Box a = ds_area(top ? p.top : p.bottom, top ? 0 : 1);
     if (!a.on) return;
     id<MTLTexture> t = mg_rules_texture(_device);
@@ -282,7 +282,14 @@
     if (v <= 0.01f) return;
     const float c[4] = {v, v, v, v};
     [enc setRenderPipelineState:_blend];
-    [self quad:enc box:Box{a.x + 227 * u - w, a.y + 176 * u - h / 2, w, h, true} tex:t color:c width:W height:H mode:4];
+    float x = a.x + 227 * u - w, y = a.y + 176 * u - h / 2;
+    if (p.gap > 0) {   // (the two screens one picture, a minigame's: the top one's corner is the middle of it -- beside it at its foot, or in its corner)
+        const Box low = ds_area(p.bottom, 1);
+        const float edge = p.bottom.x + p.bottom.w, beside = edge + 6 * u;
+        x = beside + w + 6 * u <= W ? beside : low.x + 250 * u - w;
+        y = low.y + 180 * u - h / 2;
+    }
+    [self quad:enc box:Box{x, y, w, h, true} tex:t color:c width:W height:H mode:4];
     [enc setRenderPipelineState:_pipe];
 }
 
@@ -445,6 +452,7 @@ static float halo_brighten(uint64_t id, float now) {
     const int band_mode = _have_hp && (_hp.mg & 7) >= 2 && !(_hp.mg & 0x900) ? (int)((_hp.mg >> 9) & 3) | (int)((_hp.mg >> 10) & 4) : 0;
     if (band_mode == 7) return;   // (the Bounce games: only the halo, on the Mario A bounces)
     if (_have_hp && (_hp.mg & 7) >= 2 && ((_hp.mg >> 3) & 31) + 0x168 == 0x173 && touchless()) return;   // (Mario's Slides: the halo's rung)
+    if (_have_hp && (_hp.mg & 7) >= 2 && ((_hp.mg >> 3) & 31) + 0x168 == 0x178 && touchless()) return;   // (Pinball: A and the stick work its spring, nothing is pointed at)
     if (_have_hp && (_hp.mg & 7) >= 2 && ((_hp.mg >> 3) & 31) + 0x168 == 0x183 && touchless()) {   // Hide and Boo Seek: the torch ring
         if (!cursor) return;                                                                         // (game_rt.cpp mg_pad: A rubs its circle)
         const int edge = std::max(1, (int)std::lround(0.9f * s));

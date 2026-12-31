@@ -130,6 +130,7 @@ bool coop_hud_left_step() {
     return true;
 }
 
+std::function<void()> g_before_step;
 bool game_step(uint32_t keys, int tx, int ty, bool touch, int sx, int sy, int cx, int cy) {
     if (g_trapped) return false;
     if (netlink_role() == NET_HOST) netlink_set_native_n(native_n_set());   // (what its children will step)
@@ -293,7 +294,7 @@ bool game_step(uint32_t keys, int tx, int ty, bool touch, int sx, int sy, int cx
     const bool arrows = !touchless() && (g_set.cam_arrows == 2 || (g_set.cam_arrows == 0 && !g_pad_connected));   // the stick turns it instead
     g_lead_cam_x = cam; g_lead_cam_y = camv; g_lead_cam_max = kCamRates[std::clamp(g_set.cam_speed, 0, 2)];
     {   // (the other parts' voids, each its own camera's: game_cam's bits below are player 1's picture's)
-        uint32_t vv = 0;
+        uint32_t vv = (g_set.map_still ? 1 : 0) | (g_set.mg_gap ? 2 : 0);   // (bit 0: the map holds still; 1: the minigames' screen gap)
         for (int k = 1; k < 4; ++k) vv |= ((g_view_void_l[k] & 3) | (g_view_void_r[k] & 3) << 2) << (4 * k);
         if (!ok(game_call_view_voids(&g_game, vv), "game_view_voids")) return false;
     }
@@ -363,6 +364,8 @@ bool game_step(uint32_t keys, int tx, int ty, bool touch, int sx, int sy, int cx
         if (!ok(game_call_warp(&g_game, g_opt.level), "game_warp")) return false;
         g_opt.level = -1;
     }
+    if (g_before_step) g_before_step();
+    if (g_trapped) return false;
     if (!ok(game_call_input(&g_game, keys, tx, ty, touch ? 1 : 0), "game_input")) return false;
     uint32_t f = 0;
     const bool ran = ok(game_call_frame(&g_game, &f), "game_frame") && f != 0;

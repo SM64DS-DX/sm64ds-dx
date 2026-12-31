@@ -110,6 +110,16 @@ bool ScreenTiles::resolve_place(uint64_t ref, uint32_t pl, uint16_t *m) {
         const uint64_t key = ui_tile_key(mem, ref | 0x200);
         if (auto sc = tiles.places.find(ui_place_key(key, pl, place_scene)); sc != tiles.places.end())
             uc = Tiles2D::scoped_cell(sc->second);
+        else if (sc = tiles.places.find(ui_place_key(0, pl, place_scene)); sc != tiles.places.end())
+            uc = Tiles2D::scoped_cell(sc->second), uc.upside_down = true;   // (ui_place_above)
+        else if (const uint32_t from = ui_place_borrowed(pl, place_scene)) {   // (another place's tile, its palette and its flips)
+            const auto entry = [&](uint32_t a) { return (uint32_t)mem[a] | (uint32_t)mem[a + 1] << 8; };
+            const uint32_t here = entry(pl), there = entry(from), flips = here ^ there;
+            const uint64_t as = ref + ((uint64_t)(int64_t)((int)(there & 0x3FF) - (int)(here & 0x3FF)) << 10) +
+                                ((uint64_t)(int64_t)((int)(there >> 12) - (int)(here >> 12)) << 38);
+            if (sc = tiles.places.find(ui_place_key(ui_tile_key(mem, (as & ~0xC0ull) | (there >> 4 & 0xC0) | 0x200), from, place_scene)); sc != tiles.places.end())
+                uc = Tiles2D::scoped_cell(sc->second), uc.upside_down = flips & 0x800, uc.mirrored = flips & 0x400;
+        }
         if (place_log()) trace_place(ref, pl, key);
         it = tiles.cell_by_place.emplace(pk, uc).first;
     }

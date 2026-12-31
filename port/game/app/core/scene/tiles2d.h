@@ -68,6 +68,38 @@ inline uint64_t ui_card_key(uint64_t key, uint32_t r, uint32_t c, uint64_t pal_h
 inline uint64_t ui_place_key(uint64_t key, uint32_t map_addr, uint32_t scene) {
     return ui_scoped_key(key ^ 0x5A17C0DE9ACE0001ull, map_addr, 0x9A000000u, scene);
 }
+// The second Slides' room lowered to meet the touch screen's (Interface -> Seamless minigames: rt mg_gap_games.cpp): over the
+// top of its painting the map's rows 28-31 show, where the painted wall goes on up as its first four rows turned over. The
+// map entry that a painted one so stands at a second time (0 none); its art is found there by place alone (tile key 0).
+// The second Trampoline's towers the same: over them the map's last eight rows, the night sky's first turned over
+inline uint32_t ui_place_above(uint32_t map_addr, uint32_t scene) {
+    const bool room = scene == 0x173u;
+    const uint32_t base = room ? 0x0600A000u : 0x06008800u, row = (map_addr - base) / 64;
+    if ((!room && scene != 0x181u) || map_addr < base || row >= (room ? 4u : 8u)) return 0;
+    return base + ((room ? 31 : 63) - row) * 64 + map_addr % 64;
+}
+
+// Trampoline's city was painted as it first stands, the map's rows 4-27 and 30-53; it scrolls on as the catches add up, and the
+// space between the screens shows its rows 28 and 29. The painted map entry an unpainted one is drawn as (0 none): the dark girder
+// (28, 55) as the next one's, the wall and sky (29) as two rows down -- where a roof is by then, the sky beside it -- the
+// red crossbars as those above, and past the end as the last row
+inline uint32_t ui_place_borrowed(uint32_t map_addr, uint32_t scene) {
+    constexpr uint32_t kMap = 0x06008800u;
+    if (scene != 0x180u || map_addr < kMap || map_addr >= kMap + 64 * 64) return 0;
+    const uint32_t row = (map_addr - kMap) / 64, col = map_addr % 64 / 2;
+    const bool side = col < 4 || col >= 28, post = col == 2 || col == 3 || col == 28 || col == 29;
+    uint32_t r, c = col;
+    if (row == 28) r = post ? 25 : side && col >= 30 ? 46 : 37;
+    else if (row == 29) {
+        r = post ? 26 : 31;
+        if (col >= 20 && col <= 25 && col != 24) c = col == 25 ? 18 : col - 6;
+    }
+    else if (row == 55) r = side ? 44 : 46;
+    else if (row == 56) r = side ? 45 : 50;
+    else if (row >= 54) r = 53;
+    else return 0;
+    return kMap + r * 64 + c * 2;
+}
 
 // textures/ui_wide/<scene>_<engine>_<map base>.png: a minigame's or menu's backdrop painted 16:9 wide -- one text BG layer (by its
 // map's screen base: 0600a000 engine A, 0620.... B; engine "A" or "B" as the base says), in that minigame only (scene, 3-4
@@ -226,7 +258,7 @@ struct Tiles2D {
 private:
     friend struct TileFrame;     // (the build's own working state: tiles2d_build.h)
     friend struct ScreenTiles;
-    struct UiCell { uint32_t cell; uint16_t row; uint8_t src; };   // src 0 colour pack, 1 palette pack rgba, 2 indexed
+    struct UiCell { uint32_t cell; uint16_t row; uint8_t src; bool upside_down = false, mirrored = false; };   // src 0 colour pack, 1 palette pack rgba, 2 indexed
     // a ui_scoped.json value (kScopedInPal, kScoped8) as the cell its map texels name
     static UiCell scoped_cell(uint32_t v) {
         return (v & kScoped8) ? UiCell{v & ~(kScoped8 | kScopedInPal), kRow8, 0}

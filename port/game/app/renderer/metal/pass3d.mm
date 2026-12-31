@@ -197,6 +197,8 @@ static void pick_resolution(Pass3 &p, const HiresPresent &hp, bool mg_figs) {
 // The two-screen 3D games: the 3D screen's whole high-res picture (its 2D and 3D, as encode draws it), kept for the
 // next frame, when the DS shows its capture of it there (encode draws this in the capture's place)
 - (void)keepAltPicture:(id<MTLCommandBuffer>)cb width:(int)w height:(int)h {
+    const float whole = (float)h;   // (with the space between the screens: _gap3d)
+    if (_gap3d > 0) h = (int)_gap3d_h, _gap3d_h = (float)h;
     const int s = (int)_hp.alt_screen;   // (engine A's screen this frame, 3D on or not)
     if (s > 1 || _alt_run < 2 || g_opt.split > 0) { _alt_ok[0] = _alt_ok[1] = false; return; }
     if (!_alt_pic[s] || (int)_alt_pic[s].width != w || (int)_alt_pic[s].height != h) {
@@ -213,10 +215,16 @@ static void pick_resolution(Pass3 &p, const HiresPresent &hp, bool mg_figs) {
     [enc setRenderPipelineState:_pipe];
     static const float white[4] = {1, 1, 1, 1};
     const int mode = _t3 && (int)_hp.three_d == s ? 3 : 1;   // (its 3D with it only while there is 3D: as encode draws it)
-    [self quad:enc box:Box{0, 0, (float)w, (float)h, true} tex:_screen[s] color:white width:(float)w height:(float)h mode:mode screen:s];
+    const bool more = _gap3d > 0 && mode == 3;
+    _gap3d_quad = more;
+    [self quad:enc box:more ? Box{0, s == 1 ? h - whole : 0, (float)w, whole, true} : Box{0, 0, (float)w, (float)h, true} tex:_screen[s] color:white width:(float)w height:(float)h mode:mode screen:s];
+    _gap3d_quad = false;
     [enc endEncoding];
     _alt_ok[s] = true;
     _alt_at[s] = _hp.frame;
+    if (_turn_of) return;
+    if ([self turnFresh]) [self keepTurns:cb];
+    else if (s == 1) [self keepPair:cb];
 }
 
 @end

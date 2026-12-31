@@ -16,6 +16,10 @@ static float ultra_lens_shift(float k) {
 // the two-screen 3D games: engine A's screen changes every game frame (keepAltPicture)
 - (void)countTurns:(const HiresPresent *)hp {
     if (hp->frame == _alt_frame) return;
+    if (_turn_of || [self turnFresh]) {   // (both screens every step: always there)
+        _alt_run = 8; _alt_frame = hp->frame; _alt_prev3d = hp->alt_screen;
+        return;
+    }
     // -- by alt_screen, not the 3D's screen: their high score has no 3D yet swaps on (the DS's capture on the other
     // screen had shown its own low-res picture one frame in two)
     // (a frame or more skipped -- the window catching up -- keeps the run when the screen it is on fits the swap:
@@ -144,6 +148,19 @@ static float ultra_lens_shift(float k) {
     //  what the narrowing leaves out, a fifth now goes from the bottom and the rest from the top, as the moving
     //  line's band (0.40-0.90 of its picture); the game's culling opened to match: rt/view.cpp game_view, bit 31)
     _yshift = _ultra ? ultra_lens_shift(ultra_k) : 0.0f;
+    // a minigame's 3D drawn on into the space between the screens (mg_gap.mm), where the layout has it: down from the top
+    // one, up from the bottom one -- its own part as it was
+    _gap3d = 0;
+    // (the 3D games'; and Snowball Slalom's ball, which rolls from one screen to the other at the finish, up to 55 rows round: past
+    //  the space, on into the other screen -- gap3DAcross)
+    const bool ball = minigame_scene(*hp) == 0x179;
+    if (hp->mg_gap && (hp->alt_screen < 2 || ball) && hp->three_d < 2 && !_gap_part && g_opt.split == 0 && _draw_w > 0 && _draw_h > 0)
+        _gap3d = [self placement:(float)_draw_w height:(float)_draw_h].gap;
+    if (_gap3d > 0 && ball) _gap3d += 56;
+    if (_gap3d > 0) {
+        _yscale = DS_H / (DS_H + _gap3d);
+        _yshift = hp->three_d == 0 ? 1 - _yscale : _yscale - 1;
+    }
     if (static const bool tr = std::getenv("SM64DS_PART_TRACE") != nullptr; tr && g_opt.split > 0)
         std::fprintf(stderr, "part %d shape: frame %u tall %d tallw %d wide %d yscale %.3f gview %08x proj %.3f %.3f %.3f %.3f\n", _split_index, hp->frame, _tall, _tallw, _wide, yscale, g_view_tall, hp->proj[0], hp->proj[5], hp->proj[10], hp->proj[14]);
 }
