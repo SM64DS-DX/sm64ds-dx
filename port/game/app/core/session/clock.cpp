@@ -74,9 +74,7 @@ void Clock::tick(ClockHost &host, Input &in) {
             continue;
         }
         sub = 0;
-        uint32_t now_keys = keys | in.click_keys;
-        if ((now_keys & BTN_B) && host.have_frame() && host.frame().title_start) now_keys |= BTN_A;   // (PRESS START: the bottom button too --
-            //  on an Xbox or PlayStation pad the DS's A is the right one, and A or cross, a new player's first try, did nothing)
+        const uint32_t now_keys = keys | in.click_keys;
         in.click_keys = 0;
         team_note_step();
         int cam_x = in.cam_x, cam_y = in.cam_y;

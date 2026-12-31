@@ -364,7 +364,7 @@ static bool g_file_select;   // the title program shows the file select (its sta
 void touchless_title(uint32_t &keys, bool touch) {
     static const uint8_t *work;
     static int phase;        // 0 the logo, 1 the menu
-    static uint64_t launched;   // when the opening star was sent up (Start, A or a touch), else 0
+    static uint64_t launched;   // when the opening star was sent up (Start, A, B or a touch), else 0
     static uint32_t held;    // the press that switched: kept from the game until let go
     const uint8_t *w = data_ov007_0210342c;
     if (w != work) { work = w; phase = 0; held = 0; launched = 0; }
@@ -390,7 +390,7 @@ void touchless_title(uint32_t &keys, bool touch) {
     if (static const bool tr = std::getenv("SM64DS_TITLE_TRACE") != nullptr; tr && g_frames % 15 == 0)   // (debugging: the title's states)
         std::fprintf(stderr, "title %llu: st %d %d %d phase %d\n", (unsigned long long)g_frames, st[0], st[1], st[2], phase);
     if (st[2] == 0) {   // the opening star: on the bottom until sent up, then the top
-        if (st[1] == 11 && !launched && ((keys & 0x09) || touch)) launched = g_frames;
+        if (st[1] == 11 && !launched && ((keys & 0x0B) || touch)) { launched = g_frames; keys |= 0x01u; }   // (B: the pads' bottom button, a new player's first try)
         g_title_start = st[1] == 11 && !launched;
         // it leaves the bottom screen about a second and a half after
         g_menu_screen = st[1] == 11 && (!launched || g_frames < launched + 95) ? 1 : 0;
@@ -398,8 +398,8 @@ void touchless_title(uint32_t &keys, bool touch) {
     else if (st[2] == 3 && st[0] == 0 && phase == 0) {
         g_menu_screen = 0;
         g_title_start = st[1] == 0;
-        if (st[1] == 0 && (keys & 0x09)) { phase = 1; held = keys & 0x09; g_title_start = false; }
-        keys &= ~0xF9u;   // A, Start and the D-pad: nothing to pick on the logo
+        if (st[1] == 0 && (keys & 0x0B)) { phase = 1; held = keys & 0x0B; g_title_start = false; }
+        keys &= ~0xFBu;   // A, B, Start and the D-pad: nothing to pick on the logo (B went on to Mario's face)
     } else {
         g_menu_screen = 1;
     }
@@ -407,7 +407,12 @@ void touchless_title(uint32_t &keys, bool touch) {
     // Audio menu, and BACKLIGHT, nothing on a Mac) is not drawn (the host) and Up, the only way to it, does nothing
     g_title_hint = 0;
     if (g_menu_screen == 1 && phase == 1) {
-        if (st[2] == 3 && st[0] == 0) { g_title_hint = 1; keys &= ~0x40u; }
+        if (st[2] == 3 && st[0] == 0) {
+            g_title_hint = 1; keys &= ~0x40u;
+            // B picks too: it is where an Xbox or PlayStation pad has A and cross, a new player's first try. (The DS's B
+            // opens Mario's face to pull about, all touch with no button out: never on one screen, hostfix_manual.json)
+            if (keys & 0x02u) keys = (keys & ~0x02u) | 0x01u;
+        }
         else if (st[2] == 8) g_title_hint = 3;
     }
     held &= keys;

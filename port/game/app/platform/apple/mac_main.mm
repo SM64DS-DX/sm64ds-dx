@@ -119,7 +119,13 @@ static int run_live_test(GameRenderer *r, TestClock &clock, unsigned steps) {
             }
         @autoreleasepool {
             [r tick];
-            if (r->_clock.frames != drawn) { drawn = r->_clock.frames; [r shotRender:std::string() width:g_opt.width height:g_opt.height]; }
+            if (r->_clock.frames != drawn) {
+                drawn = r->_clock.frames;
+                static const unsigned every = std::getenv("SM64DS_LIVE_SHOT") ? (unsigned)std::atoi(std::getenv("SM64DS_LIVE_SHOT")) : 0;   // (a picture kept every so many)
+                char f[32] = "";
+                if (every && drawn % every == 0) std::snprintf(f, sizeof f, "live_%06u.png", drawn);
+                [r shotRender:std::string(f) width:g_opt.width height:g_opt.height];
+            }
         }
     }
     std::fprintf(stderr, "sm64ds: live test: %u steps\n", r->_clock.frames);
