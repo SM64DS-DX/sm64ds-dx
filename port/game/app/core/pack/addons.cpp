@@ -136,6 +136,46 @@ bool addon_remove(const std::string &id) {
     return plat::trash_path(packs_dir() + "/" + id);
 }
 
+// Oldest first. The version is that of the pack's own download (package.sh gives a pack the release's), which must be
+// on GameBanana before the app that names it is released
+static const PackNews kPackNews[] = {
+    {AddonKind::textures, "2026.12.31.2", false,
+     "Seamless minigames: the toy room in Mario's Slides as one picture, and sharper pipes, reels and score pages in the pinball games."},
+};
+
+int version_compare(const std::string &a, const std::string &b) {
+    const char *p = a.c_str(), *q = b.c_str();
+    while (*p || *q) {
+        char *e, *f;
+        const long x = std::strtol(p, &e, 10), y = std::strtol(q, &f, 10);
+        if (x != y) return x < y ? -1 : 1;
+        p = *e == '.' && e != p ? e + 1 : "";   // (to the end, or to what is no number: "-test")
+        q = *f == '.' && f != q ? f + 1 : "";
+    }
+    return 0;
+}
+
+PackUpdate addon_news(AddonKind kind) {
+    PackUpdate u;
+    const bool voices = kind == AddonKind::voices;
+    const std::string dir = voices ? addon_voices_dir() : addon_textures_dir();
+    for (const AddonPack &p : addon_packs(kind)) {
+        if (p.dir != dir || p.id != (voices ? "sm64ds-hd-voices" : "sm64ds-hd")) continue;
+        for (const PackNews &n : kPackNews) {
+            if (n.kind != kind || version_compare(p.version, n.version) >= 0) continue;
+            u.have = p.version, u.want = n.version;
+            u.needed |= n.needed;
+            u.what.push_back(n.what);
+        }
+    }
+    return u;
+}
+static const char *news_key(AddonKind k) { return k == AddonKind::voices ? "SM64DS.voicesNewsTold" : "SM64DS.packNewsTold"; }
+bool addon_news_due(AddonKind kind, const PackUpdate &u) {
+    return !u.want.empty() && (u.needed || version_compare(plat::pref(news_key(kind)), u.want) < 0);
+}
+void addon_news_told(AddonKind kind, const PackUpdate &u) { plat::set_pref(news_key(kind), u.want); }
+
 std::string rom_check(const std::string &path) {
     static const char *kEuSha256 = "ce5829aaa79f06c67140ed1f45cbca738b0a9d0180538c8c1498472d859db032";
     FILE *f = std::fopen(path.c_str(), "rb");

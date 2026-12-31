@@ -36,6 +36,7 @@
 // renderer: renderer/metal/; the session's logic (input, clock, VS / co-op flow): core/session/; the game's steps:
 // core/game/; the rest of core/ and platform/ as port/docs/ARCHITECTURE.md lists them.
 #include "platform/apple/mac_app.h"
+#include "platform/apple/addons_prompt.h"
 #include "renderer/metal/metal_renderer.h"   // the Metal renderer behind gfx::Renderer
 
 // VS on this Mac (split screen) and over the network: chosen on the VS choice board (renderer/metal/vs_pictures.h)
@@ -200,63 +201,7 @@ int main(int argc, char **argv) {
             [[NSUserDefaults standardUserDefaults] setObject:rom forKey:@"SM64DSRom"];
             setenv("SM64DS_ROM", rom.fileSystemRepresentation, 1);
         }
-        // First start without the HD packs: one prompt recommending both, with their download pages; once each,
-        // Add-ons later
-        const bool want_tex = addon_packs().empty() && addon_textures_label() == "None" &&
-                              ![[NSUserDefaults standardUserDefaults] boolForKey:@"SM64DS.packOffered"];
-        const bool want_voi = addon_packs(AddonKind::voices).empty() && addon_voices_dir().empty() &&
-                              ![[NSUserDefaults standardUserDefaults] boolForKey:@"SM64DS.voicesOffered"];
-        if (!batch && g_opt.shot.empty() && (want_tex || want_voi)) {
-            if (want_tex) [[NSUserDefaults standardUserDefaults] setBool:YES forKey:@"SM64DS.packOffered"];
-            if (want_voi) [[NSUserDefaults standardUserDefaults] setBool:YES forKey:@"SM64DS.voicesOffered"];
-            [NSApplication sharedApplication];
-            NSAlert *al = [[NSAlert alloc] init];
-            al.messageText = want_tex && want_voi ? L("Get the HD packs (recommended)")
-                           : want_tex ? L("Get the HD Texture Pack (recommended)") : L("Get the HD Voice Pack (recommended)");
-            al.informativeText = want_tex && want_voi
-                ? L("SM64DS DX looks and sounds its best with two free add-ons: the HD Texture Pack (redrawn textures, menus and lettering) and the HD Voice Pack (every voice clip at full quality). Download them from GameBanana, then install the .zip files here, or later from the menu: Add-ons.")
-                : want_tex ? L("SM64DS DX looks its best with the free HD Texture Pack: redrawn textures, menus and lettering. Download it from GameBanana, then install the .zip here, or later from the menu: Add-ons.")
-                           : L("The free HD Voice Pack plays every voice clip at full quality. Download it from GameBanana, then install the .zip here, or later from the menu: Add-ons.");
-            [al addButtonWithTitle:L("Open GameBanana")];
-            [al addButtonWithTitle:L("Install Downloaded Packs…")];
-            [al addButtonWithTitle:L("Not Now")];
-            NSModalResponse r = [al runModal];
-            if (r == NSAlertFirstButtonReturn) {   // the download pages in the web browser, then a wait for the downloads
-                const std::string t = addon_page(AddonKind::textures), v = addon_page(AddonKind::voices);
-                if (want_tex) [[NSWorkspace sharedWorkspace] openURL:[NSURL URLWithString:@(t.c_str())]];
-                if (want_voi && (!want_tex || v != t)) [[NSWorkspace sharedWorkspace] openURL:[NSURL URLWithString:@(v.c_str())]];
-                NSAlert *wait = [[NSAlert alloc] init];
-                wait.messageText = L("When the downloads have finished");
-                wait.informativeText = L("Choose the downloaded .zip files to install them. You can also do it later from the menu: Add-ons -> Install pack.");
-                [wait addButtonWithTitle:L("Install Downloaded Packs…")];
-                [wait addButtonWithTitle:L("Later")];
-                r = [wait runModal] == NSAlertFirstButtonReturn ? NSAlertSecondButtonReturn : NSAlertThirdButtonReturn;
-            }
-            if (r == NSAlertSecondButtonReturn) {
-                NSOpenPanel *panel = [NSOpenPanel openPanel];
-                panel.message = L("Choose the downloaded packs (.zip)");
-                panel.allowedContentTypes = @[UTTypeZIP, UTTypeFolder];
-                panel.canChooseDirectories = YES;
-                panel.allowsMultipleSelection = YES;
-                panel.directoryURL = [[NSFileManager defaultManager] URLsForDirectory:NSDownloadsDirectory inDomains:NSUserDomainMask].firstObject;
-                if ([panel runModal] == NSModalResponseOK) {
-                    int ok = 0;
-                    std::string failed;
-                    for (NSURL *u in panel.URLs) {
-                        std::string id;
-                        AddonKind kind = AddonKind::textures;
-                        const std::string why = addon_install(u.path.fileSystemRepresentation, &id, &kind);
-                        if (why.empty()) { addon_set_active(id, kind); ++ok; }
-                        else if (failed.empty()) failed = why;
-                    }
-                    if (ok) addon_refresh();
-                    NSAlert *done = [[NSAlert alloc] init];
-                    done.messageText = failed.empty() ? (ok > 1 ? L("Packs installed") : L("Pack installed")) : L("The pack could not be installed");
-                    done.informativeText = failed.empty() ? L("It is in use from now on.") : L(failed.c_str());
-                    [done runModal];
-                }
-            }
-        }
+        if ((!batch && g_opt.shot.empty()) || std::getenv("SM64DS_PROMPT_SHOT")) offer_packs();   // (addons_prompt.mm: none yet, or a newer one goes with this version)
         // A build to share (no project path compiled in): the save lives in Application Support,
         // beside the add-ons -- the project build keeps its build/sm64ds.sav
         if (!std::getenv("SM64DS_SAVE") && std::string(SM64DS_REPO_ROOT).empty()) {

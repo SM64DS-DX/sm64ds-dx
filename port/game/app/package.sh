@@ -100,6 +100,10 @@ codesign --verify --deep --strict "$APP" || fail "the app's signature does not v
 [ "$(/usr/libexec/PlistBuddy -c 'Print :LSMinimumSystemVersion' "$APP/Contents/Info.plist")" = "15.0" ] || fail "LSMinimumSystemVersion is not 15.0"
 "$PYTHON" port/tools/check_no_rom_data.py "$SM64DS_ROM" "$APP/Contents/MacOS/sm64ds"
 
+# the newest pack the app tells players of (core/pack/addons.cpp kPackNews) cannot be one that is not out yet
+NEWS=$(sed -n 's/^ *{AddonKind::[a-z]*, "\([0-9.]*\)".*/\1/p' port/game/app/core/pack/addons.cpp | sort -t. -k1,1n -k2,2n -k3,3n -k4,4n | tail -1)
+[ "$(printf '%s\n%s\n' "$NEWS" "$VERSION" | sort -t. -k1,1n -k2,2n -k3,3n -k4,4n | tail -1)" = "$VERSION" ] || fail "addons.cpp names a pack ($NEWS) newer than this version ($VERSION)"
+
 # 3. the texture pack, as its own download (rollback copies -- *.v<N>, *rollback*, *.bak -- stay out)
 PACK="$STAGE/pack/sm64ds-hd"
 mkdir -p "$PACK"
@@ -189,6 +193,7 @@ hdiutil create -volname "SM64DS DX $VERSION" -srcfolder "$STAGE/dmg" -ov -format
 [ -d "$STAGE/voicepack/sm64ds-hd-voices" ] && (cd "$STAGE/voicepack" && ditto -c -k --norsrc --noextattr --noqtn --noacl --keepParent sm64ds-hd-voices "$DIST/SM64DS-DX-HD-Voices-$VERSION.zip")
 {
     echo "SM64DS DX $VERSION"
+    echo "newest pack the app tells players of: $NEWS (new art this version shows? add a line to addons.cpp kPackNews, and put the pack up first)"
     echo "commit: $(git rev-parse HEAD)$(git diff --quiet HEAD -- port src include 2>/dev/null || echo ' (with uncommitted changes)')"
     echo "built: $(date -u '+%Y-%m-%d %H:%M:%S UTC') on macOS $(sw_vers -productVersion)"
     echo "wasm2c: $(wasm2c --version 2>/dev/null)  wasi-libc: $(basename "$WASI_LIBC")  wasi-runtimes: $(basename "$WASI_RT")"

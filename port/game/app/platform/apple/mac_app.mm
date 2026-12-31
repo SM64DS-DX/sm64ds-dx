@@ -164,9 +164,11 @@ void mac_loading_begin() {
         settings_refresh_packs();
         audio_load_voices(false);
     } else if (k == "addon_get") {   // the packs' download pages, in the web browser
+        // (when a newer one goes with this version, that one's alone)
         const std::string t = addon_page(AddonKind::textures), v = addon_page(AddonKind::voices);
-        [[NSWorkspace sharedWorkspace] openURL:[NSURL URLWithString:@(t.c_str())]];
-        if (v != t) [[NSWorkspace sharedWorkspace] openURL:[NSURL URLWithString:@(v.c_str())]];
+        const bool tex = !addon_news(AddonKind::textures).want.empty(), voi = !addon_news(AddonKind::voices).want.empty();
+        if (tex || !voi) [[NSWorkspace sharedWorkspace] openURL:[NSURL URLWithString:@(t.c_str())]];
+        if (v != t && (voi || !tex)) [[NSWorkspace sharedWorkspace] openURL:[NSURL URLWithString:@(v.c_str())]];
     } else if (k == "addon_folder") {
         NSString *dir = [@(addon_root().c_str()) stringByAppendingPathComponent:@"packs"];
         [[NSFileManager defaultManager] createDirectoryAtPath:dir withIntermediateDirectories:YES attributes:nil error:nil];

@@ -46,6 +46,26 @@ std::string addon_install(const std::string &path, std::string *id, AddonKind *k
 std::string addon_page(AddonKind kind);
 bool addon_remove(const std::string &id);
 
+// What the HD packs have gained that this version of the app shows better (or, needed, cannot do without): the table in
+// addons.cpp, a line added there whenever a release goes with a newer pack. addon_news: the lines newer than the pack
+// of ours in use, oldest first; none when it is up to date, another maker's, or there is none
+struct PackNews {
+    AddonKind kind;
+    const char *version;   // the first pack that has it
+    bool needed;           // this version of the app does not look right without it
+    const char *what;      // in the player's words (translated: core/ui/i18n_strings.inc)
+};
+struct PackUpdate {
+    std::string have, want;            // the versions in use and wanted; want "": nothing to say
+    bool needed = false;
+    std::vector<const char *> what;
+};
+PackUpdate addon_news(AddonKind kind);
+// ... as the start's message, told once for each new version -- a needed one at every start
+bool addon_news_due(AddonKind kind, const PackUpdate &u);
+void addon_news_told(AddonKind kind, const PackUpdate &u);
+int version_compare(const std::string &a, const std::string &b);   // "2026.12.31.2" by its numbers: < 0, 0, > 0
+
 // The player's cartridge dump: the European Super Mario 64 DS the app was made for ("" if it is),
 // else why not (it is checked by its SHA-256 -- a fingerprint, nothing of the game's)
 std::string rom_check(const std::string &path);

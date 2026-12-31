@@ -346,6 +346,16 @@ static void refresh_kind(std::vector<SettingTab> &tabs, AddonKind kind, const ch
 void settings_refresh_packs_into(std::vector<SettingTab> &tabs) {
     refresh_kind(tabs, AddonKind::textures, "pack", g_pack_ids, g_pack_names, g_set.pack);
     refresh_kind(tabs, AddonKind::voices, "voice_pack", g_voice_ids, g_voice_names, g_set.voice_pack);
+    // Get packs says when a newer one goes with this version of the app, and what it brings
+    static const SettingRow *const plain = [&] { for (SettingTab &t : tabs) for (SettingRow &r : t.rows) if (std::string(r.key) == "addon_get") return new SettingRow(r); return (SettingRow *)nullptr; }();
+    const PackUpdate tex = addon_news(AddonKind::textures), voi = addon_news(AddonKind::voices);
+    const char *news = !tex.what.empty() ? tex.what.back() : !voi.what.empty() ? voi.what.back() : nullptr;
+    for (SettingTab &t : tabs)
+        for (SettingRow &r : t.rows)
+            if (plain && std::string(r.key) == "addon_get") {
+                r.values = news ? std::vector<const char *>{"Newer pack available", "Newer pack available"} : plain->values;
+                r.help = news ? news : plain->help;
+            }
 }
 void settings_refresh_packs() { settings_refresh_packs_into(settings_tabs()); }
 const std::vector<std::string> &settings_pack_ids() { return g_pack_ids; }

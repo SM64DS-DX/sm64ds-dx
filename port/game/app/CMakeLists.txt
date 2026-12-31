@@ -80,7 +80,7 @@ set(SM64DS_PLATFORM_SOURCES   # platform/: the interfaces (platform.h) and what 
     platform/clock.cpp platform/tasks.cpp platform/test_pads.cpp platform/nintendo_reports.cpp platform/apple/clock.mm platform/apple/tasks.mm
     platform/apple/audio_out.mm platform/apple/files.mm platform/apple/fft.mm platform/apple/images.mm
     platform/apple/caps.mm platform/apple/canvas.mm platform/apple/input_gc.mm
-    platform/apple/mac_main.mm platform/apple/mac_app.mm platform/apple/rumble.mm)
+    platform/apple/mac_main.mm platform/apple/mac_app.mm platform/apple/addons_prompt.mm platform/apple/rumble.mm)
 # The shader libraries, compiled at build time into gen/shaders_{scene,post,post1}.metallib, which the link puts in
 # the binary (sections __TEXT,__sh_scene, __sh_post, __sh_post1); renderer/metal/shader_lib.mm loads them. Each is the
 # Slang files (renderer/shaders/) and one Metal file (renderer/metal/shaders/README.md: the two
