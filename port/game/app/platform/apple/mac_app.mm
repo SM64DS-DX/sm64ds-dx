@@ -197,6 +197,7 @@ void mac_loading_begin() {
 @end
 
 @implementation GameView {
+    bool _looking;    // (a drag that turns the camera: session::Input::mouse_look)
     bool _on_arrow;   // (a click that began on the VS course select's arrows: no stylus till it is let go)
 }
 - (BOOL)acceptsFirstResponder { return YES; }
@@ -260,6 +261,7 @@ static void set_setting(const char *key, int value) {
     }
     if (const uint32_t b = button_for(e.keyCode, e.charactersIgnoringModifiers)) { r->_in.keys |= b; return; }
     if (e.isARepeat) return;
+    if (e.keyCode == 49) { [r mousePress]; return; }   // Space: PRESS START, as a click
     if (c >= '1' && c <= '5') set_setting("layout", c - '0');
     else if (e.keyCode == 48) { if (![r splitShown]) set_setting("swap", !g_set.swap); }   // Tab (split screen: nothing to swap)
     else if (c == 'p' || c == 'P') r.corner = (r.corner + 1) & 3;
@@ -310,9 +312,16 @@ static void set_setting(const char *key, int value) {
         return;
     }
     [self stylus:e down:YES];
+    _looking = !self.renderer->_in.touch && [self.renderer mousePress];   // (not on the touch screen: the title's start, or a look round)
 }
-- (void)mouseDragged:(NSEvent *)e { if (!_on_arrow) [self stylus:e down:YES]; }
-- (void)mouseUp:(NSEvent *)e { [self stylus:e down:NO]; }
+- (void)mouseDragged:(NSEvent *)e {
+    if (_looking) self.renderer->_in.mouse_look((float)e.deltaX, (float)e.deltaY);
+    else if (!_on_arrow) [self stylus:e down:YES];
+}
+- (void)mouseUp:(NSEvent *)e { _looking = false; [self stylus:e down:NO]; }
+- (void)rightMouseDown:(NSEvent *)e { [self.renderer renderWait]; _looking = [self.renderer mousePress]; }   // (the right button: a look from anywhere)
+- (void)rightMouseDragged:(NSEvent *)e { if (_looking) self.renderer->_in.mouse_look((float)e.deltaX, (float)e.deltaY); }
+- (void)rightMouseUp:(NSEvent *)e { _looking = false; }
 @end
 
 @interface AppDelegate : NSObject <NSApplicationDelegate>

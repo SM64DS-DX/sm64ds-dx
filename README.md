@@ -129,8 +129,9 @@ you start. You can add or remove them later from the menu (Esc, or Home on a con
 ## Controls
 
 Any recent controller works straight away (DualSense, DualShock 4, Xbox, Switch Pro). On a keyboard, the
-arrows are the D-pad, X and Z are A and B, S and A are X and Y, Q and W are L and R, Return is Start, the mouse
-is the touch screen, and Esc opens the settings menu. Everything except the D-pad and the menu keys can be
+arrows are the D-pad, X and Z are A and B, S and A are X and Y, Q and W are L and R, Return is Start, and Esc
+opens the settings menu. Drag with the mouse to turn the camera; on the map, the menus and the minigames it's
+the touch screen. Everything except the D-pad and the menu keys can be
 changed under Controls → Change buttons. The full list is in the README inside the .dmg.
 
 ## Building it yourself

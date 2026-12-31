@@ -76,6 +76,8 @@ void MacSessionHost::vs_ask() { [r vsAsk:false]; }
 
 // A point in the view (pixels, top-left origin) to touch-screen coordinates,
 // if it lands on the touch screen (the physical bottom one) where it is drawn.
+- (BOOL)mousePress { MacSessionHost h{self}; return _in.mouse_press(h); }
+
 - (BOOL)touchAt:(NSPoint)pt width:(float)W height:(float)H x:(int *)x y:(int *)y {
     const Placement p = [self placement:W height:H];
     const Box b = ds_area(p.bottom, 1);

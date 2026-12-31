@@ -70,7 +70,7 @@ using rt::g_hud_time; using rt::g_native_on; using rt::g_native_sub; using rt::g
 using rt::g_hud_count; using rt::g_hud_group_oam; using rt::g_meter_frame; using rt::hud_oam_for_ppu;   // (hud's)
 using rt::g_menu_input_frame; using rt::g_tl_clear_frame; using rt::g_tl_clear_castle; using rt::g_tl_clear_quit;   // (touchless')
 using rt::g_tl_char_frame; using rt::g_tl_char_lr; using rt::g_starsel_frame; using rt::g_tl_clear_saving_frame;
-using rt::g_tl_pause_frame; using rt::g_tl_pause_lr_frame; using rt::g_tl_pause_castle; using rt::g_tl_pause_vs; using rt::g_menu_screen; using rt::g_title_hint;
+using rt::g_tl_pause_frame; using rt::g_tl_pause_lr_frame; using rt::g_tl_pause_castle; using rt::g_tl_pause_vs; using rt::g_menu_screen; using rt::g_title_hint; using rt::g_title_start;
 using rt::g_file_select; using rt::tl_over_up; using rt::g_tl_bottom_frame;
 using rt::g_cam_n; using rt::cam_scene;   // (split_cam's)
 using rt::g_stage_gone;   // (battle's)
@@ -225,6 +225,8 @@ struct HiresPresent {
     float sling[4];                             // the slingshots' band (Bob-omb Squad, the basket throw), as the game drew it last:
                                                 // x of its left and right strands' lower ends, their y (the touch screen's DS
                                                 // pixels), 1 stretched / 0 none -- from the fork's tips (108, 34) and (148, 34)
+    uint32_t title_start;                       // Touchless: the title waits for a start -- the opening star or the logo (TOUCH TO
+                                                // START), nothing to pick: any main button or a click anywhere will do (core/session/input)
 };
 static_assert(sizeof(HiresTri) == 192, "HiresTri layout");
 
@@ -1139,6 +1141,7 @@ EXPORT("game_present_hires") uint32_t game_present_hires() {
     std::memcpy(out.obj_group, g_obj_group, sizeof out.obj_group);
     mg_trace(out);
     out.mg_line = g_mg_line;
+    out.title_start = g_title_start ? 1u : 0u;
     out.menu_screen = g_menu_screen >= 0 ? g_menu_screen : sm64ds_touchless && g_tl_bottom_frame + 2 >= g_frames ? 1 : -1;
     {   // Touchless mode's button hints: the page up, for the host's strip (VS: the host's own screens have theirs)
         uint32_t h = 0;

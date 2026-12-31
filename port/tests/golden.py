@@ -181,7 +181,7 @@ def run_case(binary, out, route, sset, size):
     args += ['--frames', str(r['frames']), '--size', size, '--audio', '0',
              '--wav', os.path.join(d, 'audio.wav'), '--shot', os.path.join(d, 'shot.png'),
              '--shot-every', str(r['every'])]
-    args += ['--set', 'coop_screen=0', '--set', 'coop_split2=1', '--set', 'vs_split2=1']   # (Shared when close: the co-op cases cover joining and splitting; two players above and below, as the cases were made. The game's defaults: Always split, side by side)
+    args += ['--set', 'coop_screen=0', '--set', 'coop_split2=1', '--set', 'vs_split2=1', '--set', 'touchless=0']   # (Touchless Auto, its old default; Shared when close: the co-op cases cover joining and splitting; two players above and below, as the cases were made. The game's defaults: Always split, side by side)
     for k, v in SETS[sset].items():
         args += ['--set', '%s=%d' % (k, v)]
     t0 = time.time()

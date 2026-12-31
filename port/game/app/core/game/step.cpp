@@ -288,17 +288,16 @@ bool game_step(uint32_t keys, int tx, int ty, bool touch, int sx, int sy, int cx
         }
     }
     if (!ok(game_call_stick(&g_game, sx, sy), "game_stick")) return false;
-    static const int rates[3] = {0x180, 0x2c0, 0x400};   // the camera's turn at full tilt, per frame
     const int cam = g_set.cam_invert ? -cx : cx;
-    const int camv = std::clamp(g_set.cam_invert ? -cy : cy, -4096, 4096);
+    const int camv = std::clamp(g_set.cam_invert ? -cy : cy, -8191, 8191);
     const bool arrows = !touchless() && (g_set.cam_arrows == 2 || (g_set.cam_arrows == 0 && !g_pad_connected));   // the stick turns it instead
-    g_lead_cam_x = cam; g_lead_cam_y = camv; g_lead_cam_max = rates[std::clamp(g_set.cam_speed, 0, 2)];
+    g_lead_cam_x = cam; g_lead_cam_y = camv; g_lead_cam_max = kCamRates[std::clamp(g_set.cam_speed, 0, 2)];
     {   // (the other parts' voids, each its own camera's: game_cam's bits below are player 1's picture's)
         uint32_t vv = 0;
         for (int k = 1; k < 4; ++k) vv |= ((g_view_void_l[k] & 3) | (g_view_void_r[k] & 3) << 2) << (4 * k);
         if (!ok(game_call_view_voids(&g_game, vv), "game_view_voids")) return false;
     }
-    if (!ok(game_call_cam(&g_game, cam, rates[std::clamp(g_set.cam_speed, 0, 2)],
+    if (!ok(game_call_cam(&g_game, cam, kCamRates[std::clamp(g_set.cam_speed, 0, 2)],
                           (arrows ? 1u : 0u) | (g_set.widescreen && !g_view_tall ? 2u : 0u) |
                               ((g_set.counters == 2 || (g_set.counters == 0 && (g_set.layout == 5 || touchless()))) ? 4u : 0u) |
                               ((g_set.layout == 5 || touchless()) ? 8u : 0u) |   // the corner map: the whole map
@@ -306,7 +305,7 @@ bool game_step(uint32_t keys, int tx, int ty, bool touch, int sx, int sy, int cx
                               (g_view_void_l[0] << 6) | (g_view_void_r[0] << 30) |      // the view past the room's edge (sm64ds_cam_clear)
                               // ray-traced shadows: actors a little past the view's edges drawn too, to cast into it
                               (g_set.shadows >= 1 && !std::getenv("SM64DS_NO_CLIP_MARGIN") ? 32u : 0u) |
-                              ((uint32_t)(camv + 4096) << 8) |
+                              ((uint32_t)(camv + 8192) << 8) |
                               ((uint32_t)std::clamp(g_set.draw_distance, 0, 3) << 22) |
                               (g_set.swim_invert ? 1u << 24 : 0u) | (g_set.cannon_invert ? 1u << 25 : 0u) |
                               (g_view_indoors ? 1u << 26 : 0u) | (g_set.cam_style ? 1u << 27 : 0u) | ((uint32_t)(native_n_set() - 1) << 28)), "game_cam"))

@@ -634,6 +634,7 @@ struct MacSessionHost : session::ClockHost {   // (made per call: wrappers)
 - (bool)mgBand:(double)dt r2:(bool)r2 a:(bool)a dpad:(uint32_t)dpad sx:(float)sx sy:(float)sy;
 - (bool)batchPointer:(int)rx ry:(int)ry touch:(bool)touch a:(bool)a dpad:(uint32_t)dpad x:(int *)x y:(int *)y;
 - (void)pollController:(double)dt;
+- (BOOL)mousePress;   // a click off the touch screen (session::Input::mouse_press)
 - (BOOL)touchAt:(NSPoint)pt width:(float)W height:(float)H x:(int *)x y:(int *)y;
 - (void)toggleFreeze;
 - (void)noteSpot;

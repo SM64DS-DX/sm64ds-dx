@@ -74,11 +74,15 @@ void Clock::tick(ClockHost &host, Input &in) {
             continue;
         }
         sub = 0;
-        const uint32_t now_keys = keys | in.click_keys;
+        uint32_t now_keys = keys | in.click_keys;
+        if ((now_keys & BTN_B) && host.have_frame() && host.frame().title_start) now_keys |= BTN_A;   // (PRESS START: the bottom button too --
+            //  on an Xbox or PlayStation pad the DS's A is the right one, and A or cross, a new player's first try, did nothing)
         in.click_keys = 0;
         team_note_step();
-        g_rec.note(frames + 1, InputState{now_keys, tx, ty, touch, in.stick_x, in.stick_y, in.cam_x, in.cam_y}, std::max(local_players(), g_coop_n));
-        if (game_step(now_keys, tx, ty, touch, in.stick_x, in.stick_y, in.cam_x, in.cam_y)) { ++steps; ++frames; g_rec.stepped(); }
+        int cam_x = in.cam_x, cam_y = in.cam_y;
+        in.take_look(host, &cam_x, &cam_y);   // (the mouse's drag)
+        g_rec.note(frames + 1, InputState{now_keys, tx, ty, touch, in.stick_x, in.stick_y, cam_x, cam_y}, std::max(local_players(), g_coop_n));
+        if (game_step(now_keys, tx, ty, touch, in.stick_x, in.stick_y, cam_x, cam_y)) { ++steps; ++frames; g_rec.stepped(); }
         else if (g_trapped) {
             static bool told;
             if (!told) {

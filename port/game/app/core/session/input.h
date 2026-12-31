@@ -39,6 +39,12 @@ struct Input {
     bool touch = false;
     int tx = 0, ty = 0;
     uint32_t click_keys = 0;   // buttons a click on the picture pressed (the course select's arrows): the next step's only
+    // the mouse off the touch screen (the window's shell sends it here when its press was not the stylus's)
+    bool mouse_press(InputHost &host);           // a click on the picture: starts the title; true if a drag from it is a look
+    void mouse_look(float dx, float dy) { look_x += dx; look_y += dy; }   // that drag: points moved, right and down +
+    void take_look(InputHost &host, int *cx, int *cy);   // a game step's share of it, as the right stick's turn (game_cam)
+    float look_x = 0, look_y = 0;     // the drag not yet turned into the camera's turn
+    float look_px = 0, look_py = 0;   // ... and what the step before took of it (each is given for two)
     // the controller's
     uint32_t pad_keys = 0;
     int stick_x = 0, stick_y = 0;   // the left stick for walking (game_stick), -4096..4096

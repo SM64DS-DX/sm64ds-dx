@@ -93,7 +93,7 @@ struct MacBatchHost : BatchHost {
 };
 
 
-// SM64DS_LIVE_TEST=steps (test runs, with --shot, SM64DS_RECORD and SM64DS_TEST_PADS): the live window's own path -- its
+// SM64DS_LIVE_TEST=steps (test runs, with --shot, SM64DS_RECORD, SM64DS_TEST_PADS and SM64DS_TEST_MOUSE): the live window's own path -- its
 // clock's tick, the controllers polled, the boards, the recording -- for that many game steps, with no window and its time
 // two ticks a DS frame, as fast as it goes. Each picture is drawn as a window's is, offscreen
 struct TestClock final : plat::Clock {
@@ -106,6 +106,17 @@ static int run_live_test(GameRenderer *r, TestClock &clock, unsigned steps) {
     unsigned drawn = 0;
     for (uint64_t n = 0; r->_clock.frames < steps && !g_trapped && n < 40ull * steps; ++n) {
         clock.t += (n % 97 == 96 ? 3.0 : 0.5) / DS_HZ;   // (now and then late: several steps to a picture, as on a busy Mac)
+        if (const char *e = std::getenv("SM64DS_TEST_MOUSE"))   // ("step:dx,dy;...": pressed off the touch screen at that step, dragged so far, let go)
+            for (const char *q = e; q && *q; q = std::strchr(q, ';') ? std::strchr(q, ';') + 1 : nullptr) {
+                static unsigned done = 0;
+                static bool look = false;
+                unsigned at = 0; float dx = 0, dy = 0;
+                if (std::sscanf(q, "%u:%f,%f", &at, &dx, &dy) != 3 || at != r->_clock.frames || at <= done) continue;
+                if (at != done + 1) look = [r mousePress];   // (steps in a row: one drag)
+                done = at;
+                std::fprintf(stderr, "test mouse: step %u, look %d, keys %x\n", at, look, r->_in.click_keys);
+                if (look) r->_in.mouse_look(dx, dy);
+            }
         @autoreleasepool {
             [r tick];
             if (r->_clock.frames != drawn) { drawn = r->_clock.frames; [r shotRender:std::string() width:g_opt.width height:g_opt.height]; }

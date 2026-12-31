@@ -13,7 +13,8 @@ struct Settings {
     int ds_original = 0;       // Play as on the DS: 1 while the Preset is DS original and kDsRows (settings.cpp) at the DS's
                                // values -- worked out from them, never saved (settings_ds_apply sets them)
     int layout = 1;            // 1 focus, 2 stacked, 3 side, 4 single
-    int touchless = 0;         // 0 auto (with a controller), 1 on, 2 off: one screen, no touch-only controls
+    int touchless = 1;         // 0 auto (with a controller), 1 on, 2 off: one screen, no touch-only controls. On for everyone: with Auto,
+                               // a new player on the keyboard started on a black screen, the game in the small inset
     int swap = 0;              // the other screen is main
     int counters = 0;          // lives and stars: 0 auto (main screen in Single + map), 1 touch screen, 2 main screen
     int map_opacity = 2;       // the corner map (layout 5): 25 / 50 / 75 / 100%
@@ -114,6 +115,7 @@ struct Settings {
     int pointer_speed = 1;     // 0 slow, 1 normal, 2 fast
     int movement = 0;          // how the stick moves the player: 0 the DS's rules, 1 the N64's, 2 a modern 3D Mario's (game_rt.cpp sm64ds_move_*)
     int cam_style = 1;         // 0 the DS's camera as it is, 1 modern: kept off walls, thin things faded
+    int mouse_speed = 2;       // a mouse drag's camera turn: 0 very slow .. 2 normal .. 4 very fast (kMouseTurn, core/session/input.cpp)
     int cam_speed = 1;         // the right stick's camera turn: 0 slow, 1 normal, 2 fast
     int cam_invert = 0;        // 1: the camera turns the other way
     int swim_invert = 1;       // 1: the stick's up and down swapped while swimming (up swims upward; the DS dives)

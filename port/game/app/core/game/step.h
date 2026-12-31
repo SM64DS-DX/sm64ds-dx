@@ -7,6 +7,8 @@
 #include <cstdint>
 #include <vector>
 
+inline constexpr int kCamRates[3] = {0x180, 0x2c0, 0x400};   // Camera speed: the camera's turn at full tilt, per step
+
 struct Present { uint32_t top, bottom, three_d, frame; };   // game_rt.cpp's GamePresent
 bool game_start();
 bool game_step(uint32_t keys, int tx, int ty, bool touch, int sx = 0, int sy = 0, int cx = 0, int cy = 0);

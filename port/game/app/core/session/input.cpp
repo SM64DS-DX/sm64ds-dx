@@ -390,4 +390,37 @@ void Input::poll(InputHost &host, double dt) {
     if (pad_touch) pointer_active = now;
 }
 
+// The mouse, one screen: the picture is no touch screen in play, and the logo's TOUCH TO START is the DS's top
+// screen, so a click there did nothing. A click starts the title; a drag in play turns the camera, as the right stick
+// does (keyboard and mouse had no way to: the DS's camera arrows are touch buttons, not shown on one screen)
+bool Input::mouse_press(InputHost &host) {
+    look_x = look_y = look_px = look_py = 0;
+    if (!host.have_frame() || menu_open() || vs_choice_open()) return false;
+    if (host.frame().title_start) { click_keys |= BTN_A; return false; }
+    return host.frame().cam_stick != 0;
+}
+
+void Input::take_look(InputHost &host, int *cx, int *cy) {
+    if (!host.have_frame() || !host.frame().cam_stick || menu_open() || *cx || *cy) {   // (not in play, or the stick has it)
+        look_x = look_y = look_px = look_py = 0;
+        return;
+    }
+    // Mouse speed: degrees a point of the mouse. The stick's turn is its tilt squared (camera.cpp cam_rate_ds,
+    // sm64ds_cam_pitch): at full tilt Camera speed's rate round, and 0.024 radians a DS step up at Normal -- so the points that
+    // make full tilt are worked out from it, and the mouse turns the same whatever Camera speed says. The tilt may go past full,
+    // to twice (four times the turn: a hand is quicker than a stick), what is over waiting for the next steps (a tenth of a
+    // second's worth: a flick must not go on turning after the hand stops). The game reads the stick every other step, and
+    // natively each for half: each step's drag is given for two
+    static const float kMouseTurn[5] = {0.10f, 0.16f, 0.25f, 0.38f, 0.55f};
+    const float turn = kMouseTurn[std::clamp(g_set.mouse_speed, 0, 4)], rate = (float)kCamRates[std::clamp(g_set.cam_speed, 0, 2)];
+    auto take = [](float &left, float &before, float full) {
+        const float half = full * 2, d = std::clamp(left, -half, half), sum = d + before;
+        left = std::clamp(left - d, -6 * half, 6 * half);
+        before = d;
+        return (int)std::lround(std::copysign(4096.0f * std::sqrt(std::fabs(sum) / full), sum));
+    };
+    *cx = take(look_x, look_px, rate * 360.0f / 65536.0f / turn);
+    *cy = -take(look_y, look_py, 0.024f * 57.29578f * rate / kCamRates[1] / turn);
+}
+
 }  // namespace session

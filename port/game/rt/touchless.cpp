@@ -358,6 +358,7 @@ extern "C" uint8_t data_020a1040[];
 // opening star, 3 the title menu, 8 file select; [0] 0 the title menu's page, 5 files;
 // [1] the page's phase, 0 idle, 10 the star flying up.
 int g_menu_screen = -1;
+bool g_title_start;   // the title waits for a start: the opening star, the logo
 int g_title_hint;   // (the button hints: 1 the title menu, 3 the file select; 0 neither)
 static bool g_file_select;   // the title program shows the file select (its state [2] 8): the 2D effects' menu star haze
 void touchless_title(uint32_t &keys, bool touch) {
@@ -368,6 +369,7 @@ void touchless_title(uint32_t &keys, bool touch) {
     const uint8_t *w = data_ov007_0210342c;
     if (w != work) { work = w; phase = 0; held = 0; launched = 0; }
     g_menu_screen = -1;
+    g_title_start = false;
     g_title_hint = 0;
     g_file_select = false;
     if (!w) return;
@@ -389,12 +391,14 @@ void touchless_title(uint32_t &keys, bool touch) {
         std::fprintf(stderr, "title %llu: st %d %d %d phase %d\n", (unsigned long long)g_frames, st[0], st[1], st[2], phase);
     if (st[2] == 0) {   // the opening star: on the bottom until sent up, then the top
         if (st[1] == 11 && !launched && ((keys & 0x09) || touch)) launched = g_frames;
+        g_title_start = st[1] == 11 && !launched;
         // it leaves the bottom screen about a second and a half after
         g_menu_screen = st[1] == 11 && (!launched || g_frames < launched + 95) ? 1 : 0;
     }
     else if (st[2] == 3 && st[0] == 0 && phase == 0) {
         g_menu_screen = 0;
-        if (st[1] == 0 && (keys & 0x09)) { phase = 1; held = keys & 0x09; }
+        g_title_start = st[1] == 0;
+        if (st[1] == 0 && (keys & 0x09)) { phase = 1; held = keys & 0x09; g_title_start = false; }
         keys &= ~0xF9u;   // A, Start and the D-pad: nothing to pick on the logo
     } else {
         g_menu_screen = 1;
@@ -441,6 +445,7 @@ const int &g_tl_pause_castle = ::g_tl_pause_castle;
 const int &g_tl_pause_vs = ::g_tl_pause_vs;
 const int &g_menu_screen = ::g_menu_screen;
 const int &g_title_hint = ::g_title_hint;
+const bool &g_title_start = ::g_title_start;
 const bool &g_file_select = ::g_file_select;
 bool tl_over_up() { return ::tl_over_up(); }
 void menu_tap(int x, int y) { ::menu_tap(x, y); }

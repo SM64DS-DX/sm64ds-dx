@@ -44,7 +44,7 @@
 // settings value of "Touchless mode" (right-aligned, short)
 {"Off", "Non", "Aus", "No", "No"},
 // settings help for "Touchless mode" (two lines of small text under the list)
-{"For playing with a controller: one screen with the map in a corner, no camera arrows or touch prompts, a simpler pause.", "Pour jouer à la manette: un seul écran avec la carte dans un coin, sans flèches de caméra ni invites tactiles, une pause simplifiée.", "Zum Spielen mit Controller: ein Bildschirm mit der Karte in einer Ecke, keine Kamerapfeile oder Touch-Hinweise, ein einfacheres Pausenmenü.", "Per giocare col controller: uno schermo con la mappa in un angolo, senza frecce della telecamera né comandi touch, pausa semplificata.", "Para jugar con mando: una sola pantalla con el mapa en una esquina, sin flechas de cámara ni avisos táctiles, y una pausa más sencilla."},
+{"Everything on one screen, for a controller or keyboard and mouse: the map in a corner, no camera arrows or touch prompts, a simpler pause.", "Tout sur un seul écran, à la manette ou au clavier et à la souris: la carte dans un coin, sans flèches de caméra ni invites tactiles, une pause simplifiée.", "Alles auf einem Bildschirm, mit Controller oder Tastatur und Maus: die Karte in einer Ecke, keine Kamerapfeile oder Touch-Hinweise, ein einfacheres Pausenmenü.", "Tutto su uno schermo, col controller o con tastiera e mouse: la mappa in un angolo, senza frecce della telecamera né comandi touch, pausa semplificata.", "Todo en una sola pantalla, con mando o teclado y ratón: el mapa en una esquina, sin flechas de cámara ni avisos táctiles, y una pausa más sencilla."},
 // settings row label [Display/widescreen]
 {"Widescreen", "Écran large", "Breitbild", "Widescreen", "Panorámica"},
 // settings value of "Widescreen" (right-aligned, short)
@@ -385,10 +385,18 @@
 {"Fast", "Rapide", "Schnell", "Veloce", "Rápida"},
 // settings help for "Camera speed" (two lines of small text under the list)
 {"How fast the right stick turns the camera at full tilt.", "Vitesse de rotation de la caméra avec le stick droit poussé à fond.", "Kameratempo des rechten Sticks bei Vollausschlag.", "Quanto veloce la levetta destra gira la telecamera a fondo corsa.", "Lo rápido que gira la cámara el stick derecho inclinado al máximo."},
+// settings row label [Controls/mouse_speed]
+{"Mouse speed", "Vitesse souris", "Maustempo", "Velocità mouse", "Velocidad del ratón"},
+// settings value of "Mouse speed" (right-aligned, short)
+{"Very slow", "Très lente", "Sehr langsam", "Molto lenta", "Muy lenta"},
+// settings value of "Mouse speed" (right-aligned, short)
+{"Very fast", "Très rapide", "Sehr schnell", "Molto veloce", "Muy rápida"},
+// settings help for "Mouse speed" (two lines of small text under the list)
+{"How far the camera turns when you drag with the mouse.", "De combien la caméra tourne quand tu fais glisser la souris.", "Wie weit sich die Kamera dreht, wenn du mit der Maus ziehst.", "Di quanto gira la telecamera quando trascini col mouse.", "Cuánto gira la cámara cuando arrastras con el ratón."},
 // settings row label [Controls/cam_invert]
 {"Invert camera", "Caméra inversée", "Kamera umkehren", "Inverti telecamera", "Invertir cámara"},
 // settings help for "Invert camera" (two lines of small text under the list)
-{"Turn the camera the other way with the right stick.", "Le stick droit tourne la caméra dans l'autre sens.", "Dreht die Kamera mit dem rechten Stick andersherum.", "Gira la telecamera al contrario con la levetta destra.", "Gira la cámara en sentido contrario con el stick derecho."},
+{"Turn the camera the other way with the right stick or the mouse.", "Le stick droit ou la souris tourne la caméra dans l'autre sens.", "Dreht die Kamera mit dem rechten Stick oder der Maus andersherum.", "Gira la telecamera al contrario con la levetta destra o il mouse.", "Gira la cámara en sentido contrario con el stick derecho o el ratón."},
 // settings row label [Controls/cam_arrows]
 {"Camera arrows", "Flèches caméra", "Kamerapfeile", "Frecce telecamera", "Flechas de cámara"},
 // settings value of "Camera arrows" (right-aligned, short)

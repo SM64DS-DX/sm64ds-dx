@@ -75,7 +75,7 @@ static int vs_fall_wipe_level(int p) {   // the circle's fade level for player p
 static int32_t g_cam_x_host, g_cam_y_host;   // (player 1's right stick as the host gave it -- co-op: the group's turn and tilt are worked from it)
 EXPORT("game_cam") void game_cam(int32_t x, int32_t max_rate, uint32_t flags) {
     g_cam_x = x; g_cam_x_host = x; g_cam_max = max_rate; sm64ds_cam_arrows_on = flags & 1;
-    g_cam_y = g_cam_y_host = (int32_t)((flags >> 8) & 0x3FFF) - 4096;
+    g_cam_y = g_cam_y_host = (int32_t)((flags >> 8) & 0x3FFF) - 8192;   // (a mouse goes past the stick's 4096)
     sm64ds_clip_wide = (flags >> 1) & 1;
     sm64ds_counters_main = (flags >> 2) & 1;
     static const int fit = std::getenv("SM64DS_MAP_FIT") ? (int)std::strtol(std::getenv("SM64DS_MAP_FIT"), nullptr, 16) : 0x1000;

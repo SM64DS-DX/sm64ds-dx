@@ -680,7 +680,7 @@ class Runner:
         env.update(case['env'])
         env.update(self.envs)
         args = [self.exe]
-        args += ['--set', 'coop_screen=0', '--set', 'coop_split2=1', '--set', 'vs_split2=1']   # (Shared when close, two players above and below, as the cases were made; the game's defaults are Always split, side by side; a case's own --set comes after and wins)
+        args += ['--set', 'coop_screen=0', '--set', 'coop_split2=1', '--set', 'vs_split2=1', '--set', 'touchless=0']   # (Touchless Auto, its old default; Shared when close, two players above and below, as the cases were made; the game's defaults are Always split, side by side; a case's own --set comes after and wins)
         if case['replay']:
             args += ['--replay', self.path_of(case['replay'])]
         args += case['args'] + ['--frames', str(case['frames']), '--size', self.size, '--audio', '0',

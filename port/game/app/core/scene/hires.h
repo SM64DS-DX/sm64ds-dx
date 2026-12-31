@@ -107,6 +107,8 @@ struct HiresPresent {
     float sling[4];                             // the slingshots' band (Bob-omb Squad, the basket throw), as the game drew it last:
                                                 // x of its left and right strands' lower ends, their y (the touch screen's DS
                                                 // pixels), 1 stretched / 0 none -- from the fork's tips (108, 34) and (148, 34)
+    uint32_t title_start;                       // Touchless: the title waits for a start -- the opening star or the logo (TOUCH TO
+                                                // START), nothing to pick: any main button or a click anywhere will do (core/session/input)
 };
 // the running minigame's scene id (HiresPresent::mg bits 3-7), 0 outside a game
 inline uint32_t minigame_scene(const HiresPresent &hp) { return (hp.mg & 7) >= 2 ? 0x168u + ((hp.mg >> 3) & 31) : 0u; }

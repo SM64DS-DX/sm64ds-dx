@@ -21,6 +21,7 @@ extern const uint64_t &g_tl_pause_lr_frame;     // ... the castle's page, its co
 extern const int &g_tl_pause_castle;            // ... and whether it was the castle's
 extern const int &g_tl_pause_vs;                // ... or VS's (three buttons)
 extern const int &g_menu_screen;                // the title program's screen the host shows whole (-1: not there)
+extern const bool &g_title_start;               // the title waits for a start (the opening star, the logo)
 extern const int &g_title_hint;                 // the button hints: 1 the title menu, 3 the file select
 extern const bool &g_file_select;               // the title program shows the file select
 bool tl_over_up();                              // Touchless mode's game-over prompt is up (present)

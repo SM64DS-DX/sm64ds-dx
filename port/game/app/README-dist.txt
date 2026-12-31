@@ -29,7 +29,8 @@ Controls
 --------
 A controller (DualSense, DualShock 4, Xbox, Switch Pro) works out of the box, with the right
 stick turning the camera. Keyboard: arrows = D-pad, X = A, Z = B, S = X, A = Y, Q / W = L / R,
-Return = Start, Delete = Select; the mouse is the touch screen; Esc opens the settings menu.
+Return = Start, Delete = Select; Esc opens the settings menu. Drag with the mouse to turn the
+camera; on the map, the menus and the minigames the mouse is the touch screen.
 Any button can be changed in the menu under Controls > Change buttons, and Controls > Sticks sets
 each stick's dead zone, range and response. Each controller macOS can tell apart keeps its
 own set-up (others share one for their kind), and so does the keyboard.
