@@ -8,6 +8,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <map>
+#include <mutex>
 #include <unordered_map>
 #include <utility>
 #include <vector>
@@ -223,6 +224,37 @@ void SceneBuild::trace_seabed(uint64_t key, float depth) {
     at = hp->frame;
     auto &v = seen.try_emplace(key, std::array<float, 4>{0, 1e9f, -1e9f, 0}).first->second;
     v[0] += 1; v[1] = std::min(v[1], depth); v[2] = std::max(v[2], depth);
+}
+
+// SM64DS_BUILD_TIMES: each part's median, of the pictures with an in-between's blend and of the others
+bool build_times() {
+    static const bool on = std::getenv("SM64DS_BUILD_TIMES") != nullptr;
+    return on;
+}
+void keep_build_time(unsigned f, const char *part, double ms) {
+    struct Kept { std::mutex m; std::vector<std::pair<std::string, std::vector<double>>> part[2]; };
+    static Kept &a = *new Kept;
+    static const unsigned from = [] {
+        std::atexit([] {
+            for (int o = 0; o < 2; ++o) {
+                std::string s;
+                size_t count = 0;
+                for (auto &[name, v] : a.part[o]) {
+                    std::sort(v.begin(), v.end());
+                    count = std::max(count, v.size());
+                    char b[80];
+                    const double mid = v[v.size() / 2], high = v[v.size() * 9 / 10];   // (and its 90th percentile, where that is well over)
+                    if (high >= 0.01) { std::snprintf(b, sizeof b, high > mid * 1.5 + 0.05 ? " %s %.2f/%.2f" : " %s %.2f", name.c_str(), mid, high); s += b; }
+                }
+                std::fprintf(stderr, "build times, %s (%zu):%s\n", o ? "odd pictures" : "even pictures", count, s.c_str());
+            }
+        });
+        return (unsigned)std::atoi(std::getenv("SM64DS_BUILD_TIMES"));
+    }();
+    if (f < from) return;
+    std::lock_guard<std::mutex> l(a.m);
+    for (auto &[q, v] : a.part[f & 1]) if (q == part) { v.push_back(ms); return; }
+    a.part[f & 1].push_back({part, {ms}});
 }
 
 // SM64DS_CPU_TRACE: how long the triangles took, and the fences

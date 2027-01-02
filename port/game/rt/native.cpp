@@ -127,6 +127,13 @@ extern "C" int sm64ds_native_factor(int k) {
     if (!g_half || g_native <= 1 || k <= 0 || k == 4096) return k;
     return (int)std::lround(4096.0 * std::pow(k / 4096.0, 1.0 / g_native));
 }
+// A bounce's new speed (up), for a process whose gravity (accel, a DS step's, downward) is applied on the DS step's
+// first sub-step: one too weak to leave the ground on the DS -- its next update adds the gravity before it moves --
+// must not leave it here either. In sub-steps it rose until the next step's gravity, landed afresh and bounced again,
+// for ever at 120: Bowser, beaten, never lay still to speak, and his key never came to rest.
+extern "C" int sm64ds_native_bounce(int v, int accel) {
+    return !g_half || v + accel > 0 ? v : accel;
+}
 // The DS step's last sub-step (or not in sub-steps): where a converted process does what happens once a
 // DS step -- counting a hand-written counter, a one-off action on an exact count, a state change on a
 // test of a value mid-step, a sound, a particle burst

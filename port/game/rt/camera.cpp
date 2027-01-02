@@ -186,7 +186,9 @@ static int player_index(const void *pl) {
     for (int i = 0; i < 4; ++i) if (gPlayers[i] == pl) return i;
     return -1;
 }
+extern "C" int sm64ds_swim_modern(const void *); extern "C" int sm64ds_swim_stick(const void *);   // (swim.cpp)
 extern "C" int sm64ds_swim_rate(const void *player, int base, int v, int full) {
+    if (sm64ds_swim_modern(player)) return 0x480;   // (Modern's swimming: only the pose follows, in a few steps)
     if (ds_play_aim() || !player_stick_active(player_index(player)) || full == 0) return base;   // (Play as on the DS: the DS's rate)
     const double t = std::min(1.0, std::fabs((double)v / full));
     return (int)std::lround(base * (1.0 + 2.0 * t));
@@ -1356,6 +1358,7 @@ extern "C" int sm64ds_door_hide(const void *door) {
     const double dx = (cp[0] - dp[0]) / 4096.0, dy = (cp[1] - dp[1] - (100 << 12)) / 4096.0, dz = (cp[2] - dp[2]) / 4096.0;
     return dx * dx + dy * dy + dz * dz < 115.0 * 115.0;
 }
+extern "C" int sm64ds_player_sliding(void *);   // on his seat or his front down a slope (hostfix_manual.json)
 extern "C" int sm64ds_cam_free_yaw(int yaw, int mode_ok, int auto_turn) {
     const bool play = g_meter_frame_seen() && !(gGamePaused | data_0209f20c | gVsExitScreenActive);
     if (gCurrentSublevel != g_free_sub || g_free_frame + 4 < g_frames) { g_free_sub = gCurrentSublevel; g_free_on = false; }
@@ -1402,9 +1405,12 @@ extern "C" int sm64ds_cam_free_yaw(int yaw, int mode_ok, int auto_turn) {
                     const double pi = 3.14159265358979;
                     const double want = std::atan2(dx, dz) + pi, cur = g_free_yaw * pi / 32768.0;
                     double d = std::remainder(want - cur, 2 * pi);
-                    if (fly || std::fabs(d) < 2.36) {   // (within 135 degrees of behind him: not running back at it)
+                    // (down a slide, faster than he runs: round its bends the drift fell up to 90 degrees behind, the view on
+                    //  his side and front, the way ahead out of it -- up to flying's pace, by his speed)
+                    const double sl = !fly && sm64ds_player_sliding(const_cast<uint8_t *>(pb)) ? std::clamp((v - 30) / 25.0, 0.0, 1.0) : 0.0;
+                    if (fly || sl > 0 || std::fabs(d) < 2.36) {   // (within 135 degrees of behind him: not running back at it)
                         const double sp = fly ? 1.0 : std::clamp(v / 28.0, 0.0, 1.0);
-                        const double turn = fly ? std::clamp(d * 0.05, -0x600 * pi / 32768.0, 0x600 * pi / 32768.0) : d * 0.012 * sp;
+                        const double turn = fly ? std::clamp(d * 0.05, -0x600 * pi / 32768.0, 0x600 * pi / 32768.0) : std::clamp(d * (0.012 * sp + 0.038 * sl), -0x600 * pi / 32768.0, 0x600 * pi / 32768.0);
                         const int step = sm64ds_native_part(static_cast<int>(std::lround(turn * 32768.0 / pi)));
                         g_free_yaw = static_cast<int16_t>(g_free_yaw + step);
                         if (static const bool tr = std::getenv("SM64DS_CAM_HOLD_TRACE") != nullptr; tr && step)
@@ -1521,7 +1527,7 @@ int sm64ds_stick_apply(void *record, int player) {   // ControllerInput *; 1 whe
     // and while aiming a cannon
     if (void *pl = gPlayers[player]) {
         const int swim = sm64ds_player_swimming(pl), cannon = _ZN7daPly_c16IsInsideOfCannonEv(pl);
-        if ((in.swim_invert && swim) || (in.cannon_invert && cannon)) y = -y;
+        if ((in.swim_invert && swim && !sm64ds_swim_stick(pl)) || (in.cannon_invert && cannon)) y = -y;
         // The DS's look (X): its tilt goes up on the stick's down, as the touch stick's screen axes have it -- the Modern
         // camera turns it round (up looks up), and the right stick turns and tilts it too, as it does the camera in play
         // (not over a network link). Original: the DS's

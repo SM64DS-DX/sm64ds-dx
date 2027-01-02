@@ -83,6 +83,7 @@ extern "C" int sm64ds_native_part(int v);
 extern "C" int sm64ds_native_whole(void);
 extern "C" int sm64ds_native_first(void);
 extern "C" int sm64ds_native_n(void);
+extern "C" int sm64ds_native_bounce(int v, int accel);
 
 #pragma defer_codegen off
 
@@ -548,7 +549,7 @@ void daObjKey_c::StateStarJump()
     case 2:
         cam->SetLookAt(v);
         if (mWithMeshClsn.JustHitGround()) {
-            mVertSpeed = -mVertSpeed >> 1;
+            mVertSpeed = sm64ds_native_bounce(-mVertSpeed >> 1, mVertAccel); /* NATIVE: comes to rest as on the DS */
             func_02012694(SND_LAND, &mCamSpacePos);
             return;
         }
@@ -652,7 +653,7 @@ void daObjKey_c::StateDrop()
         v.y = v.y + Y_SPARK;
         mParticleID[0] = (u32)Particle::System::New(mParticleID[0], FX_FALL, v.x, v.y, v.z, 0, 0);
         if (mWithMeshClsn.JustHitGround()) {
-            mVertSpeed = -mVertSpeed >> 1;
+            mVertSpeed = sm64ds_native_bounce(-mVertSpeed >> 1, mVertAccel); /* NATIVE: comes to rest as on the DS */
             func_02012694(SND_LAND, &mCamSpacePos);
             return;
         }

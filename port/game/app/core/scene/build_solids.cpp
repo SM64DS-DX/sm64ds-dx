@@ -64,12 +64,11 @@ uint32_t SceneBuild::tri_col(const HiresTri &tr, bool textured) {
     float c[3] = {0, 0, 0};
     for (int k = 0; k < 3; ++k) for (int j = 0; j < 3; ++j) c[j] += ((tr.color[k] >> (16 - 8 * j)) & 0xFF) / 765.0f;
     if (textured && tr.tex < keys.size()) {
-        auto ta = _fs.tex_avg.find(keys[tr.tex]);
-        const uint32_t t = ta != _fs.tex_avg.end() ? ta->second : 0x808080u;
+        const uint32_t t = tex_mean[tr.tex];
         for (int j = 0; j < 3; ++j) c[j] *= ((t >> (16 - 8 * j)) & 0xFF) / 255.0f;
     }
     uint32_t o = 0;
-    for (int j = 0; j < 3; ++j) o |= (uint32_t)std::lround(std::clamp(c[j], 0.0f, 1.0f) * 255) << (16 - 8 * j);
+    for (int j = 0; j < 3; ++j) o |= (uint32_t)iround(std::clamp(c[j], 0.0f, 1.0f) * 255) << (16 - 8 * j);
     return o;
 }
 
@@ -194,12 +193,12 @@ void SceneBuild::take_rt(const HiresTri &tr, bool textured, bool translucent, bo
     if (translucent || shadow) return;
     if (textured && take_sphere(tr)) { if (tk) { rtk[5]--; rtk[2]++; } return; }   // (counted as "ball")
     if (textured && (material[tr.tex] == 6 ||
-                     (_fs.fence_by_key.count(keys[tr.tex]) && _fs.fence_by_key[keys[tr.tex]].ok && !flat_fences))) return;
+                     ((is_of(tr) & kFenceTex) && !flat_fences))) return;
     // A mostly see-through texture (a fence, leaves, a grille -- or a character's sheet with much
     // empty space about its parts: Lakitu's) casts by its triangles: one whose part of the picture
     // is solid at its middle and toward each corner and edge is in; one over holes stays out (they
     // would cast solid shadow). (Left out whole, Lakitu cast only his rod and camera.)
-    if (textured && _fs.tex_sieve[keys[tr.tex]]) {
+    if (textured && (is_of(tr) & kSieve)) {
         // a piece the near plane cut is not judged on its own: its whole (the cut list's) is, and
         // casts in its place. (A piece can be a long sliver lying along a fence's solid rail --
         // solid at every point tried -- and went in as a solid sheet: a band of shadow beside
@@ -240,7 +239,7 @@ void SceneBuild::take_rt(const HiresTri &tr, bool textured, bool translucent, bo
     // bit 25 with it: a star, whose shadow is round, the size of its spin)
     static const bool no_drop = std::getenv("SM64DS_DROP") && std::atoi(std::getenv("SM64DS_DROP")) == 0;   // comparisons: along the sun as before
     // (bit 26: a player's own triangle -- in the air his shadow turns straight down)
-    const bool player_tri = textured && tr.tex < keys.size() && (g_player_tex.empty() ? _fs.matid_keys : _fs.player_keys).count(keys[tr.tex]);
+    const bool player_tri = textured && (is_of(tr) & kPlayer);
     _fs.rt_cols.push_back(tri_col(tr, textured) | (tr.polyattr >> 31 && !no_drop ? 0x01000000u | (tr.polyattr >> 30 & 1u) << 25 : 0u) | (player_tri ? 0x04000000u : 0u));
     for (int k = 0; k < 3; ++k) {
         _fs.rt_verts.push_back(tr.ex[k]);
@@ -262,11 +261,11 @@ void SceneBuild::add_cover(const HiresTri &tr, bool textured) {
     // until it "faces up", and its foot, at the ground, hid a line of blades about the tree's
     // base -- grass, and the ray-traced shade with it, that came and went as the camera moved
     // (the stripes beside the castle grounds' trees)
-    if (textured && _fs.tree_keys.count(keys[tr.tex])) return;
+    const uint32_t is = textured ? is_of(tr) : 0;
+    if (is & kTree) return;
     if (std::fabs(tr.ez[0] - tr.ez[1]) < 1e-3f * std::fabs(tr.ez[0]) + 1e-4f && std::fabs(tr.ez[0] - tr.ez[2]) < 1e-3f * std::fabs(tr.ez[0]) + 1e-4f) return;
-    const bool part_cover = textured && _fs.grass.grass_masks.count(keys[tr.tex]);
-    if (!(!textured || part_cover || (material[tr.tex] != 6 && !_fs.grass.grass_tex.count(keys[tr.tex]) && !_fs.hedge_tex.count(keys[tr.tex]) &&
-                                     !(tufts_on && _fs.soft_keys.count(keys[tr.tex])))))   // (the desert's sand grows its own tufts)
+    const bool part_cover = is & kGrassPart;
+    if (!(!textured || part_cover || (material[tr.tex] != 6 && !(is & (kGrassTex | kHedge)) && !(tufts_on && (is & kSoft)))))   // (the desert's sand grows its own tufts)
         return;
     const float *V = _fx_view;   // solid, not grass: a cover for the grass (if it faces up)
     std::array<float, 9> wt;
@@ -322,7 +321,7 @@ void SceneBuild::take_cut_triangles() {
         const bool textured = tr.tex != ~0u;
         const uint32_t fmt = (tr.teximage >> 26) & 7;
         const bool translucent = alpha < 31 || (textured && (fmt == 1 || fmt == 6));
-        if (textured && !flat_fences && take_fence(tr, keys[tr.tex], translucent)) continue;
+        if (textured && (is_of(tr) & kFenceTex) && !flat_fences && take_fence(tr, keys[tr.tex], translucent)) continue;
         if (textured && keys[tr.tex] == kMoonKey)   // the moon behind the camera
             for (int k = 0; k < 3; ++k) { _fs.moon_eye[0] += tr.ex[k]; _fs.moon_eye[1] += tr.ey[k]; _fs.moon_eye[2] += tr.ez[k]; _fs.moon_eye[3] += 1; }
         take_rt(tr, textured, translucent, false);

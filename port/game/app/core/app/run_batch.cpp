@@ -26,6 +26,7 @@ extern "C" __attribute__((noinline, used)) void sm64ds_debug_watch(volatile uint
 }
 
 int run_batch(BatchHost &host) {
+    g_window_w = g_opt.width; g_window_h = g_opt.height;
     // debugging: SM64DS_WATCH=<guest addr>@<frame> calls the marker (sm64ds_debug_watch, above) with that address's
     // host pointer before the frame, for a debugger watchpoint (lldb: b sm64ds_debug_watch, then watchpoint set expression)
     uint32_t watch_addr = 0;
@@ -218,7 +219,7 @@ int run_batch(BatchHost &host) {
         if (static const char *sa = std::getenv("SM64DS_SIZE_AT"); sa) {   // (test runs: "frame:WxH[;frame:WxH]" -- the window resized there)
             for (const char *q = sa; q && *q;) {
                 int at = 0, w = 0, h = 0;
-                if (std::sscanf(q, "%d:%dx%d", &at, &w, &h) == 3 && at == f && w >= 64 && h >= 64) { g_opt.width = w; g_opt.height = h; }
+                if (std::sscanf(q, "%d:%dx%d", &at, &w, &h) == 3 && at == f && w >= 64 && h >= 64) { g_window_w = g_opt.width = w; g_window_h = g_opt.height = h; }
                 q = std::strchr(q, ';');
                 if (q) ++q;
             }

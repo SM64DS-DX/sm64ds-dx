@@ -194,7 +194,7 @@
     float cl[4];
     for (int c = 0; c < 4; ++c) cl[c] = _hp.proj[c] * e[0] + _hp.proj[4 + c] * e[1] + _hp.proj[8 + c] * e[2] + _hp.proj[12 + c];
     if (cl[3] > 1e-4f) {
-        const float xs = (_ultra || _hplus ? _xscale : _wide ? 0.75f : 1.0f);
+        const float xs = (_ultra || _hplus ? _xscale : _wide ? _wshare : 1.0f);
         in.sun_uv[0] = cl[0] / cl[3] * xs * 0.5f + 0.5f;
         in.sun_uv[1] = 0.5f - scene::clip_y(cl[1] / cl[3], 1.0f, _yscale, _yshift) * 0.5f;
         const float out = std::max({-in.sun_uv[0], in.sun_uv[0] - 1, -in.sun_uv[1], in.sun_uv[1] - 1, 0.0f});
@@ -273,7 +273,7 @@
     [self takeSunRays:in];
     in.out_w = p.out_w;
     in.out_h = p.out_h;
-    in.xscale = (_ultra || _hplus ? _xscale : _wide ? 0.75f : 1.0f);
+    in.xscale = (_ultra || _hplus ? _xscale : _wide ? _wshare : 1.0f);
     in.temporal = p.temporal;
     in.spatial = g_set.upscaler != 0;
     in.void_fill = _void_paint;   // (the room's edge in view: painted over -- voidfill_kernel)

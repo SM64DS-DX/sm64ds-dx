@@ -79,7 +79,7 @@
   ],
   [
    "int daPly_c::St_Swim_Main() {",
-   "extern \"C\" int sm64ds_player_swimming(void *p) { daPly_c *pl = static_cast<daPly_c *>(p); return pl->mState && pl->mState->mMain == &daPly_c::St_Swim_Main; } int daPly_c::St_Swim_Main() {",
+   "extern \"C\" int sm64ds_swim_modern(const void *); extern \"C\" int sm64ds_swim_step(daPly_c *); extern \"C\" int sm64ds_swim_drift(daPly_c *); extern \"C\" int sm64ds_player_swimming(void *p) { daPly_c *pl = static_cast<daPly_c *>(p); return pl->mState && pl->mState->mMain == &daPly_c::St_Swim_Main; } extern \"C\" int sm64ds_player_sliding(void *p) { daPly_c *pl = static_cast<daPly_c *>(p); return pl->mState && (pl->mState->mMain == &daPly_c::St_ButtSlide_Main || pl->mState->mMain == &daPly_c::St_StomachSlide_Main); } int daPly_c::St_Swim_Main() {",
    "The port's Invert swimming setting (game_rt.cpp sm64ds_stick_apply): whether the player is in the swim state."
   ],
   [
@@ -89,8 +89,53 @@
   ],
   [
    "void daPly_c::func_ov002_020cd550() {",
-   "extern \"C\" int sm64ds_swim_rate(const void *, int, int, int); void daPly_c::func_ov002_020cd550() {",
-   "Declares sm64ds_swim_rate (game_rt.cpp) for the swim pitch and turn below."
+   "extern \"C\" int sm64ds_swim_turn(daPly_c *); extern \"C\" int sm64ds_swim_rate(const void *, int, int, int); extern \"C\" int sm64ds_swim_pitch(daPly_c *, int); void daPly_c::func_ov002_020cd550() {",
+   "Declares sm64ds_swim_rate (game_rt.cpp) for the swim pitch and turn below. And Modern 3D's swimming: sm64ds_swim_turn, sm64ds_swim_pitch (rt/swim.cpp)."
+  ],
+  [
+   "int daPly_c::St_Swim_Init() {",
+   "extern \"C\" void sm64ds_swim_in(const daPly_c *); int daPly_c::St_Swim_Init() {",
+   "Declares sm64ds_swim_in (rt/swim.cpp), below."
+  ],
+  [
+   "((::dCamera_c *)*(void **)gCamera)->func_0200d768(mPlayerNo);",
+   "sm64ds_swim_in(this); ((::dCamera_c *)*(void **)gCamera)->func_0200d768(mPlayerNo);",
+   "Port (Movement: Modern 3D): the speed he goes into the water with, which Modern's swimming keeps (rt/swim.cpp)."
+  ],
+  [
+   "int daPly_c::St_SideFlip_Main() {",
+   "extern \"C\" int sm64ds_swim_jump(void); int daPly_c::St_SideFlip_Main() {",
+   "Declares sm64ds_swim_jump (rt/swim.cpp), below."
+  ],
+  [
+   "if (IsState(data_ov002_02110694)) {",
+   "if (IsState(data_ov002_02110694) && !sm64ds_swim_jump()) {",
+   "Port (Movement: Modern 3D): the jump out of the water steered as any jump, not at the DS's fixed speed (rt/swim.cpp)."
+  ],
+  [
+   "lim &= 0xfff0;",
+   "lim &= 0xfff0; lim = (short)sm64ds_swim_pitch(this, lim);",
+   "Port (Movement: Modern 3D): swimming, the pitch along his own path, not the stick's (rt/swim.cpp)."
+  ],
+  [
+   "int ip = data_ov002_020ff1f0[param1];",
+   "if (sm64ds_swim_turn(this)) return; int ip = data_ov002_020ff1f0[param1];",
+   "Port (Movement: Modern 3D): swimming, the heading turns to the stick's, seen from the camera (rt/swim.cpp)."
+  ],
+  [
+   "if (mPrevVertSpeed == 0 && mMeshClsn.IsOnGround() != 0) {",
+   "if (sm64ds_swim_step(this)) return 1; if (mPrevVertSpeed == 0 && mMeshClsn.IsOnGround() != 0) {",
+   "Port (Movement: Modern 3D): Modern's swimming in place of the DS's strokes (rt/swim.cpp)."
+  ],
+  [
+   "*pa8 = *pa8 + func_ov002_020ceaf4();",
+   "if (!sm64ds_swim_drift(this)) *pa8 = *pa8 + func_ov002_020ceaf4();",
+   "Port (Movement: Modern 3D): swimming, the attack and the throw stay level (rt/swim.cpp)."
+  ],
+  [
+   "if (data_0209f4a4[gActivePlayerSlot].f0 >= 0xa00) {",
+   "if (data_0209f4a4[gActivePlayerSlot].f0 >= 0xa00 || sm64ds_swim_modern(this)) {",
+   "Port (Movement: Modern 3D): jump at the surface leaves the water whichever way the stick is (rt/swim.cpp)."
   ],
   [
    "step = mPrevAngleX > 0 ? 0x100 : 0x200;",
@@ -2131,6 +2176,11 @@
  ],
  "src/runtime/actor/d_actor.cpp": [
   [
+   "bool dActor_c::DetectRaycastClsn(Vector3 &start, Vector3 &end, bool storeHitPos)",
+   "extern \"C\" int sm64ds_snd_line(const int *from, const int *to, unsigned own) { dBgCh_Lin line; line.SetObjAndLine(*(const Vector3 *)from, *(const Vector3 *)to, own ? dActor_c::FindWithID(own) : 0); return line.DetectClsn() != 0; } bool dActor_c::DetectRaycastClsn(Vector3 &start, Vector3 &end, bool storeHitPos)",
+   "Port (placed sounds): the line from the ear to a sound, for the muffling behind walls -- the thing making it left out (a Thwomp, solid, muffled its own stomp)"
+  ],
+  [
    "int dActor_c::BeforeRender()",
    "extern \"C\" void sm64ds_gx_obj(unsigned); int dActor_c::BeforeRender()",
    "(declared)"
@@ -3679,6 +3729,10 @@
  "src/minigames/d_s_mg_jump2.cpp": [
   ["s32 dScMgJump2_c::Render() {", "extern \"C\" int sm64ds_pair_take(int k, int v); s32 dScMgJump2_c::Render() {", "(the next entry's)"],
   ["material->textureOffsetT = mTextureOffsetT;", "material->textureOffsetT = sm64ds_pair_take(0, mTextureOffsetT);", "Port (Interface -> Seamless minigames): the two screens, drawn in turn, at one scroll -- the top one's (mg_gap_games.cpp sm64ds_pair_take)"]
+ ],
+ "src/runtime/actor/d_cap_enemy_arm9.cpp": [
+  ["struct CapFlags {", "if ((mCapId & 7) < 6) { const Mtx43 sm_was = *(Mtx43 *)&data_020a0e68; VecFx32 sm_sum, sm_asr; Vec3_Add((Vector3 *)&sm_sum, &mPos, &pos); Vec3_Asr((Vector3 *)&sm_asr, (Vector3 *)&sm_sum, 3); Matrix4x3_FromTranslation(&data_020a0e68, sm_asr.x, sm_asr.y, sm_asr.z); Matrix4x3_ApplyInPlaceToRotationXYZExt(&data_020a0e68, rot.x, rot.y, rot.z); *(Mtx43 *)&mModel.mat4x3 = *(Mtx43 *)&data_020a0e68; *(Mtx43 *)&data_020a0e68 = sm_was; } struct CapFlags {", "Port (the draw distance, with the next entry): the DS places an enemy's cap only while it shows; one that comes to show while its enemy is far off and idle had no place yet and drew at the level's origin -- placed whether it shows or not"],
+  ["mModel.Render(v);", "if ((mCapIcon.mFlags & 6) != 2) return; mModel.Render(v);", "Port (the draw distance): an enemy far off and idle has its cap's hidden bit cleared (Unk_02005d94) and only its next UpdateCapPos puts it back; the DS doesn't draw it that far, the port does -- the cap of a character not yet unlocked hung at the level's origin (a tester's Shifting Sand Land, issue 4). Drawn only while its icon is real, UpdateCapPos's own rule"]
  ],
  "src/minigames/d_s_mg_trampoline.cpp": [
   ["s32 dScMgTrampoline_c::Render() {", "extern \"C\" int sm64ds_pair_take(int k, int v); s32 dScMgTrampoline_c::Render() { const int mScrollY = sm64ds_pair_take(0, this->mScrollY), mScrollOffsetY = sm64ds_pair_take(1, this->mScrollOffsetY);", "Port (Interface -> Seamless minigames): the two screens, drawn in turn, at one scroll -- the top one's (mg_gap_games.cpp sm64ds_pair_take)"],

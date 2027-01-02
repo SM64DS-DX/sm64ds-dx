@@ -70,7 +70,11 @@ static void cont_fill(ContInfo &ci);
 // A wall between the camera and a sound (the game's own collision, along the line from the camera,
 // 20.12 world): aimed a little above the sound (most sit on the floor) and stopped short of it, so
 // the ground under it and the thing making it are no wall
-static bool snd_walled(const int32_t *from, const int32_t *to) {
+// own: the actor making it (its unique id, 0 unknown), which is no wall before its own sound -- a Thwomp is solid and wider
+// than the margin: its stomp was muffled by itself, as if far away, right beside it
+extern uint32_t g_slot_owner[16];   // (below)
+extern "C" int sm64ds_snd_line(const int32_t *from, const int32_t *to, uint32_t own);   // (hostfix_manual.json, d_actor.cpp)
+static bool snd_walled(const int32_t *from, const int32_t *to, uint32_t own) {
     extern void *gPlayers[];
     if (!gPlayers[gLocalPlayerId]) return false;
     struct V3 { int32_t x, y, z; } a{from[0], from[1], from[2]}, b{to[0], to[1], to[2]};
@@ -78,7 +82,7 @@ static bool snd_walled(const int32_t *from, const int32_t *to) {
     const float dx = static_cast<float>(b.x - a.x), dy = static_cast<float>(b.y - a.y), dz = static_cast<float>(b.z - a.z);
     const float len = std::sqrt(dx * dx + dy * dy + dz * dz), back = std::min(len * 0.5f, 120.0f * 4096.0f);
     if (len > 0) { b.x -= static_cast<int32_t>(dx / len * back); b.y -= static_cast<int32_t>(dy / len * back); b.z -= static_cast<int32_t>(dz / len * back); }
-    return static_cast<dActor_c *>(gPlayers[gLocalPlayerId])->DetectRaycastClsn(*reinterpret_cast<Vector3 *>(&a), *reinterpret_cast<Vector3 *>(&b), false);
+    return sm64ds_snd_line(&a.x, &b.x, own) != 0;
 }
 EXPORT("game_audio") uint32_t game_audio() {
     static uint32_t out[13];
@@ -151,7 +155,7 @@ EXPORT("game_audio") uint32_t game_audio() {
             //  off -- the wall test runs from player 1's camera to a place that is relative to theirs, and lost
             //  player 2's jumps and stomps once they were apart: muffled, or routed the long way round)
             const bool theirs = (o.kind & 0xFF) == 3 && (o.kind >> 8) > 0;
-            o.occluded = !far_off && !theirs && snd_walled(f, t) ? 1 : 0;
+            o.occluded = !far_off && !theirs && snd_walled(f, t, g_slot_owner[i]) ? 1 : 0;
             static const bool trace = std::getenv("SM64DS_SND3D_POS") != nullptr;   // debugging
             if (trace) std::fprintf(stderr, "snd3d player %d: cam %.0f %.0f %.0f world %d %d %d occluded %d\n", i, o.x, o.y, o.z,
                                     t[0] >> 12, t[1] >> 12, t[2] >> 12, o.occluded);
@@ -365,7 +369,6 @@ extern "C" void sm64ds_sound_pos(void *handle, const Vector3 *p) {
     snd7::set_player_pos(sp[0x3c] & 15, v[0] / 4096.0f, v[1] / 4096.0f, v[2] / 4096.0f, kind);
     {   // whose it is (the continuation, game_audio out[12]): the actor being updated, when the sound is
         // at its camera-space place (most pass mCamSpacePos, 0x74; some a copy of it, or a point near)
-        extern uint32_t g_slot_owner[16];
         uint32_t own = 0;
         if (kind == 0 && sm64ds_cur_actor && sm64ds_cur_actor != gPlayers[gLocalPlayerId]) {
             const uint8_t *a = static_cast<const uint8_t *>(sm64ds_cur_actor);
@@ -538,7 +541,7 @@ static void cont_fill(ContInfo &ci) {
             e[c] = (w + m[9 + c]) / 4096.0f;
         }
         o.x = e[0]; o.y = e[1]; o.z = e[2];
-        o.occluded = snd_walled(cam, sn.pos) ? 1 : 0;
+        o.occluded = snd_walled(cam, sn.pos, o.uid) ? 1 : 0;
     }
 }
 

@@ -4,6 +4,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include "core/scene/frame_scene.h"   // StepTimes
 #include "core/scene/tiles2d_build.h"
 
 namespace scene {
@@ -20,9 +21,13 @@ bool ui_wide_name(const char *file, uint32_t &scene, uint32_t &map_base) {
 
 void Tiles2D::build(const TilesIn &in, TilePut &sink) {
     TileFrame frame(*this, in, sink);
+    StepTimes times(in.hp->frame);
     frame.start();
+    times.mark("2d-start");
     frame.find_figures();
+    times.mark("2d-figures");
     frame.find_text();
+    times.mark("2d-text");
     const HiresPresent &hp = *in.hp;
     const uint32_t addrs[2] = {hp.tiles_top, hp.tiles_bottom};
     for (int s = 0; s < 2; ++s) {
@@ -33,10 +38,12 @@ void Tiles2D::build(const TilesIn &in, TilePut &sink) {
         if (!addrs[s] || in.skip[s]) continue;
         ScreenTiles(frame, s, addrs[s]).build();
     }
+    times.mark("2d-screens");
     frame.put_palettes();
+    times.mark("2d-palettes");
     if (std::getenv("SM64DS_PACK_TRACE"))
         std::fprintf(stderr, "sm64ds: frame %u: 2D tiles %zu this frame, %zu palettes; colour hits %u, palette hits %u, misses %u (all frames)\n",
-                     hp.frame, cell_by_ref.size(), pal_rows.size(), hits, pal_hits, misses);
+                     hp.frame, cell_by_ref.count, pal_rows.size(), hits, pal_hits, misses);
 }
 
 }  // namespace scene

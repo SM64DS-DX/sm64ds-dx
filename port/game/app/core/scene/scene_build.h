@@ -21,6 +21,7 @@
 #include <unordered_map>
 #include <unordered_set>
 #include <vector>
+#include "core/scene/fast_round.h"
 #include "core/scene/flat_map.h"
 #include "core/scene/frame_scene.h"
 
@@ -35,16 +36,16 @@ inline bool sil_player(uint32_t pa) { return (pa >> 30) == 1 && ((pa >> 16) & 31
 // a triangle's corner by its place, and an edge by its two corners' (the light shafts' outer edges)
 inline uint64_t corner(const HiresTri &tr, int k) {
     uint64_t h = 1469598103934665603ull;
-    for (float c : {tr.ex[k], tr.ey[k], tr.ez[k]}) h = (h ^ (uint64_t)(int64_t)std::lround(c * 64)) * 1099511628211ull;
+    for (float c : {tr.ex[k], tr.ey[k], tr.ez[k]}) h = (h ^ (uint64_t)iround(c * 64)) * 1099511628211ull;
     return h;
 }
 inline uint64_t edge_key(uint64_t a, uint64_t b) { return a < b ? a * 31 + b : b * 31 + a; }
 
 // the rounded models' places (to 1/32 unit), their edges, and an edge's end from its corner a
 inline uint64_t pn_key(float x, float y, float z) {
-    return ((uint64_t)(uint32_t)(int32_t)std::lround(x * 32) * 0x9E3779B97F4A7C15ull) ^
-           ((uint64_t)(uint32_t)(int32_t)std::lround(y * 32) * 0xC2B2AE3D27D4EB4Full) ^
-           ((uint64_t)(uint32_t)(int32_t)std::lround(z * 32) * 0x165667B19E3779F9ull);
+    return ((uint64_t)(uint32_t)(int32_t)iround(x * 32) * 0x9E3779B97F4A7C15ull) ^
+           ((uint64_t)(uint32_t)(int32_t)iround(y * 32) * 0xC2B2AE3D27D4EB4Full) ^
+           ((uint64_t)(uint32_t)(int32_t)iround(z * 32) * 0x165667B19E3779F9ull);
 }
 inline uint64_t pn_edge(uint64_t a, uint64_t b) { return std::min(a, b) * 0x9E3779B97F4A7C15ull ^ std::max(a, b); }
 inline uint64_t pn_end(uint64_t a, uint64_t b) { return a * 0xC2B2AE3D27D4EB4Full ^ (b + 0x165667B19E3779F9ull) * 0x9E3779B97F4A7C15ull; }
@@ -99,6 +100,7 @@ struct TriNow {
     bool body_dots;             // a player's the camera stands in: drawn in dots
     bool lens_mask = false;     // a wipe's black shape at the camera
     bool near_puff = false;     // dust or smoke at the camera
+    uint32_t is = 0;            // what its texture is known for (SceneBuild::TexIs)
 };
 
 struct SceneBuild {
@@ -120,8 +122,13 @@ struct SceneBuild {
     void choose_growth();
     void start_ground();
     void find_own_view();
+    void weld_all_corners();               // the next three, side by side
     void weld_model_corners();
+    void count_model_edges();
     void weld_scenery_corners();
+    void shape_all_curved();
+    void read_textures();
+    void cut_all_curved();
     void trace_scenery_normal();           // (debugging)
     void find_shadow_ids();
     void find_winding_sign();
@@ -158,7 +165,14 @@ struct SceneBuild {
         if (normals_in_plane(tr)) return false;   // (not the surface's: below)
         return true;
     }
-    bool emit_curved(const V3 *c, const HiresTri &tr, float ds_area);
+    struct CurvedShape;
+    void shape_curved(const HiresTri &tr, const uint64_t *keys3, CurvedShape &shape) const;
+    bool emit_curved(const V3 *c, const HiresTri &tr, uint32_t index, float ds_area);
+    template <class F> void in_bands(F &&f) const;
+    bool emit_patch(const V3 *c, const HiresTri &tr, const CurvedShape &shape, float ds_area);
+    int cut_curved(const V3 *c, const HiresTri &tr, const CurvedShape &shape, float ds_area, V3 *out) const;
+    void put_curved(const HiresTri &tr, const V3 *pieces, int n);
+    void note_rounded(const HiresTri &tr);
     bool emit_lava(const V3 *c, const HiresTri &tr);
     // (the solid world)
     bool take_fence(const HiresTri &tr, uint64_t key, bool translucent);
@@ -276,6 +290,14 @@ struct SceneBuild {
     // soft (bits): the groups with a normal of a smooth surface -- one off its own face's. The others' are
     // all their faces' own: a faceted model's corner, kept straight (emit_curved)
     struct PnCorner { float n[6][3]; float first[6][3]; int groups; unsigned soft; };
+    // a rounded triangle's surface: corners, the control points on its edges (B[a][b]: on a->b near a) and a centre for
+    // each side; what is at its corners; the edges only it has, and those that bend
+    struct CurvedShape {
+        float P[3][3], B[3][3][3], Cs[3][3];
+        uint64_t K3[3];
+        const PnCorner *pc[3];
+        bool open[3][3], bent[3][3], curved;
+    };
     struct RoundStore {
         FlatMap<PnCorner> pn_corner;       // the models' corners, by place
         // each edge's owners: an edge two (or more) curved triangles share is curved alike for
@@ -288,6 +310,16 @@ struct SceneBuild {
         FlatMap<uint8_t> pn_ends;
         FlatMap<PnCorner> sc_corner;       // the scenery's corners, by place
         std::vector<uint8_t> flat_tex;     // the textures of models kept flat (kKeepFlat), this picture's
+        std::vector<uint8_t> rounded;      // a byte a triangle: pn_candidate
+        std::vector<CurvedShape> shapes;   // ... and its shape (only those)
+        std::vector<uint64_t> keys3;       // ... and its corners' keys (only those)
+        // ... and the pieces it is drawn as, cut ahead (cut_all_curved): how many corners, where in which band's list;
+        // kFlat: drawn flat, kNot: not cut ahead
+        struct Cut { int32_t n; uint32_t band, at; };
+        static constexpr int kFlat = -1, kNot = -2;
+        static constexpr size_t kBands = 16;   // (a model's triangles lie together: small bands, so no one thread has them all)
+        std::vector<Cut> cuts;
+        std::vector<V3> pieces[kBands];
     };
     static RoundStore &round_store();
     RoundStore &rounds = round_store();
@@ -296,9 +328,17 @@ struct SceneBuild {
     FlatMap<uint8_t> &pn_ends = rounds.pn_ends;
     FlatMap<PnCorner> &sc_corner = rounds.sc_corner;
     std::vector<uint8_t> &flat_tex = rounds.flat_tex;
+    std::vector<uint8_t> &rounded = rounds.rounded;
     bool pn_on = false;                    // Curved models is on
     float sc_cos = 0.5f;
     const float *const pn_proj = in.hp->proj;
+
+    // ---- each texture of the picture: what it is known for, and its mean colour, looked up once (read_textures) -- not in
+    // a dozen tables for every triangle that wears it
+    enum TexIs : uint32_t { kFenceTex = 1, kSieve = 2, kPlayer = 4, kTree = 8, kLeaf = 16, kGrassTex = 32, kGrassPart = 64, kHedge = 128, kSoft = 256, kThick = 512, kFadeEdge = 1024, kSeabed = 2048 };
+    std::vector<uint32_t> tex_is, tex_mean;
+    uint32_t is_of(const HiresTri &tr) const { return tr.tex < tex_is.size() ? tex_is[tr.tex] : 0; }
+    float drawn_area(const HiresTri &tr) const;
 
     // ---- the camera and the players (find_own_view, find_winding_sign, find_players_to_hide)
     float look_mid[3] = {0, 0, 0};         // the first-person look: player one's middle in the eye (his model not drawn)

@@ -37,6 +37,11 @@ struct Interp {
     std::vector<uint8_t> pair_kind, pair_taken;
     size_t pair_pairs = 0, pair_jumps = 0, pair_exacts = 0;
     IdIndex pair_ids;
+
+  private:
+    // blend's lists, kept between pictures (a megabyte or two of corners: fresh memory each time was slow, on Windows most)
+    std::vector<float> was_at, is_at;   // every corner in the world: the last frame's triangles', this one's
+    std::vector<uint64_t> corner_ids;
 };
 
 }  // namespace scene

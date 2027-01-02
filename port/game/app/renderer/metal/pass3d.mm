@@ -5,7 +5,7 @@
 #import <MetalPerformanceShaders/MetalPerformanceShaders.h>   // (the 2D effects' look on the 3D: worldSoft)
 
 // How big the 3D is drawn, and whether each frame a sub-pixel off
-static void pick_resolution(Pass3 &p, const HiresPresent &hp, bool mg_figs) {
+static void pick_resolution(Pass3 &p, const HiresPresent &hp, bool mg_figs, uint32_t &jitter_turn) {
     float scale = mg_figs ? 1.0f : resolution_scale();
     if (!mg_figs && g_dyn_scale > 0 && dyn_res_applies()) scale = std::min(scale, g_dyn_scale);   // (Dynamic resolution: pace's cap)
     // SM64DS_DYN_TEST="a,b,N" (testing, batch runs have no pacing): the resolution a and b in turn, N game frames each --
@@ -18,12 +18,12 @@ static void pick_resolution(Pass3 &p, const HiresPresent &hp, bool mg_figs) {
     // SM64DS_RES_SCALE (testing): the internal resolution's share of the window, in place of the setting's
     if (static const float force = std::getenv("SM64DS_RES_SCALE") ? std::strtof(std::getenv("SM64DS_RES_SCALE"), nullptr) : 0.0f; !mg_figs && force > 0.2f && force <= 1.0f) scale = force;
     // MetalFX temporal: each frame drawn a sub-pixel off (a Halton 2,3 sequence of 8, the viewport's
-    // origin: everything in the pass moves alike), so the scaler builds detail up across frames
+    // origin: everything in the pass moves alike), so the scaler builds detail up across frames.
+    // (each view of a split screen its own turn: one shared, two views got every other place, all to one side)
     p.temporal = !mg_figs && g_set.upscaler == 2 && g_caps.metalfx && !std::getenv("SM64DS_NO_TEMPORAL");
-    static uint32_t jit_n;
     if (p.temporal) {
         auto halton = [](uint32_t i, uint32_t b) { float f = 1, r = 0; for (; i; i /= b) { f /= b; r += f * (i % b); } return r; };
-        const uint32_t i = (jit_n++ % 8) + 1;
+        const uint32_t i = (jitter_turn++ % 8) + 1;
         p.jitter[0] = halton(i, 2) - 0.5f;
         p.jitter[1] = halton(i, 3) - 0.5f;
     }
@@ -103,7 +103,7 @@ static void pick_resolution(Pass3 &p, const HiresPresent &hp, bool mg_figs) {
     p.cb = cb;
     p.out_w = out_w;
     p.out_h = out_h;
-    pick_resolution(p, _hp, mg_figs);
+    pick_resolution(p, _hp, mg_figs, _jitter_turn);
     [self makeTargets:p.w height:p.h];
     [self findFar:p];        // (before the pass: the rounded models' pieces take it on the GPU)
     [self takeVertices:p];

@@ -62,6 +62,50 @@ bool is_near_puff(const HiresTri &tr, uint32_t alpha, bool textured, int shadow)
 
 }  // namespace
 
+// What each of the picture's textures is known for (TexIs), and its mean colour
+void SceneBuild::read_textures() {
+    tex_is.assign(keys.size(), 0);
+    tex_mean.assign(keys.size(), 0x808080u);
+    const auto &players = g_player_tex.empty() ? _fs.matid_keys : _fs.player_keys;
+    for (size_t i = 0; i < keys.size(); ++i) {
+        const uint64_t k = keys[i];
+        const auto fe = _fs.fence_by_key.find(k);
+        const auto sv = _fs.tex_sieve.find(k);
+        uint32_t is = 0;
+        if (fe != _fs.fence_by_key.end() && fe->second.ok) is |= kFenceTex;
+        if (sv != _fs.tex_sieve.end() && sv->second) is |= kSieve;
+        if (players.count(k)) is |= kPlayer;
+        if (_fs.tree_keys.count(k)) is |= kTree;
+        if (_fs.leaf_keys.count(k)) is |= kLeaf;
+        if (_fs.grass.grass_tex.count(k)) is |= kGrassTex;
+        if (_fs.grass.grass_masks.count(k)) is |= kGrassPart;
+        if (_fs.hedge_tex.count(k)) is |= kHedge;
+        if (_fs.soft_keys.count(k)) is |= kSoft;
+        if (_fs.thick_keys.count(k)) is |= kThick;
+        if (_fs.fade_edges.count(k)) is |= kFadeEdge;
+        if (_fs.seabed_keys.count(k)) is |= kSeabed;
+        tex_is[i] = is;
+        if (const auto ta = _fs.tex_avg.find(k); ta != _fs.tex_avg.end()) tex_mean[i] = ta->second;
+    }
+}
+
+// A triangle's area on the DS's screen, its sign its winding.
+// A triangle at the camera (a corner on the near plane, w tiny): its screen corners run to tens of thousands and
+// the winding from them is not to be trusted -- a wall right by the camera dropped as facing away for a frame,
+// the level's fake outside and its black showing (the lobby's corner by the front doors). Its facing
+// from its eye-space corners instead, in the screen's sense (eye_wind_sign: learned from ordinary triangles)
+float SceneBuild::drawn_area(const HiresTri &tr) const {
+    float area = (tr.x[1] - tr.x[0]) * (tr.y[2] - tr.y[0]) - (tr.y[1] - tr.y[0]) * (tr.x[2] - tr.x[0]);
+    if (std::min({tr.w[0], tr.w[1], tr.w[2]}) < 0.25f && eye_wind_sign != 0) {
+        const float a0 = tr.ex[1] - tr.ex[0], a1 = tr.ey[1] - tr.ey[0], a2 = tr.ez[1] - tr.ez[0];
+        const float b0 = tr.ex[2] - tr.ex[0], b1 = tr.ey[2] - tr.ey[0], b2 = tr.ez[2] - tr.ez[0];
+        const float n0 = a1 * b2 - a2 * b1, n1 = a2 * b0 - a0 * b2, n2 = a0 * b1 - a1 * b0;
+        const float f = -(n0 * tr.ex[0] + n1 * tr.ey[0] + n2 * tr.ez[0]);
+        if (std::fabs(f) > 1e-9f && std::fabs(area) >= 1e-6f) area = std::fabs(area) * (f * eye_wind_sign > 0 ? 1.0f : -1.0f);
+    }
+    return area;
+}
+
 void SceneBuild::take_triangles() {
     for (int pass = 0; pass < 2; ++pass) {
         for (uint32_t i = 0; i < tri_count; ++i) take_triangle(t[i], i, pass);
@@ -85,7 +129,9 @@ void SceneBuild::take_triangle(const HiresTri &tr, uint32_t i, int pass) {
     if (translucent != (pass == 1)) return;
     const uint64_t key = textured ? keys[tr.tex] : 0;
     const int mat = textured && !shadow ? material[tr.tex] : 0;
+    const uint32_t is = textured ? is_of(tr) : 0;
     TriNow now{tr, i, pa, alpha, key, mat, shadow, textured, translucent, body_dots};
+    now.is = is;
     now.lens_mask = translucent && is_lens_mask(tr, alpha, textured, shadow);
     now.near_puff = is_near_puff(tr, alpha, textured, shadow);
 
@@ -110,25 +156,14 @@ void SceneBuild::take_triangle(const HiresTri &tr, uint32_t i, int pass) {
     }
     take_rt(tr, textured, translucent, shadow);
     if (tracing && !translucent && !shadow) trace_rt_held(tr);
-    float area = (tr.x[1] - tr.x[0]) * (tr.y[2] - tr.y[0]) - (tr.y[1] - tr.y[0]) * (tr.x[2] - tr.x[0]);
-    // a triangle at the camera (a corner on the near plane, w tiny): its screen corners run to tens of thousands and
-    // the winding from them is not to be trusted -- a wall right by the camera dropped as facing away for a frame,
-    // the level's fake outside and its black showing (the lobby's corner by the front doors). Its facing
-    // from its eye-space corners instead, in the screen's sense (eye_wind_sign: learned from ordinary triangles)
-    if (std::min({tr.w[0], tr.w[1], tr.w[2]}) < 0.25f && eye_wind_sign != 0) {
-        const float a0 = tr.ex[1] - tr.ex[0], a1 = tr.ey[1] - tr.ey[0], a2 = tr.ez[1] - tr.ez[0];
-        const float b0 = tr.ex[2] - tr.ex[0], b1 = tr.ey[2] - tr.ey[0], b2 = tr.ez[2] - tr.ez[0];
-        const float n0 = a1 * b2 - a2 * b1, n1 = a2 * b0 - a0 * b2, n2 = a0 * b1 - a1 * b0;
-        const float f = -(n0 * tr.ex[0] + n1 * tr.ey[0] + n2 * tr.ez[0]);
-        if (std::fabs(f) > 1e-9f && std::fabs(area) >= 1e-6f) area = std::fabs(area) * (f * eye_wind_sign > 0 ? 1.0f : -1.0f);
-    }
+    const float area = drawn_area(tr);
     if (_fs.acoustic_on && pass == 0 && !shadow && mat != 6 && _fs.acoustic_acc.size() < 9 * 60000) note_acoustic(tr);
     if (mat == 3 || mat == 5 || mat == 8) note_sound(tr, mat);
     // a fence: its strip, drawn solid instead (build_fences) -- taken before the camera's culling (as the
     // ray tracer's triangles are): a panel facing away or beside the camera still casts its
     // shadow. (After it, tilting the camera turned whole panels of Big Boo's Haunt's cage --
     // and their shadows -- on and off.) The strips are solid 3D, seen from either side.
-    if (textured && !shadow && !flat_fences && std::fabs(area) >= 1e-9f && take_fence(tr, key, translucent)) return;
+    if ((is & kFenceTex) && !shadow && !flat_fences && std::fabs(area) >= 1e-9f && take_fence(tr, key, translucent)) return;
     if (mat == 3 && g_set.ambience && std::fabs(area) >= 1e-9f) note_water(tr);
 
     // the camera's culling
@@ -139,12 +174,12 @@ void SceneBuild::take_triangle(const HiresTri &tr, uint32_t i, int pass) {
     // whole, holes opened along the outlines; a flat copy behind plugged them, and showed
     // through as folds where the surface curved in, Peach's sleeve.)
     const bool culled = area > 0 ? !(pa & 0x40) : !(pa & 0x80);
-    const bool back_curve = culled && pn_on && pn_candidate(tr);
+    const bool back_curve = culled && pn_on && rounded[i];
     // Grass on ground turned from the camera (the far side of a crest): none -- grass_vs shrinks blades to nothing as
     // their ground turns edge-on, so nothing pops when it turns away. Grown there, it stood along the crest as an obvious
     // line. SM64DS_GRASS_BACK=1 (comparisons): grown there too
     static const bool grass_back = std::getenv("SM64DS_GRASS_BACK") && std::atoi(std::getenv("SM64DS_GRASS_BACK")) != 0;
-    if (culled && !back_curve && grass_back && grass_on && pass == 0 && textured && !translucent && _fs.grass.grass_tex.count(key) &&
+    if (culled && !back_curve && grass_back && grass_on && pass == 0 && textured && !translucent && (is & kGrassTex) &&
         tr.w[0] > 0 && tr.w[1] > 0 && tr.w[2] > 0)
         grass_tris.push_back(i);
     if (culled && !back_curve) return;
@@ -167,16 +202,16 @@ void SceneBuild::take_triangle(const HiresTri &tr, uint32_t i, int pass) {
         if (near_him) return;
     }
     const bool solid_ground = pass == 0 && textured && !translucent;
-    const bool seabed = kelp_on && solid_ground && mat != 3 && mat != 6 && on_seabed(tr, key);
-    if (grass_on && solid_ground && (_fs.grass.grass_tex.count(key) || (tufts_on && _fs.soft_keys.count(key)) || seabed))
+    const bool seabed = kelp_on && solid_ground && (is & kSeabed) && mat != 3 && mat != 6 && on_seabed(tr, key);
+    if (grass_on && solid_ground && ((is & kGrassTex) || (tufts_on && (is & kSoft)) || seabed))
         grass_tris.push_back(i);
-    if (grass_on && solid_ground && _fs.hedge_tex.count(key)) hedge_tris.push_back(i);
-    if (drift_on && solid_ground && _fs.soft_keys.count(key) && drift.size() < 600) note_drift(tr);
+    if (grass_on && solid_ground && (is & kHedge)) hedge_tris.push_back(i);
+    if (drift_on && solid_ground && (is & kSoft) && drift.size() < 600) note_drift(tr);
     if (!back_curve && g_set.ambience && pass == 0 && !shadow) {
         if (mat == 7) note_motes(tr);
         else if (cave_on && mat != 6 && mat != 3 && !translucent) note_cave(tr);   // (not the sky's dome; not water: not a floor to grow on)
     }
-    if ((sink_weather == 1 || sink_weather == 2) && textured && !shadow && !translucent && _fs.soft_keys.count(key)) note_soft_ground(tr, key, mat);
+    if ((sink_weather == 1 || sink_weather == 2) && textured && !shadow && !translucent && (is & kSoft)) note_soft_ground(tr, key, mat);
     if (g_set.ambience && !shadow && !back_curve && (mat == lava_class || (_fs.lava_glow_stage && !translucent))) note_glow(tr, mat == lava_class);
     if (g_set.ambience && mat == lava_class) note_lava(tr);
     if (g_set.ambience && (mat == 8 || mat == lava_class)) note_light(tr, mat);   // (flames are see-through: drawn in the second pass)
@@ -201,11 +236,18 @@ void SceneBuild::draw_triangle(const TriNow &now, float area, bool back_curve) {
                            std::fabs(tr.w[2] - tr.w[0]) < 1e-3f * tr.w[0] && std::min({tr.x[0], tr.x[1], tr.x[2]}) <= 0.5f &&
                            std::max({tr.x[0], tr.x[1], tr.x[2]}) >= DS_W - 0.5f;
     open_batch(now);
+    // (a rounded model's, cut ahead: into its place)
+    if (pn_on && now.i < rounds.cuts.size() && rounds.cuts[now.i].n >= 0 && !full_flat && !backdrop && !(now.is & kThick)) {
+        const RoundStore::Cut &cut = rounds.cuts[now.i];
+        curved_verts += 3 + 3 * 3 * 3;
+        put_curved(tr, rounds.pieces[cut.band].data() + cut.at, cut.n);
+        return;
+    }
     // foliage sways: a smooth wind field over the world (so the triangles of a
     // tree move together, no cracks), a gentle push and a quicker flutter
-    auto tree_it = sway_on && textured && !shadow ? _fs.tree_keys.find(key) : _fs.tree_keys.end();
+    auto tree_it = sway_on && !shadow && (now.is & kTree) ? _fs.tree_keys.find(key) : _fs.tree_keys.end();
     const TreeLook *tree = tree_it != _fs.tree_keys.end() ? &tree_it->second : nullptr;   // a tree: bends from its base
-    const bool sway = sway_on && textured && !shadow && (_fs.leaf_keys.count(key) || tree);
+    const bool sway = sway_on && textured && !shadow && ((now.is & kLeaf) || tree);
     V3 corner3[3];
     for (int k = 0; k < 3; ++k) corner3[k] = make_corner(now, k, sway, tree);
     if (backdrop || full_flat) widen_title(tr, backdrop, corner3);
@@ -215,11 +257,11 @@ void SceneBuild::draw_triangle(const TriNow &now, float area, bool back_curve) {
         std::fabs(tr.ez[0] - tr.ez[1]) < 1e-3f * std::fabs(tr.ez[0]) + 1e-4f &&
         std::fabs(tr.ez[0] - tr.ez[2]) < 1e-3f * std::fabs(tr.ez[0]) + 1e-4f && tr.ez[0] < -1.0f && draw_dome(tr, corner3)) return;
     static const bool flat_rails = std::getenv("SM64DS_FLAT_RAILS") != nullptr;   // debugging: the DS's flat railings
-    if (textured && !shadow && !flat_rails)
+    if (!shadow && (now.is & kThick) && !flat_rails)
         if (auto tk = _fs.thick_keys.find(key); tk != _fs.thick_keys.end()) thicken_railing(tr, tk->second, corner3);
     if (back_curve) {
-        if (!sway && mat != 7) emit_curved(corner3, tr, area);
-    } else if (!(pn_on && !sway && mat != 7 && !full_flat && !backdrop && pn_candidate(tr) && emit_curved(corner3, tr, area)))   // (a widened title background: flat)
+        if (!sway && mat != 7) emit_curved(corner3, tr, now.i, area);
+    } else if (!(pn_on && !sway && mat != 7 && !full_flat && !backdrop && rounded[now.i] && emit_curved(corner3, tr, now.i, area)))   // (a widened title background: flat)
         emit_flat(tr, corner3, !sway);
     if (mat == lava_class && g_set.ambience && !shadow && !translucent) emit_lava(corner3, tr);   // and its swell over it
 }
@@ -235,7 +277,7 @@ void SceneBuild::open_batch(const TriNow &now) {
     // a glow that fades from clear to solid across its picture: drawn smooth, a repeating picture's clear edge takes in
     // half of its solid one -- a bright line round the glow of Big Boo's Haunt's windows. A face within one repeat holds
     // the edge instead (the DS, unsmoothed, never read past it)
-    if (!_fs.fade_edges.empty() && textured)
+    if (now.is & kFadeEdge)
         if (auto fe = _fs.fade_edges.find(key); fe != _fs.fade_edges.end())
             for (int a = 0; a < 2; ++a) {
                 const float *c = a ? tr.v : tr.u, size = tsize[tr.tex * 2 + a];
@@ -249,15 +291,15 @@ void SceneBuild::open_batch(const TriNow &now) {
     if (!_fs.obj_fade.empty() && !translucent && !shadow)
         if (i < _fs.tri_fade_key.size() && _fs.tri_fade_key[i])
             if (auto fi = _fs.obj_fade.find(_fs.tri_fade_key[i]); fi != _fs.obj_fade.end() && fi->second < 0.999f) fade = fi->second;
-    if (_fs.batches.empty() || _fs.batches.back().fade != fade || _fs.batches.back().tex != key || _fs.batches.back().wrap != wrap ||
-        _fs.batches.back().mode != shade || _fs.batches.back().translucent != translucent ||
-        _fs.batches.back().depth_write != dw || _fs.batches.back().material != mat ||
-        _fs.batches.back().shadow != shadow || _fs.batches.back().poly_id != (int)((pa >> 24) & 63) ||
-        _fs.batches.back().equal != (!shadow && (pa & 0x4000)) || _fs.batches.back().shadow_id != shadow_id ||
-        _fs.batches.back().lens != lens_mask || _fs.batches.back().ifirst >= 0) {
+    const int poly_id = (int)((pa >> 24) & 63);
+    const bool equal = !shadow && (pa & 0x4000);
+    const Batch *last = _fs.batches.empty() ? nullptr : &_fs.batches.back();
+    if (!last || last->fade != fade || last->tex != key || last->wrap != wrap || last->mode != shade || last->translucent != translucent ||
+        last->depth_write != dw || last->material != mat || last->shadow != shadow || last->poly_id != poly_id || last->equal != equal ||
+        last->shadow_id != shadow_id || last->lens != lens_mask || last->ifirst >= 0) {
         Batch b{key, wrap, shade, translucent, dw, (uint32_t)_fs.verts.size(), 0,
                 textured ? tsize[tr.tex * 2] : 1.0f, textured ? tsize[tr.tex * 2 + 1] : 1.0f, mat, shadow,
-                (int)((pa >> 24) & 63), !shadow && (pa & 0x4000), shadow_id};
+                poly_id, equal, shadow_id};
         b.lens = lens_mask;
         b.fade = fade;
         _fs.batches.push_back(b);
@@ -408,9 +450,15 @@ bool SceneBuild::draw_dome(const HiresTri &tr, const V3 (&corner3)[3]) {
     if (ll > 0.1f) for (float &q : Ld) q /= ll;
     else { Ld[0] = 0.45f; Ld[1] = -0.8f; Ld[2] = -0.4f; }
     constexpr int K = 9, M = 48;   // rings, and points around
+    struct Round { float rho[K + 1], cs[M + 1], sn[M + 1]; };
+    static const Round round = [] {
+        Round r;
+        for (int ring = 0; ring <= K; ++ring) r.rho[ring] = ring == 0 ? 0.0f : std::sin(ring / (float)K * 1.5707963f);   // finer toward the outline
+        for (int seg = 0; seg <= M; ++seg) { const float th = seg / (float)M * 6.2831853f; r.cs[seg] = std::cos(th); r.sn[seg] = std::sin(th); }
+        return r;
+    }();
     auto vert = [&](int ring, int seg) {
-        const float rho = ring == 0 ? 0.0f : std::sin(ring / (float)K * 1.5707963f);   // finer toward the outline
-        const float th = seg / (float)M * 6.2831853f, cs = std::cos(th), sn = std::sin(th);
+        const float rho = round.rho[ring], cs = round.cs[seg], sn = round.sn[seg];
         const float u = cu + ru * rho * cs, v = cv + rv * rho * sn, hgt = std::sqrt(std::max(0.0f, 1 - rho * rho));
         float P[3];
         at(u, v, P);
@@ -435,12 +483,22 @@ bool SceneBuild::draw_dome(const HiresTri &tr, const V3 (&corner3)[3]) {
         for (int c = 0; c < 3; ++c) o.color[c] *= sh;
         return o;
     };
-    for (int ring = 0; ring < K; ++ring)
+    V3 rows[2][M + 1];   // (a ring's points and the next one's: each made once, used by the four pieces about it)
+    V3 *in_ring = rows[0], *out_ring = rows[1];
+    for (int seg = 0; seg <= M; ++seg) in_ring[seg] = vert(0, seg);
+    constexpr size_t kVerts = (size_t)(K - 1) * M * 6 + M * 3;
+    const size_t first = _fs.verts.size();
+    _fs.verts.resize(first + kVerts);
+    _fs.batches.back().count += kVerts;
+    V3 *o = &_fs.verts[first];
+    for (int ring = 0; ring < K; ++ring) {
+        for (int seg = 0; seg <= M; ++seg) out_ring[seg] = vert(ring + 1, seg);
         for (int seg = 0; seg < M; ++seg) {
-            const V3 a = vert(ring, seg), b2 = vert(ring, seg + 1), c2 = vert(ring + 1, seg), d2 = vert(ring + 1, seg + 1);
-            if (ring > 0) { _fs.verts.push_back(a); _fs.verts.push_back(c2); _fs.verts.push_back(b2); _fs.batches.back().count += 3; }
-            _fs.verts.push_back(b2); _fs.verts.push_back(c2); _fs.verts.push_back(d2); _fs.batches.back().count += 3;
+            if (ring > 0) { *o++ = in_ring[seg]; *o++ = out_ring[seg]; *o++ = in_ring[seg + 1]; }
+            *o++ = in_ring[seg + 1]; *o++ = out_ring[seg]; *o++ = out_ring[seg + 1];
         }
+        std::swap(in_ring, out_ring);
+    }
     return true;
 }
 
@@ -643,6 +701,7 @@ void SceneBuild::finish_silhouette() {
             }
         _fs.sil_tris.resize(o);
     }
+    _fs.sil_tris.insert(_fs.sil_tris.end(), _fs.sil_pieces.begin(), _fs.sil_pieces.end());
 }
 
 }  // namespace scene

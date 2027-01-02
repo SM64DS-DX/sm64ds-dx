@@ -3,6 +3,8 @@
 // it is made of, its holes.
 #include "renderer/metal/frame_upload.h"
 
+#include "core/scene/moving_pictures.h"
+
 namespace {
 // (the pack's material data, g_materials ... g_leaves: core/pack/pack.h)
 // The fences: a flat strip with a picture of posts and rails, repeated along it. Drawn
@@ -302,6 +304,35 @@ void dump_miss(const char *dir, const HiresPresent *hp, const HiresTex &x, const
     return t;
 }
 
+// A painting that moves (core/scene/moving_pictures.h): its picture of the moment put in its texture, on the GPU's own
+// queue -- a picture still being drawn keeps the one it began with
+- (void)movePicture:(uint64_t)key drawn:(uint64_t)ckey frame:(uint32_t)frame commands:(id<MTLCommandBuffer> __strong &)cb {
+    static const bool wait = std::getenv("SM64DS_AUDIO_SYNC") != nullptr;   // (test runs repeat to the pixel)
+    static const bool trace = std::getenv("SM64DS_MOVING_TRACE") != nullptr;
+    const double t0 = trace ? CACurrentMediaTime() : 0;
+    const auto f = scene::moving_picture(key, frame, wait);
+    if (!f || f->px.empty()) return;
+    auto &[t, shown] = _moving_tex[ckey];
+    const bool made = !t;
+    if (made) {
+        MTLTextureDescriptor *d = [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:MTLPixelFormatBGRA8Unorm
+                                                                                     width:f->w height:f->h mipmapped:YES];
+        d.storageMode = MTLStorageModePrivate;
+        t = [_device newTextureWithDescriptor:d];
+    }
+    _tex_by_key[ckey] = t;
+    if (!made && shown == f->index) return;
+    shown = f->index;
+    id<MTLBuffer> from = [_device newBufferWithBytes:f->px.data() length:f->px.size() * 4 options:MTLResourceStorageModeShared];
+    if (!cb) cb = [_queue commandBuffer];
+    id<MTLBlitCommandEncoder> bl = [cb blitCommandEncoder];
+    [bl copyFromBuffer:from sourceOffset:0 sourceBytesPerRow:f->w * 4 sourceBytesPerImage:f->px.size() * 4
+            sourceSize:MTLSizeMake(f->w, f->h, 1) toTexture:t destinationSlice:0 destinationLevel:0 destinationOrigin:MTLOriginMake(0, 0, 0)];
+    [bl generateMipmapsForTexture:t];
+    [bl endEncoding];
+    if (trace) std::fprintf(stderr, "moving put %u at %u: %.2f ms\n", f->index, frame, (CACurrentMediaTime() - t0) * 1000);
+}
+
 - (void)takeTextures:(FrameUpload &)pic {
     const HiresPresent *hp = pic.hp;
     const HiresTex *tx = pic.tx = pic.tx_b = reinterpret_cast<const HiresTex *>(_gsnap.at(hp->texs));
@@ -310,6 +341,7 @@ void dump_miss(const char *dir, const HiresPresent *hp, const HiresTex &x, const
     pic.tsize.resize(hp->tex_count * 2);
     pic.material.assign(hp->tex_count, 0);
     std::vector<id<MTLTexture>> fresh;
+    id<MTLCommandBuffer> moved = nil;
     for (uint32_t i = 0; i < hp->tex_count; ++i) {
         const uint32_t *argb = guest_pixels(tx[i].rgba);
         auto it = _key_by_addr.find(tx[i].rgba);
@@ -322,12 +354,17 @@ void dump_miss(const char *dir, const HiresPresent *hp, const HiresTex &x, const
         pic.tsize[i * 2] = (float)tx[i].w;
         pic.tsize[i * 2 + 1] = (float)tx[i].h;
         if (const char *lp = std::getenv("SM64DS_TEX_LOG")) log_texture(lp, hp, tx[i], key, ckey);
-        if (auto have = _tex_by_key.find(ckey); have != _tex_by_key.end() && have->second) continue;
+        if (auto have = _tex_by_key.find(ckey); have != _tex_by_key.end() && have->second) {
+            if (_pack_on && scene::moving_picture_has(key)) [self movePicture:key drawn:ckey frame:hp->frame commands:moved];
+            continue;
+        }
         [self readTexels:tx[i] pixels:argb drawn:ckey];
         id<MTLTexture> t = [self loadTexture:tx[i] pixels:argb key:key drawn:ckey fresh:fresh];
         _tex_by_key[ckey] = t;
         fresh.push_back(t);
+        if (_pack_on && scene::moving_picture_has(key)) [self movePicture:key drawn:ckey frame:hp->frame commands:moved];
     }
+    [moved commit];
     if (!fresh.empty()) {   // mip levels, so distant and steep surfaces filter cleanly
         id<MTLCommandBuffer> cb = [_queue commandBuffer];
         id<MTLBlitCommandEncoder> bl = [cb blitCommandEncoder];

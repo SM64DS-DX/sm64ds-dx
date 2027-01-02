@@ -5,10 +5,12 @@
 #include <cstdint>
 #include <cstring>
 
+#include "movement.h"
 #include "runtime.h"
 
 // (declared as game_rt.cpp declares them)
 extern "C" uint8_t gActivePlayerSlot;
+extern unsigned char gGameMode;   // (1: VS)
 extern "C" uint8_t data_0209f498[];   // (ControllerInput[4], 0x18 each)
 using rt::g_frames;    // the runtime's clock, read-only here
 using rt::g_ds_play;   // Display -> Play as on the DS, read-only here
@@ -26,15 +28,21 @@ using rt::g_ds_play;   // Display -> Play as on the DS, read-only here
 static int g_move_mode;
 EXPORT("game_move_mode") void game_move_mode(uint32_t m) { g_move_mode = m <= 2 ? static_cast<int>(m) : 0; }
 extern "C" int sm64ds_native_part(int);
-static int move_mode() {
-    extern unsigned char gGameMode;
-    if (g_ds_play || gGameMode == 1 || !g_move_mode) return 0;
+static bool g_move_dpad[4];   // (each player: last moved with the d-pad or the keyboard)
+int rt::move_mode_set() {
+    return g_ds_play || gGameMode == 1 ? 0 : g_move_mode;
+}
+int rt::move_mode() {
+    if (!move_mode_set()) return 0;
     const uint8_t *c = data_0209f498 + (gActivePlayerSlot & 3) * 0x18;
     const bool dpad = !c[0x14] && *reinterpret_cast<const int16_t *>(c + 8) != 0;   // (touching clear, a direction held: the d-pad)
+    if (*reinterpret_cast<const int16_t *>(c + 8)) g_move_dpad[gActivePlayerSlot & 3] = dpad;
     return dpad ? 0 : g_move_mode;
 }
-static double move_tilt() { return *reinterpret_cast<const int16_t *>(data_0209f498 + (gActivePlayerSlot & 3) * 0x18 + 8) / 4096.0; }
-static double move_share() { return sm64ds_native_part(0x10000) / 65536.0; }
+bool rt::move_dpad() { return g_move_dpad[gActivePlayerSlot & 3]; }
+using rt::move_mode; using rt::move_tilt; using rt::move_share; using rt::move_pose_ease;
+double rt::move_tilt() { return *reinterpret_cast<const int16_t *>(data_0209f498 + (gActivePlayerSlot & 3) * 0x18 + 8) / 4096.0; }
+double rt::move_share() { return sm64ds_native_part(0x10000) / 65536.0; }
 // Each character's own feel in N64 and Modern (nobody but Mario
 // is playable in Super Mario 64 or Odyssey, so Luigi takes his from Super Mario Galaxy and 3D World -- less grip, a
 // slightly faster run reached more slowly, gentler falls -- Wario is heavy (Wario World, Wario Land: slow to start and to
@@ -245,7 +253,6 @@ static double roll_hop(double t) { return t > 0 && t < kRollHopSteps ? kRollHopU
 // flag 0x200 -- Wario's own longer reach; enemies take it as a slide kick, and it breaks the black rocks as his kicks
 // do). Jump from it is a long jump, as from the roll
 static constexpr double kDashSteps = 16, kDashHold = 10, kDashLean = 0.52;
-static void move_pose_ease(const void *pl, int steps);
 extern "C" int sm64ds_move_roll_pose() { return kRollPose; }
 extern "C" int sm64ds_move_roll_frame() {   // (roll.bca's frame now: curling, rolling (4) or uncurling)
     const MoveRoll &r = g_move_roll[gActivePlayerSlot & 3];
@@ -436,7 +443,7 @@ static MovePose *pose_of(const void *pl, bool make) {
     for (MovePose &p : g_move_pose) if (!p.pl) { p = {}; p.pl = pl; return &p; }
     MovePose &p = g_move_pose[gActivePlayerSlot & 3]; p = {}; p.pl = pl; return &p;
 }
-static void move_pose_ease(const void *pl, int steps) {
+void rt::move_pose_ease(const void *pl, int steps) {
     MovePose *p = pose_of(pl, true);
     if (!p->have) return;
     std::memcpy(p->from, p->last, sizeof p->from);

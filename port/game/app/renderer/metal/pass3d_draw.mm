@@ -272,7 +272,7 @@ static float nearest_w(const scene::FrameScene &fs) {
     FxP fx{};
     std::memcpy(fx.proj, _hp.proj, sizeof fx.proj);
     scene::clip_rows(fx.proj, _yscale, _yshift);
-    fx.xscale = (_ultra || _hplus ? _xscale : _wide ? 0.75f : 1.0f);
+    fx.xscale = (_ultra || _hplus ? _xscale : _wide ? _wshare : 1.0f);
     [se setRenderPipelineState:_sil_pipe];
     [se setDepthStencilState:_sil_dss];
     [se setCullMode:MTLCullModeNone];

@@ -141,7 +141,7 @@ static double g_split_t0;
 
 - (void)drawInMTKView:(MTKView *)view {
     const double pace_t0 = plat::now();   // (the picture's CPU cost from here: the game's steps too -- pace)
-    _draw_w = (int)view.drawableSize.width; _draw_h = (int)view.drawableSize.height;
+    g_window_w = _draw_w = (int)view.drawableSize.width; g_window_h = _draw_h = (int)view.drawableSize.height;
     static const bool perf = std::getenv("SM64DS_PERF") != nullptr;   // (a live window's cost: every 2 s)
     const double pt0 = perf ? plat::now() : 0;
     [self tick];

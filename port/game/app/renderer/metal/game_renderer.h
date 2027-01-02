@@ -197,6 +197,11 @@ struct MacSessionHost : session::ClockHost {   // (made per call: wrappers)
     // 3D is graded), the 3D bloom's strength (0: none) and radius (DS pixels); the 3D screen's 2D bright pass (half the
     // compose's size) and its blur, quad_fs's q.m2d / c2glow
     scene::FlightState _flight;   // Graphics -> Cannon flight (pass3d: flight_kernel's inputs, the wind's rush)
+    // what pass3d_motion keeps from picture to picture: the last camera and level (a cut), how fast player one goes, the
+    // eye's clock. Each renderer's own: split screen's parts are different cameras (shared, every picture of a part was a
+    // cut, and the second part's eye never adapted: its half stayed darker than the first's in the same place)
+    struct { uint32_t cut_sub = ~0u; float cut_view[12] = {}; float fast_t = -1, fast = 0, fast_at[3] = {}; float eye_t = -1, eye_flip = -1; uint32_t eye_sub = ~0u, eye_3d = ~0u; } _moves;
+    uint32_t _jitter_turn;   // (MetalFX temporal: this view's pictures, each a part of a pixel off in turn)
     id<MTLComputePipelineState> _m2d_bright;
     id<MTLTexture> _m2d_src[2], _m2d_glow[2];
     float _m2d_g[12], _m2d_k, _m2d_sigma;
@@ -292,6 +297,7 @@ struct MacSessionHost : session::ClockHost {   // (made per call: wrappers)
     id<MTLComputePipelineState> _pn_kernel;
     id<MTLBuffer> _pb_ring[4];
     std::unordered_map<uint64_t, id<MTLTexture>> _tex_by_key;
+    std::unordered_map<uint64_t, std::pair<id<MTLTexture>, uint32_t>> _moving_tex;   // the moving paintings (core/scene/moving_pictures.h), and the picture each shows
     std::unordered_map<uint64_t, id<MTLTexture>> _mat_by_key;   // material maps (texture(1)), by the same keys
     std::unordered_map<uint64_t, float> _rough_by_key;          // roughness, by the same keys
     std::unordered_map<uint64_t, WaterParams> _water_by_key;    // rippled water, by the same keys
@@ -320,6 +326,8 @@ struct MacSessionHost : session::ClockHost {   // (made per call: wrappers)
     unsigned _pack_hits, _pack_misses;
     // the 2D tile pack: its atlas, and per screen the tile map and colours beneath
     id<MTLTexture> _hud_zone, _hud_under;
+    id<MTLTexture> _fade_pix;   // the 3D screen's TileRefs::pix while the 3D has a fade (bit 31: the windows keep it off there)
+    bool _fade_ok;
     // the 2D's texture updates (put:), applied on the GPU at the start of the next frame's command
     // buffer (flushPuts:) -- written straight in from the CPU, a frame still in flight could read some
     // updated and some not (the star count's picture back after its blink, the move-out to the wide
@@ -377,6 +385,7 @@ struct MacSessionHost : session::ClockHost {   // (made per call: wrappers)
     bool _hplus;                 // ... or wider than 16:9 with Widescreen's Fill (an ultra-wide window, co-op's shared screen,
                                  // 3-4 player quarters, side-by-side halves on a very wide screen): 16:9's height, more to each side
     float _xscale;               // the 3D's clip x factor: 1 (4:3), 0.75 (16:9), less for a view wider than 16:9 (_ultra, _hplus)
+    float _wshare;               // the DS picture's 4:3 share of a wide screen's width: 0.75 in 16:9, more in a 16:10 window (wide_shape)
     bool _main_is_top;           // where the game last drew 3D
 @public
     session::Input _in;          // the keyboard, the mouse, the controller and its pointer (touch-screen dots): core/session/input.h

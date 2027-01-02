@@ -10,6 +10,7 @@
 #include <unordered_set>
 #include <vector>
 #include "core/ds.h"
+#include "core/scene/flat_map.h"
 #include "core/scene/hires.h"
 #include "core/scene/mg_figures.h"
 #include "core/scene/fx2d.h"
@@ -264,8 +265,8 @@ private:
         return (v & kScoped8) ? UiCell{v & ~(kScoped8 | kScopedInPal), kRow8, 0}
                               : UiCell{v & ~kScopedInPal, 0, (uint8_t)((v & kScopedInPal) ? 1 : 0)};
     }
-    std::unordered_map<uint64_t, UiCell> cell_by_ref;   // this frame's tiles -> atlas cell (cell ~0u: none)
-    std::unordered_map<uint64_t, UiCell> cell_by_place; // this frame's places (tile and map entry) -> cell (src 255: none)
+    FlatMap<UiCell> cell_by_ref;                        // this frame's tiles -> atlas cell (cell ~0u: none)
+    FlatMap<UiCell> cell_by_place;                      // this frame's places (tile and map entry) -> cell (src 255: none)
     struct TextTile { uint16_t strip, k; uint8_t half; };
     std::unordered_map<uint32_t, std::vector<TextTile>> text_tiles;   // this frame: a char address -> the strip tiles there
     std::unordered_map<uint64_t, uint16_t> pal_row_of;     // palette address | 256-colour << 32 -> paltex row

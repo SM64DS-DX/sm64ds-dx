@@ -44,7 +44,8 @@
 - (float)hintBand:(float)W height:(float)H above:(float *)above {
     const int k = [self hintKind];
     const float ph = std::min(H, W * 9.0f / 16.0f), band = k ? std::round(ph * 80.0f / 1080.0f) : 0.0f;
-    if (above) *above = !k || (H - ph) / 2 >= band ? H : H - band;
+    const float bars = wide_shape(W / H) < WIDE ? 0.0f : (H - ph) / 2;   // (none where the picture fills the window)
+    if (above) *above = !k || bars >= band ? H : H - band;
     return band;
 }
 
@@ -164,7 +165,7 @@
     q.opt[0] = g_set.hdr && _hdr_target ? 1.0f : 0.0f;
     q.opt[1] = (float)(screen < 0 && g_set.filter2d == 3 ? 0 : g_set.filter2d);   // Smooth: the screens only
     const bool wide = (mode == 3 && _wide) || (screen >= 0 && _have_hp && _wide2d[screen] && (mode == 1 || mode == 3));
-    q.opt[3] = wide ? 0.75f : 1.0f;
+    q.opt[3] = wide ? _wshare : 1.0f;
     if (float ow, tx, ty; mode == 3 && [self band2d:b ow:&ow tx:&tx ty:&ty]) { q.opt[3] = ow; q.tall[0] = tx; q.tall[1] = ty; }
     if (wide && screen >= 0 && (_wide2d[screen] || (_wideplay[screen] && mode == 3))) {   // the margins' own 2D: a title menu's, or play's
         q.tiles |= 32;
@@ -270,6 +271,10 @@
         if ((_hp.bldcnt & 1) && (eff == 2 || eff == 3) && !(msg_rows && _split_index != g_line.msg_part)) {
             q.fx[0] = (float)eff;
             q.fx[1] = std::min(_hp.bldy & 31u, 16u) / 16.0f;
+            if (_fade_ok && !(q.tiles & 1) && screen == (int)(_hp.three_d & 1)) {   // (not composed: where the windows let it -- uploadHud, quad_fs fade_at)
+                q.tiles |= 65536;
+                [enc setFragmentTexture:_fade_pix atIndex:18];
+            }
         }
         if (msg_rows) q.tiles |= 16384;
         q.fx[2] = (float)((_hp.master >> 14) & 3);
@@ -340,7 +345,7 @@
         if (elsewhere) b = Box{0, 0, DS_W * 4.0f, DS_H * 4.0f, true};
         // the quad's (quad:...screen:): the 2D's share of the box, its margins
         const bool wide = (mode == 3 && _wide) || _wide2d[i];
-        float optw = wide ? 0.75f : 1.0f;
+        float optw = wide ? _wshare : 1.0f;
         float tallx = mode == 3 && _tall ? std::min(1.0f, b.w * DS_H / DS_W / b.h) : 1.0f, tally = 0;
         if (float ow, tx, ty; mode == 3 && [self band2d:b ow:&ow tx:&tx ty:&ty]) { optw = ow; tallx = tx; tally = ty; }   // (quad's own)
         const bool margins = wide && (_wide2d[i] || (_wideplay[i] && mode == 3)) && _t2d.wm_ready[i];

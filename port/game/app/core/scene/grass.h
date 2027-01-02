@@ -9,6 +9,8 @@
 #include <map>
 #include <unordered_map>
 #include <vector>
+#include "core/scene/batch.h"
+#include "core/scene/flat_map.h"
 #include "core/scene/hires.h"
 #include "core/scene/prints.h"
 #include "core/scene/world.h"
@@ -51,12 +53,20 @@ struct GrassFrame {
 // player; player 1's; two players' second, one after the other) reads and writes it as before; pictures built at
 // once (three and four players) only read it, their new entries and uses kept aside and put in afterwards, on the
 // game's thread, in picture order -- the same every run, and no two threads writing it.
-struct GrassTri { std::vector<Blade> blades; float c[3], r; uint32_t used, born; };
+struct GrassTri {
+    std::vector<Blade> blades;
+    float c[3], r;
+    uint32_t used, born;
+    // for the cull (measure): each blade's share (pos_seed.w: thinned by distance), together, and a ball their feet lie in
+    std::vector<float> share;
+    float mid[3], reach;
+    void measure();
+};
 struct GrassId { float w[3][3]; uint64_t tex, tk; uint32_t used, born; };      // id_of
 struct GrassPlane { float n[3], d; uint64_t id; uint32_t used, born; };       // plane_of, by texture
 struct GrassLine { float m[3], o; uint64_t id; uint32_t used, born; };        // line_of, by plane
 struct GrassStore {
-    std::unordered_map<uint64_t, GrassTri> cache;
+    std::unordered_map<uint64_t, GrassTri> cache;   // (added to by add, looked up by find; reindex() after taking any out)
     std::unordered_multimap<uint64_t, GrassId> ids;
     std::unordered_multimap<uint64_t, GrassPlane> planes;
     std::unordered_multimap<uint64_t, GrassLine> lines;
@@ -65,8 +75,14 @@ struct GrassStore {
     int sublevel = 0;      // the area it is for (player 1's)
     uint32_t users = 1, users_now = 0, users_frame = ~0u;   // the pictures that grew from it last frame (the cap is per picture)
     uint32_t gen = 0;      // counts clear()s (a deferred picture's uses of a cleared store are dropped)
-    void clear() { cache.clear(); ids.clear(); planes.clear(); lines.clear(); cached = 0; ++gen; }
+    GrassTri *find(uint64_t ck) { GrassTri **g = at_.find(ck); return g ? *g : nullptr; }
+    GrassTri &add(uint64_t ck, GrassTri &&g);   // (one already there is kept)
+    void reindex();
+    void clear() { cache.clear(); reindex(); ids.clear(); planes.clear(); lines.clear(); cached = 0; ++gen; }
     size_t bytes() const;  // its memory, about (SM64DS_GRASS_TRACE, SM64DS_CPU_TRACE)
+
+  private:
+    FlatMap<GrassTri *> at_;   // the cache's cells by key: thousands are looked up each time the grass grows
 };
 GrassStore &shared_store();   // split screen's (player 1's renderer's and the others')
 // Split screen with player 1's picture built beside the others (upload's uploadBeside): player 1's grass writes the
@@ -88,7 +104,8 @@ struct Grass {
     void trim(const HiresPresent &hp);   // the cache in bounds, once a frame
     // a cell's blades by its key (this frame's use noted), or null; a new cell's
     GrassTri *find_cell(const HiresPresent &hp, uint64_t ck);
-    GrassTri &add_cell(uint64_t ck, GrassTri &&g);
+    GrassTri &add_cell(uint64_t ck, GrassTri &&g);   // (empty: filled after, then counted)
+    void count_cell(const GrassTri &g);
     // which store this picture grows from this frame (its area's: split screen's shared one, or its own), at the
     // start of its grass; deferred: built at once with others (split.mm) -- what it adds and uses is put in by
     // flush(), called in picture order once they are all built
@@ -111,7 +128,8 @@ struct Grass {
     size_t grass_new_planes = 0, grass_new_lines = 0;   // this frame's (SM64DS_GRASS_TRACE)
     size_t grass_misses = 0, grass_edge_misses = 0;     // this frame's new cells, those along an edge (SM64DS_GRASS_TRACE)
     int grass_sublevel = 0;   // this picture's area (its trails, petals and prints start again in a new one)
-    std::vector<Blade> grass_inst, flower_inst;
+    std::vector<Blade, NoZeroAlloc<Blade>> grass_inst;
+    std::vector<Blade> flower_inst;
     int grass_rej[4] = {};
 
   private:

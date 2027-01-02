@@ -11,7 +11,7 @@ puts everything back the way it was on the DS.
   select, pause, the map and every minigame.
 - **Layouts:** one screen, one screen with the map in a corner, both screens stacked or side by side.
 - **The map** turns with the camera as on the DS, or stays still with north up while your marker moves.
-- **Widescreen:** 16:9, and on 21:9 and 32:9 monitors the 3D fills those too, never stretched.
+- **Widescreen:** 16:9, and it fills MacBook and 16:10 screens, and 21:9 and 32:9 monitors, never stretched.
 - **High resolution** 3D and 2D, with MetalFX upscaling and dynamic resolution to keep the frame rate up.
 
 ## Playing together
@@ -60,7 +60,7 @@ puts everything back the way it was on the DS.
 - Any recent controller (DualSense, DualShock 4, Xbox, Switch Pro), with rumble and the gyro as a pointer
   where the controller has one.
 - A right-stick camera, first-person look, and three ways to move: DS, N64 or modern 3D, each with its own
-  feel for every character.
+  feel for every character. Modern 3D has its own swimming too: push the stick where you want to go.
 - **Change buttons** and **Sticks**: change any button, and set each stick's dead zone, range and response with a
   live tester. Each controller macOS can tell apart keeps its own set-up, and so does the keyboard.
 

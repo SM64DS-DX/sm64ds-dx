@@ -77,6 +77,7 @@
    where they see the last DS step's end, as on the DS. */
 extern "C" int sm64ds_half_step(void);
 extern "C" int sm64ds_native_part(int);
+extern "C" int sm64ds_native_bounce(int v, int accel);
 extern "C" int sm64ds_native_whole(void);
 extern "C" int sm64ds_native_first(void);
 static inline int native_first(void) { return !sm64ds_half_step() || sm64ds_native_first(); }
@@ -643,7 +644,7 @@ int dEnemyBase_c::UpdateYoshiEat(dBgCh_Actr &clsn) {
                     mEatenByYoshi = 0;
             } else {
                 fr->surface.CopyNormalTo(*(Vector3 *)&mFloorNormalX);
-                mVertSpeed = FX_Div((mVertSpeed * -50) / 100, mFloorNormalY);
+                mVertSpeed = sm64ds_native_bounce(FX_Div((mVertSpeed * -50) / 100, mFloorNormalY), mVertAccel); /* NATIVE: comes to rest as on the DS */
             }
             mSpeedX += sm64ds_native_part(mFloorNormalX << 3); /* NATIVE: the slope push's share */
             mSpeedZ += sm64ds_native_part(mFloorNormalZ << 3);

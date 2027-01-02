@@ -4,12 +4,27 @@
 #include <algorithm>
 #include <cmath>
 
+#include "core/app/options.h"
 #include "core/settings/settings.h"
 
 bool g_in_play;
 float g_aspect[2] = {(float)DS_W / DS_H, (float)DS_W / DS_H};
 uint32_t g_view_tall;
 uint32_t g_view_part;
+int g_window_w, g_window_h;
+bool touchless();   // (core/app/session.cpp)
+
+float wide_shape(float a) {
+    const float ds = (float)DS_W / DS_H;
+    return g_set.widescreen == 2 && g_opt.split == 0 && a > ds - 0.02f && a < WIDE - 0.02f ? std::max(a, ds) : WIDE;
+}
+
+bool main_whole(Layout l) { return touchless() || l == SINGLE || l == MAP || l == FOCUS; }   // (Focus: the other over its corner)
+
+int hud_side() {
+    const float a = g_window_h > 0 && main_whole((Layout)g_set.layout) ? wide_shape((float)g_window_w / g_window_h) : WIDE;
+    return a < WIDE ? std::max(0, (int)std::ceil((DS_H * a - DS_W) / 2 - 0.02f)) : -1;
+}
 
 // The largest box of that shape inside (x, y, w, h), centred; with
 // "2D scaling: Whole pixels", a whole multiple of the DS's 192 lines.

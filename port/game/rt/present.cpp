@@ -71,7 +71,7 @@ using rt::g_hud_time; using rt::g_native_on; using rt::g_native_sub; using rt::g
 using rt::g_hud_count; using rt::g_hud_group_oam; using rt::g_meter_frame; using rt::hud_oam_for_ppu;   // (hud's)
 using rt::g_menu_input_frame; using rt::g_tl_clear_frame; using rt::g_tl_clear_castle; using rt::g_tl_clear_quit;   // (touchless')
 using rt::g_tl_char_frame; using rt::g_tl_char_lr; using rt::g_starsel_frame; using rt::g_tl_clear_saving_frame;
-using rt::g_tl_pause_frame; using rt::g_tl_pause_lr_frame; using rt::g_tl_pause_castle; using rt::g_tl_pause_vs; using rt::g_menu_screen; using rt::g_title_hint; using rt::g_title_start;
+using rt::g_tl_pause_frame; using rt::g_tl_bare_frame; using rt::g_tl_pause_lr_frame; using rt::g_tl_pause_castle; using rt::g_tl_pause_vs; using rt::g_menu_screen; using rt::g_title_hint; using rt::g_title_start;
 using rt::g_file_select; using rt::tl_over_up; using rt::g_tl_bottom_frame;
 using rt::g_cam_n; using rt::cam_scene;   // (split_cam's)
 using rt::g_stage_gone;   // (battle's)
@@ -460,11 +460,11 @@ EXPORT("game_present_hires") uint32_t game_present_hires() {
     // 3D itself), is everywhere: an opaque layer stands in, the 2.8 ms rasterising saved. (Menus, the
     // title and the file select, 3D models over 2D backgrounds, keep the software layer.)
     static const bool sw3d_always = std::getenv("SM64DS_SW3D_ALWAYS") != nullptr;   // (comparisons)
-    // (native 60/120 only: elsewhere 30 full frames a second have the time, and a cave's 2D blended over a
-    // soft 3D edge came out up to 3 levels apart) -- and VS as one game (split screen, at the DS's rate): its HUD is
+    // (native 60/120; at the DS's rate only while no 2D blends (BLDCNT 0, as in play but for fades and messages): a cave's 2D
+    // blended over a soft 3D edge came out up to 3 levels apart) -- and VS as one game (split screen, at the DS's rate): its HUD is
     // the host's, the time 4 players' pictures take wants the 3-4 ms (4 players: 17 fps, the main thread full)
     // (and Mario's Jump minigames' other screen, game_mg_turn: their sky too is 3D, over all of it)
-    const bool sky3d = (((g_native_on || g_cam_n > 1) && g_meter_frame_seen()) || (g_view_pass && (scene_id() == 0x174 || scene_id() == 0x175))) && !sw3d_always;
+    const bool sky3d = (((g_native_on || g_cam_n > 1 || !reg16(0x04000050)) && g_meter_frame_seen()) || (g_view_pass && (scene_id() == 0x174 || scene_id() == 0x175))) && !sw3d_always;
     if (!reuse2d && !no_sw3d) {
         if (sky3d) { for (auto &row : l3.px) for (auto &p : row) p = 0xFF000000u; }
         else render_3d_layer(l3);
@@ -1162,6 +1162,7 @@ EXPORT("game_present_hires") uint32_t game_present_hires() {
             else if (out.tl_pause == 4) h = 7;   // (two buttons side by side: Choose, Select)
             else if (out.menu_input) h = 8;
         }
+        if (sm64ds_touchless && gGamePaused && g_tl_bare_frame + 2 >= g_frames) h = 17;   // (the bare pause: Continue)
         if (sm64ds_touchless && out.tl_pause == 5) h = 5;   // (VS's pause, as the adventure's: Choose, Continue, Select)
         if (sm64ds_touchless && (g_mg_present & 0x100)) {   // the minigame select
             const uint16_t sc = gCurrentScene ? *reinterpret_cast<const uint16_t *>(static_cast<const uint8_t *>(gCurrentScene) + 0xc) : 0;

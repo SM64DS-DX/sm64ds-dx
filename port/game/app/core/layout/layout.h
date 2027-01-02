@@ -21,6 +21,16 @@ extern uint32_t g_view_tall;
 // Player 1's part as laid out in play, for the game's 16:9 HUD margins (game_view's bits 27-29, sent with g_view_tall):
 // the window's shape alone, not the last picture's (GameRenderer viewPartFor)
 extern uint32_t g_view_part;
+// Widescreen's Fill, one player: the shape a 16:9 picture takes in a window of shape a between 4:3 and 16:9 (a 16:10
+// screen): the window's own, 16:9's height kept and less to each side -- no bars, nothing stretched. Else 16:9
+constexpr float WIDE = 16.0f / 9.0f;
+float wide_shape(float a);
+// ... in a layout whose main screen has the whole window
+bool main_whole(Layout l);
+// ... and how far out its counters go, in DS pixels a side (ntr::ppu_hud_shift); -1: 16:9's, or a wider view's. By the
+// window as it is: a picture's 2D is drawn before its shape is worked out
+int hud_side();
+extern int g_window_w, g_window_h;   // the window's size in pixels (the renderer, before a picture; 0 x 0 before the first)
 
 // The largest box of that shape inside (x, y, w, h), centred; with
 // "2D scaling: Whole pixels", a whole multiple of the DS's 192 lines.

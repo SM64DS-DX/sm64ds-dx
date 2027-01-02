@@ -7,7 +7,16 @@
 #include <cstdlib>
 #include <cstring>
 
+#include "platform/platform.h"   // plat::tasks
+
 namespace scene {
+
+// [0, n) in bands on all cores: f(first, end, band). For work where nothing one item writes is another's
+constexpr size_t kBands = 8;
+template <class F> static void in_bands(size_t n, const F &f) {
+    if (n < 400) { f(0, n, 0); return; }   // (a menu's few: not worth the hand-over)
+    plat::tasks().parallel_for(kBands, [&](size_t b) { f(n * b / kBands, n * (b + 1) / kBands, b); }, plat::Priority::inherit);
+}
 
 bool Interp::blend(float a, const float *prev_view, const float *view, const HiresPresent &hp) {
     const size_t np = prev_tris.size(), nc = cur_tris.size();
@@ -16,11 +25,8 @@ bool Interp::blend(float a, const float *prev_view, const float *view, const Hir
     // The last frame's triangles a partner may be: those drawn, then the whole ones the near plane
     // cut (a triangle whole now, cut then, is blended from its whole -- and cut again where the
     // blend crosses the near plane)
-    std::vector<HiresTri> prev_all(prev_tris);
-    prev_all.insert(prev_all.end(), prev_cut.begin(), prev_cut.end());
-    std::vector<uint64_t> psig(prev_sig);
-    psig.insert(psig.end(), prev_cut_sig.begin(), prev_cut_sig.end());
-    const size_t npa = prev_all.size();
+    const size_t npa = np + prev_cut.size();
+    auto prev_all = [&](size_t i) -> const HiresTri & { return i < np ? prev_tris[i] : prev_cut[i - np]; };
     // Each triangle's partner: of the last frame's triangles of the same kind (texture,
     // attributes) about the same place in the list (a window that follows the matches, so
     // objects appearing or going re-sync it), the one most like it -- each taken once. Alike by
@@ -88,10 +94,9 @@ bool Interp::blend(float a, const float *prev_view, const float *view, const Hir
     // whole, 2 blended on the screen, 3/4 a piece from its whole blended/carried, 5/6 one behind the
     // camera blended/carried, 7 carried through the world; +16 a corner welded, +32 a piece's corner
     static const bool prov_on = std::getenv("SM64DS_PROV") != nullptr;
-    uint32_t cur_prov = 0;
     auto prov = [&](HiresTri &t, uint32_t code) { if (prov_on) t.emi = (t.emi & 0xFFFFFFu) | (code << 24); };
     auto prov_or = [&](HiresTri &t, uint32_t bit) { if (prov_on) t.emi |= bit << 24; };
-    auto clip_into = [&](const HiresTri &tmpl, const HV hv[3], std::vector<HiresTri> &out) {
+    auto clip_into = [&](const HiresTri &tmpl, const HV hv[3], std::vector<HiresTri> &out, uint32_t cur_prov) {
         float d[3], cw[3][4];
         int inside = 0;
         for (int k = 0; k < 3; ++k) {
@@ -167,11 +172,11 @@ bool Interp::blend(float a, const float *prev_view, const float *view, const Hir
             m.color[k] = lerp_c(m.color[k], p.color[k], a);
         }
     };
-    auto blend_whole = [&](const HiresTri &p, HiresTri &m, size_t j) {
+    // (the pieces a cut makes beyond the triangle's own place: into more)
+    auto blend_whole = [&](const HiresTri &p, HiresTri &m, size_t j, std::vector<HiresTri> &more) {
         if (!own_proj(m) || !own_proj(p)) { blend_screen(p, m); prov(m, 2); return; }
         HV hv[3];
         blend_hv(p, m, hv);
-        cur_prov = 1;
         {   // (wholly before the near plane, as nearly all are: straight into its place -- what clip_into gives then)
             bool all_in = true;
             for (int k = 0; k < 3; ++k) {
@@ -182,25 +187,28 @@ bool Interp::blend(float a, const float *prev_view, const float *view, const Hir
             if (all_in) {
                 for (int k = 0; k < 3; ++k) put_v(m, k, hv[k]);
                 m.part = 0;
-                prov(m, cur_prov);
+                prov(m, 1);
                 return;
             }
         }
-        thread_local std::vector<HiresTri> got;   // (reused: one a triangle allocated thousands a frame)
-        got.clear();
-        clip_into(m, hv, got);
+        std::vector<HiresTri> got;   // (few come this far: those the blend puts across the near plane)
+        clip_into(m, hv, got, 1);
         if (got.size() == 1 && got[0].part == 0) { m = got[0]; return; }
         noweld[j] = 1;
         if (got.empty()) { collapse(m); return; }   // (all behind: none)
         m = got[0];
-        for (size_t q = 1; q < got.size(); ++q) extra.push_back(got[q]);
+        more.insert(more.end(), got.begin() + 1, got.end());
     };
     // every corner in the world (a still thing's the same in both frames, however the camera moved)
-    std::vector<float> wp(npa * 9), wc(nc * 9);
-    for (size_t q = 0; q < npa; ++q)
-        for (int k = 0; k < 3; ++k) world(V0, prev_all[q].ex[k], prev_all[q].ey[k], prev_all[q].ez[k], &wp[q * 9 + k * 3]);
-    for (size_t q = 0; q < nc; ++q)
-        for (int k = 0; k < 3; ++k) world(V1, mix[q].ex[k], mix[q].ey[k], mix[q].ez[k], &wc[q * 9 + k * 3]);
+    was_at.resize(npa * 9); is_at.resize(nc * 9);
+    float *const wp = was_at.data(), *const wc = is_at.data();
+    in_bands(npa + nc, [&](size_t a, size_t b, size_t) {
+        for (size_t i = a; i < b; ++i) {
+            const HiresTri &t = i < npa ? prev_all(i) : mix[i - npa];
+            float *o = i < npa ? &wp[i * 9] : &wc[(i - npa) * 9];
+            for (int k = 0; k < 3; ++k) world(i < npa ? V0 : V1, t.ex[k], t.ey[k], t.ez[k], o + k * 3);
+        }
+    });
     std::vector<uint8_t> taken(npa, 0);
     // First the triangles known for certain: the same triangle of the same model data (its
     // corners' display-list words -- ntr::GxTriangle::ident), of the same kind; of several (one
@@ -212,9 +220,7 @@ bool Interp::blend(float a, const float *prev_view, const float *view, const Hir
     // the last frame's wholes by identity -- one table, built once here and read by each stage below (it was built
     // four times over, ~1.5 ms of an in-between's CPU in Whomp's Fortress)
     IdIndex &prev_ids = pair_ids;
-    if (!reuse) {
-        prev_ids.build(npa, [&](size_t i) { return !prev_all[i].part ? prev_all[i].ident : 0u; });   // (wholes)
-    }
+    auto build_prev_ids = [&] { prev_ids.build(npa, [&](size_t i) { const HiresTri &t = prev_all(i); return !t.part ? t.ident : 0u; }); };   // (wholes)
     if (!reuse) {
         auto &by_id = prev_ids;
         auto mid = [](const float *c, int r) { return (c[r] + c[3 + r] + c[6 + r]) / 3; };
@@ -223,15 +229,23 @@ bool Interp::blend(float a, const float *prev_view, const float *view, const Hir
         // drawn halfway to a tree 80 units off on every in-between frame. An instance with no
         // other near (30 units: farther than anything moves in one frame) has none: drawn as it is,
         // never matched by likeness to something else.
-        thread_local IdIndex cur_by_id;
+        thread_local IdIndex cur_by_id_kept;
+        IdIndex &cur_by_id = cur_by_id_kept;
         for (size_t j = 0; j < nc; ++j)
             if (mix[j].part) exact[j] = -3;   // a piece: as drawn (below)
-        cur_by_id.build(nc, [&](size_t j) { return !mix[j].part ? mix[j].ident : 0u; });
+        auto build_cur_ids = [&] { cur_by_id.build(nc, [&](size_t j) { return !mix[j].part ? mix[j].ident : 0u; }); };
         // (each triangle's middle worked out once, not for every pair it is in)
-        thread_local std::vector<float> pmid, cmid;
+        thread_local std::vector<float> pmid_kept, cmid_kept;
+        std::vector<float> &pmid = pmid_kept, &cmid = cmid_kept;
         pmid.resize(npa * 3); cmid.resize(nc * 3);
-        for (size_t i = 0; i < npa; ++i) for (int r = 0; r < 3; ++r) pmid[i * 3 + r] = mid(&wp[i * 9], r);
-        for (size_t j = 0; j < nc; ++j) for (int r = 0; r < 3; ++r) cmid[j * 3 + r] = mid(&wc[j * 9], r);
+        auto middles = [&] {
+            for (size_t i = 0; i < npa; ++i) for (int r = 0; r < 3; ++r) pmid[i * 3 + r] = mid(&wp[i * 9], r);
+            for (size_t j = 0; j < nc; ++j) for (int r = 0; r < 3; ++r) cmid[j * 3 + r] = mid(&wc[j * 9], r);
+        };
+        // (the two tables and the middles side by side: none reads another's)
+        auto one_of = [&](size_t k) { if (k == 0) build_prev_ids(); else if (k == 1) build_cur_ids(); else middles(); };
+        if (nc < 400) for (size_t k = 0; k < 3; ++k) one_of(k);
+        else plat::tasks().parallel_for(3, one_of, plat::Priority::inherit);
         const float *pm = pmid.data(), *cm = cmid.data();
         auto dist = [pm, cm](size_t i, size_t j) {
             return fhyp(pm[i * 3] - cm[j * 3], fhyp(pm[i * 3 + 1] - cm[j * 3 + 1], pm[i * 3 + 2] - cm[j * 3 + 2]));
@@ -270,13 +284,6 @@ bool Interp::blend(float a, const float *prev_view, const float *view, const Hir
     if (reuse) {   // (this step's matching, as worked out on its first in-between)
         taken = pair_taken;
         pairs = pair_pairs; jumps = pair_jumps; exacts = pair_exacts;
-        for (size_t j = 0; j < nc; ++j) {
-            if (pair_kind[j] != 0) continue;
-            const long best = pair_best[j];
-            blend_whole(prev_all[best], mix[j], j);
-            blended[j] = 1;
-            partner_of[j] = best;
-        }
     }
     if (!reuse) {
         pair_best.assign(nc, -1);
@@ -284,7 +291,7 @@ bool Interp::blend(float a, const float *prev_view, const float *view, const Hir
     }
     for (size_t j = 0; j < nc && !reuse; ++j) {
         const long lo = std::max(0L, (long)j + off - 48), hi = std::min((long)np - 1, (long)j + off + 48);
-        HiresTri &m = mix[j];
+        const HiresTri &m = mix[j];
         if (exact[j] == -2 || exact[j] == -3) continue;   // (none near, or a piece the near plane cut: as it is)
         const bool sure = exact[j] >= 0;
         long best = sure ? exact[j] : -1;
@@ -316,7 +323,7 @@ bool Interp::blend(float a, const float *prev_view, const float *view, const Hir
         taken[best] = 1;
         off = best - (long)j;
         exacts += sure;
-        const HiresTri &p = prev_all[best];
+        const HiresTri &p = prev_all(best);
         bool cut = false;   // (one the near plane cuts changes its shape with the camera: no test of it)
         for (int k = 0; k < 3; ++k) cut |= (m.w[k] > 0 && m.w[k] < 0.5f) || (p.w[k] > 0 && p.w[k] < 0.5f);
         if (!sure && !cut && best_edge > 0.34f * per + 0.3f) { ++pairs; ++jumps; continue; }   // not alike: as it is now
@@ -336,14 +343,24 @@ bool Interp::blend(float a, const float *prev_view, const float *view, const Hir
         ++pairs;
         if (jump) { ++jumps; continue; }
         pair_best[j] = best; pair_kind[j] = 0;
-        blend_whole(p, m, j);
-        blended[j] = 1;
-        partner_of[j] = best;
     }
     if (!reuse) {
         pair_taken = taken;
         pair_pairs = pairs; pair_jumps = jumps; pair_exacts = exacts;
         pair_gen = tris_gen;
+    }
+    {   // each with its partner: blended
+        std::vector<HiresTri> more[kBands];
+        in_bands(nc, [&](size_t a, size_t b, size_t band) {
+            for (size_t j = a; j < b; ++j) {
+                if (pair_kind[j] != 0) continue;
+                const long best = pair_best[j];
+                blend_whole(prev_all(best), mix[j], j, more[band]);
+                blended[j] = 1;
+                partner_of[j] = best;
+            }
+        });
+        for (const auto &v : more) extra.insert(extra.end(), v.begin(), v.end());   // (in the triangles' order)
     }
     {   // The in-between camera through a surface: on the straight line between two cameras skimming
         // the ground (or a wall) it can pass under a bump the real ones were both above -- the ground
@@ -411,11 +428,11 @@ bool Interp::blend(float a, const float *prev_view, const float *view, const Hir
         // the last frame (a whole, drawn or cut: the same triangle, the nearest), else carried
         float Vh2[12];
         for (int k = 0; k < 12; ++k) Vh2[k] = V1[k] + (V0[k] - V1[k]) * a;
-        cut_mix.clear();
-        cut_mix.reserve(cur_cut.size());
+        cut_mix.resize(cur_cut.size());
         auto &pw = prev_ids;
-        for (size_t q = 0; q < cur_cut.size(); ++q) {
-            HiresTri t = cur_cut[q];
+        in_bands(cur_cut.size(), [&](size_t first, size_t end, size_t) { for (size_t q = first; q < end; ++q) {
+            HiresTri &t = cut_mix[q];
+            t = cur_cut[q];
             float cw[3][3], mid[3] = {0, 0, 0};
             for (int k = 0; k < 3; ++k) { world(V1, t.ex[k], t.ey[k], t.ez[k], cw[k]); for (int r = 0; r < 3; ++r) mid[r] += cw[k][r] / 3; }
             long pb = -1; float pd = 0; int same = 0;
@@ -438,8 +455,7 @@ bool Interp::blend(float a, const float *prev_view, const float *view, const Hir
                                     Vh2[11] + w[0] * Vh2[2] + w[1] * Vh2[5] + w[2] * Vh2[8]};
                 t.ex[k] = e[0]; t.ey[k] = e[1]; t.ez[k] = e[2];
             }
-            cut_mix.push_back(t);
-        }
+        } });
         cut_mix_ok = true;
     }
     // Everything drawn as it is (a piece the near plane cut, one with no partner, one that jumped):
@@ -498,13 +514,16 @@ bool Interp::blend(float a, const float *prev_view, const float *view, const Hir
             }
             used_cut.assign(cur_cut.size(), 0);
             auto &used = used_cut;
+            thread_local IdIndex cut_ids_kept;   // (the cut list by identity: read from end to end for each group before)
+            IdIndex &cut_ids = cut_ids_kept;
+            if (!groups.empty()) cut_ids.build(cur_cut.size(), [&](size_t q) { return cur_cut[q].ident; });
             for (auto &[id, js] : groups) {
                 float pc[3] = {0, 0, 0};
                 for (size_t j : js) for (int k = 0; k < 3; ++k) { pc[0] += mix[j].ex[k]; pc[1] += mix[j].ey[k]; pc[2] += mix[j].ez[k]; }
                 for (float &q : pc) q /= 3.0f * js.size();
                 long w = -1; float wd = 0;
-                for (size_t q = 0; q < cur_cut.size(); ++q) {
-                    if (used[q] || cur_cut[q].ident != id || cur_cut_sig[q] != cur_sig[js[0]]) continue;
+                for (const uint32_t q : cut_ids.range(id)) {
+                    if (used[q] || cur_cut_sig[q] != cur_sig[js[0]]) continue;
                     const HiresTri &c = cur_cut[q];
                     const float d = fhyp((c.ex[0] + c.ex[1] + c.ex[2]) / 3 - pc[0], fhyp((c.ey[0] + c.ey[1] + c.ey[2]) / 3 - pc[1], (c.ez[0] + c.ez[1] + c.ez[2]) / 3 - pc[2]));
                     if (w < 0 || d < wd) { w = (long)q; wd = d; }
@@ -513,6 +532,7 @@ bool Interp::blend(float a, const float *prev_view, const float *view, const Hir
                 used[w] = 1;
                 const HiresTri &whole = cur_cut[w];
                 HV hv[3];
+                uint32_t made;
                 // its partner the last frame -- the same triangle, whole (drawn, or cut then too), the
                 // nearest: blended with it, as everything else (one moving with the camera -- the camera
                 // Lakitu -- carried at its newest place stood before the in-between camera and cast a
@@ -532,8 +552,8 @@ bool Interp::blend(float a, const float *prev_view, const float *view, const Hir
                         if (pb < 0 || d < pd || (d == pd && (long)i < pb)) { pb = (long)i; pd = d; }
                     }
                 }
-                if (pb >= 0 && pd <= (same > 1 ? 30.0f : 150.0f)) { taken[pb] = 1; blend_hv(prev_all[pb], whole, hv); cur_prov = 3; }
-                else { carry_hv(whole, hv); cur_prov = 4; }
+                if (pb >= 0 && pd <= (same > 1 ? 30.0f : 150.0f)) { taken[pb] = 1; blend_hv(prev_all(pb), whole, hv); made = 3; }
+                else { carry_hv(whole, hv); made = 4; }
                 const float now[3][3] = {{whole.ex[0], whole.ey[0], whole.ez[0]}, {whole.ex[1], whole.ey[1], whole.ez[1]}, {whole.ex[2], whole.ey[2], whole.ez[2]}};
                 const float then[3][3] = {{hv[0].e[0], hv[0].e[1], hv[0].e[2]}, {hv[1].e[0], hv[1].e[1], hv[1].e[2]}, {hv[2].e[0], hv[2].e[1], hv[2].e[2]}};
                 for (size_t j : js) { blended[j] = 1; noweld[j] = 1; }
@@ -542,7 +562,7 @@ bool Interp::blend(float a, const float *prev_view, const float *view, const Hir
                 std::vector<HiresTri> &got = got_keep;
                 got.clear();
                 const HiresTri tmpl = js.empty() ? whole : mix[js[0]];
-                clip_into(tmpl, hv, got);
+                clip_into(tmpl, hv, got, made);
                 for (size_t q = 0; q < js.size(); ++q) {
                     if (q < got.size()) mix[js[q]] = got[q];
                     else collapse(mix[js[q]]);   // (fewer pieces now: none here)
@@ -557,11 +577,15 @@ bool Interp::blend(float a, const float *prev_view, const float *view, const Hir
         // a hole, the water and the lower ground showing through. Solid ones (they hide what is behind)
         {
             auto &pw = prev_ids;
-            for (size_t q = 0; q < cur_cut.size(); ++q) {
+            struct Part { std::vector<HiresTri> extra; std::vector<Recut> recuts; } parts[kBands];   // (each band's, joined in order)
+            in_bands(cur_cut.size(), [&](size_t first, size_t end, size_t band) { for (size_t q = first; q < end; ++q) {
+                auto &extra = parts[band].extra;
+                auto &recuts = parts[band].recuts;
                 if (q < used_cut.size() && used_cut[q]) continue;
                 const HiresTri &t = cur_cut[q];
                 if (((t.polyattr >> 16) & 31) < 31 || ((t.polyattr >> 4) & 3) == 3) continue;
                 HV hv[3];
+                uint32_t made;
                 long pb = -1; float pd = 0; int same = 0;
                 if (t.ident) {
                     float mid[3] = {0, 0, 0};
@@ -573,21 +597,27 @@ bool Interp::blend(float a, const float *prev_view, const float *view, const Hir
                         if (pb < 0 || d < pd) { pb = (long)i; pd = d; }
                     }
                 }
-                if (pb >= 0 && pd <= (same > 1 ? 30.0f : 150.0f)) { blend_hv(prev_all[pb], t, hv); cur_prov = 5; }
-                else { carry_hv(t, hv); cur_prov = 6; }
+                if (pb >= 0 && pd <= (same > 1 ? 30.0f : 150.0f)) { blend_hv(prev_all(pb), t, hv); made = 5; }
+                else { carry_hv(t, hv); made = 6; }
                 bool before = false;   // (quick: a corner before the in-between camera at all)
                 for (int k = 0; k < 3; ++k) before |= hv[k].e[2] < 0;
                 if (!before) continue;
                 thread_local std::vector<HiresTri> got_keep;   // (kept: one list a triangle was allocated each time)
                 std::vector<HiresTri> &got = got_keep;
                 got.clear();
-                clip_into(t, hv, got);
+                clip_into(t, hv, got, made);
                 Recut rc{{}, &t, t, {hv[0], hv[1], hv[2]}, extra.size(), 0, true};
                 for (HiresTri &g : got) { g.part = 0; extra.push_back(g); ++rc.extra_n; }
                 recuts.push_back(rc);
+            } });
+            for (Part &pt : parts) {
+                for (Recut &rc : pt.recuts) { rc.extra_at += extra.size(); recuts.push_back(std::move(rc)); }
+                extra.insert(extra.end(), pt.extra.begin(), pt.extra.end());
             }
         }
-        for (size_t j = 0; j < nc; ++j) {
+        std::vector<HiresTri> more[kBands];
+        std::vector<uint32_t> skips[kBands];
+        in_bands(nc, [&](size_t first, size_t end, size_t band) { for (size_t j = first; j < end; ++j) {
             if (blended[j] || !own_proj(mix[j])) continue;   // (its own projection: as drawn)
             HiresTri &m = mix[j];
             HV hv[3];
@@ -606,22 +636,23 @@ bool Interp::blend(float a, const float *prev_view, const float *view, const Hir
                 const float then[3][3] = {{hv[0].e[0], hv[0].e[1], hv[0].e[2]}, {hv[1].e[0], hv[1].e[1], hv[1].e[2]}, {hv[2].e[0], hv[2].e[1], hv[2].e[2]}};
                 const float f0 = facing(now), f1 = facing(then);
                 if ((f0 > 0) != (f1 > 0)) {
-                    if (m.part && m.ident) cut_skip.insert(m.ident);
+                    if (m.part && m.ident) skips[band].push_back(m.ident);
                     continue;
                 }
             }
             thread_local std::vector<HiresTri> got_keep;   // (kept: one list a triangle was allocated each time)
             std::vector<HiresTri> &got = got_keep;   // (cut again where it now crosses the near plane)
             got.clear();
-            cur_prov = 7;
-            clip_into(m, hv, got);
+            clip_into(m, hv, got, 7);
             noweld[j] = 1;
             if (got.empty()) { collapse(m); continue; }   // (all behind: none)
             const uint32_t part = m.part;
             m = got[0];
             if (got.size() == 1 && got[0].part == 0) m.part = part;
-            for (size_t q = 1; q < got.size(); ++q) extra.push_back(got[q]);
-        }
+            for (size_t q = 1; q < got.size(); ++q) more[band].push_back(got[q]);
+        } });
+        for (const auto &v : more) extra.insert(extra.end(), v.begin(), v.end());   // (in the triangles' order)
+        for (const auto &v : skips) cut_skip.insert(v.begin(), v.end());
     }
     // The pieces the near plane cut from a triangle stay as this frame drew them, joined to the
     // blended triangles about them at their shared corners (below). (Paired piece by piece with the
@@ -643,17 +674,13 @@ bool Interp::blend(float a, const float *prev_view, const float *view, const Hir
         for (uint32_t v : b) h = (h ^ v) * 1099511628211ull;
         return h;
     };
-    thread_local FlatMap<Delta> weld_moved;   // (the weld's places, for the pieces built again after; flat, kept between pictures)
+    thread_local FlatMap<Delta> weld_moved_of;   // (the weld's places, for the pieces built again after; flat, kept between pictures)
+    FlatMap<Delta> &weld_moved = weld_moved_of;   // (by its name in a lambda each thread would see its own)
     weld_moved.reset(no_weld ? 0 : nc * 3);
     if (!no_weld) {
-        auto vkey = [](const HiresTri &t, int k) {
-            uint32_t b[4];
-            std::memcpy(&b[0], &t.x[k], 4); std::memcpy(&b[1], &t.y[k], 4);
-            std::memcpy(&b[2], &t.z[k], 4); std::memcpy(&b[3], &t.w[k], 4);
-            uint64_t h = 1469598103934665603ull;
-            for (uint32_t v : b) h = (h ^ v) * 1099511628211ull;
-            return h;
-        };
+        corner_ids.resize(nc * 3);
+        uint64_t *const ids = corner_ids.data();
+        in_bands(nc, [&](size_t a, size_t b, size_t) { for (size_t q = a; q < b; ++q) for (int k = 0; k < 3; ++k) ids[q * 3 + k] = weld_key(cur_tris[q], k); });
         // ... and the unmatched ones too (carried through the world): a corner only they share takes the
         // first one's place, and one they share with a matched triangle takes the matched one's. (Left
         // out, a carried triangle and its blended neighbour put their shared corner in two places --
@@ -680,22 +707,22 @@ bool Interp::blend(float a, const float *prev_view, const float *view, const Hir
                     const Delta dl{{m.x[k] - c.x[k], m.y[k] - c.y[k], m.z[k] - c.z[k], m.w[k] - c.w[k],
                                     m.ex[k] - c.ex[k], m.ey[k] - c.ey[k], m.ez[k] - c.ez[k], 0, 0, 0}};
                     if (pass == 0 && dl.d[0] == 0 && dl.d[1] == 0 && dl.d[3] == 0) continue;   // not moved: the others' say
-                    moved.put_new(vkey(c, k), dl);
+                    moved.put_new(ids[q * 3 + k], dl);
                 }
             }
-        for (size_t q = 0; q < nc; ++q) {
+        in_bands(nc, [&](size_t first, size_t end, size_t) { for (size_t q = first; q < end; ++q) {
             if (!weldable(q)) continue;
             const HiresTri &c = cur_tris[q];
             HiresTri &m = mix[q];
             for (int k = 0; k < 3; ++k) {
-                const Delta *it = moved.find(vkey(c, k));
+                const Delta *it = moved.find(ids[q * 3 + k]);
                 if (!it) continue;
                 const float *d = it->d;
                 m.x[k] = c.x[k] + d[0]; m.y[k] = c.y[k] + d[1]; m.z[k] = c.z[k] + d[2]; m.w[k] = c.w[k] + d[3];
                 m.ex[k] = c.ex[k] + d[4]; m.ey[k] = c.ey[k] + d[5]; m.ez[k] = c.ez[k] + d[6];
                 prov_or(m, 16);
             }
-        }
+        } });
     }
     // the pieces and behind-camera triangles built again, the corners they share with drawn triangles
     // where the weld put those (a piece's far edge had stood apart from its blended neighbour's --
@@ -722,8 +749,7 @@ bool Interp::blend(float a, const float *prev_view, const float *view, const Hir
             thread_local std::vector<HiresTri> got_keep;   // (kept: one list a triangle was allocated each time)
             std::vector<HiresTri> &got = got_keep;
             got.clear();
-            cur_prov = 32 | (rc.behind ? 5 : 3);
-            clip_into(rc.tmpl, rc.hv, got);
+            clip_into(rc.tmpl, rc.hv, got, 32u | (rc.behind ? 5u : 3u));
             size_t q = 0;
             for (size_t j : rc.js) { if (q < got.size()) mix[j] = got[q++]; else collapse(mix[j]); }
             for (size_t x = 0; x < rc.extra_n; ++x) {

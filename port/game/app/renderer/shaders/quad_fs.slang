@@ -20,7 +20,7 @@ Texture2D<float4> wpx : register(t13);
 Texture2D<uint> wpix : register(t14);         // the margins' ntr::WideMargins::pix (bit 13: an edge column carried on)
 Texture2D<float4> c2lo : register(t16);       // the composed 2D: beneath the 3D (premultiplied: the corner map's see-through)
 Texture2D<float4> c2hi : register(t17);       // ... over it, premultiplied
-Texture2D<uint> lpix : register(t18);         // TileRefs::pix, the layer maps' width (bit 12 the 3D, 13 a margin's carried edge, 14 art, 31 no effect)
+Texture2D<uint> lpix : register(t18);         // TileRefs::pix, the layer maps' width -- or, q.tiles 65536, the DS's own 256 (bit 12 the 3D, 13 a margin's carried edge, 14 art, 31 no effect)
 Texture2D<float4> c2halo : register(t19);     // (q.tiles 128) the 2D effects' bloom: the emissive buffer blurred, smaller
 Texture2D<float4> c2keep : register(t20);     // ... and the keep mask (r), the composed pictures' size: no halo there;
                                               // (q.tiles 256) b: a drop shadow's caster (none on its own pixels)
@@ -222,6 +222,20 @@ float4 composed(float2 uv2, float4 c3) {
     return r;
 }
 
+// A screen with no art composed (q.tiles 65536, while the 3D has a fade): the 3D's effect at uv2 -- its fade only where
+// the windows leave it on (TileRefs::pix bit 31 off, the margins' own past the DS's edges), as composed() does: a
+// message's box dimmed, not the whole picture
+float4 fade_at(float2 uv2) {
+    if ((q.tiles & 65536) == 0) return q.fx;
+    const int y = clamp(int(uv2.y * 192.0), 0, 191);
+    uint pix;
+    if ((q.tiles & 32) != 0 && (uv2.x < 0.0 || uv2.x > 1.0)) {
+        const int m = int(q.m2d.y);
+        pix = wpix.Load(int3(uv2.x < 0.0 ? clamp(int(floor(uv2.x * 256.0)) + m, 0, m - 1) : clamp(int((uv2.x - 1.0) * 256.0) + m, m, 2 * m - 1), y, 0));
+    } else pix = lpix.Load(int3(clamp(int(floor(uv2.x * 256.0)), 0, 255), y, 0));
+    return (pix & 0x80000000u) != 0 ? float4(0.0, 0.0, q.fx.zw) : q.fx;
+}
+
 float4 quad_fs_body(VOut i) {
     // the 2D image's coordinates: the middle of a widescreen 3D screen (the HUD's counters out at
     // its edges are in the 2D itself: ntr::ppu_hud_shift, the margins drawn by quad_fs)
@@ -253,7 +267,7 @@ float4 quad_fs_body(VOut i) {
             const int m = (q.tiles & 64) != 0 ? 0 : int(cp.opt.w);
             nofade = (lpix.Load(int3(m + int(clamp(uv2.x, 0.0, 1.0) * (int(cp.size.x) - 1 - 2 * m)), uv2.y < 0.0 ? 0 : 191, 0)) & 0x80000000u) != 0;
         }
-        const float4 fxo = nofade ? float4(0.0, 0.0, q.fx.zw) : q.fx;
+        const float4 fxo = nofade ? float4(0.0, 0.0, q.fx.zw) : fade_at(uv2);
         if (uv2.y > 1.0 || uv2.y < 0.0) return float4(apply_fx(c3.rgb, fxo) * c3.a, 1);   // below (or above) a tall view's 2D band: the 3D alone
         const float2 eu = float2(clamp(uv2.x, 0.002, 0.998), uv2.y);
         float4 edge = tex.Sample(s_nearest, eu);
@@ -273,7 +287,7 @@ float4 quad_fs_body(VOut i) {
         const float4 s = screen2d(tex, uv2, q.opt.y, false, (q.tiles & 8) != 0, tilemap, big, zone, back);
         if (s.a > 0.999) return float4(screen_filter(s.rgb, uv2), 1);
         const float4 c3 = hi3d(i.uv - q.tall.zw);
-        const float3 under3 = lerp(back, apply_fx(c3.rgb, q.fx), c3.a);   // (the 2D's smooth edge over the 3D)
+        const float3 under3 = lerp(back, apply_fx(c3.rgb, fade_at(uv2)), c3.a);   // (the 2D's smooth edge over the 3D)
         return float4(lerp(under3, screen_filter(s.rgb, uv2), s.a), 1);
     }
     if (q.textured == 2) {   // the stylus pointer: a soft ring with a faint centre
@@ -320,7 +334,7 @@ float3 margin_row(float2 uv2, float4 c3) {
         s = smooth1x(wpx, tilemap, false, float2(xm, yr), lo, hi, back);
     }
     float3 o = s.rgb;
-    if (q.textured == 3 && s.a < 0.999) o = lerp(lerp(back, apply_fx3d(c3.rgb, q.fx), c3.a), s.rgb, s.a);
+    if (q.textured == 3 && s.a < 0.999) o = lerp(lerp(back, apply_fx3d(c3.rgb, fade_at(uv2)), c3.a), s.rgb, s.a);
     return apply_master(o, q.fx);
 }
 // whether the margin's row ry (DS rows) at uv2's column is an edge column carried on (ntr::WideMargins::pix bit 13)

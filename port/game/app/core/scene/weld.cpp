@@ -7,6 +7,8 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include "core/scene/flat_map.h"
+#include "core/scene/fast_round.h"
 #include "platform/platform.h"
 
 namespace scene {
@@ -35,7 +37,7 @@ void Weld::repair(const HiresPresent *hp, const float *view, const HiresTri **tp
     };
     constexpr float C = 16.0f, EPS = 0.02f;   // cells, and how near the line a corner must lie (view units)
     auto cell = [](float x, float y, float z) {
-        const int64_t gx = (int64_t)std::floor(x / C), gy = (int64_t)std::floor(y / C), gz = (int64_t)std::floor(z / C);
+        const int64_t gx = ifloor(x / C), gy = ifloor(y / C), gz = ifloor(z / C);
         return (uint64_t)(gx & 0x1FFFFF) | (uint64_t)(gy & 0x1FFFFF) << 21 | (uint64_t)(gz & 0x1FFFFF) << 42;
     };
     auto scenery = [](const HiresTri &tr) {
@@ -102,9 +104,10 @@ void Weld::repair(const HiresPresent *hp, const float *view, const HiresTri **tp
     }
     if (_tj_hits.empty()) return;
     // this frame: the triangles with corners on their edges, split where those corners are drawn now
-    std::unordered_map<uint32_t, uint32_t> at;   // ident -> its triangle this frame (whole)
-    at.reserve(n);
-    for (uint32_t i = 0; i < n; ++i) if (t[i].ident && t[i].part == 0) at.emplace(t[i].ident, i);
+    thread_local FlatMap<uint32_t> at_kept;   // ident -> its triangle this frame (whole)
+    FlatMap<uint32_t> &at = at_kept;
+    at.reset(n);
+    for (uint32_t i = 0; i < n; ++i) if (t[i].ident && t[i].part == 0) at.put_new(t[i].ident, i);
     struct Pt { float x, y, z, w, u, v, ex, ey, ez, nx, ny, nz; uint32_t c; };
     auto corner = [](const HiresTri &tr, int k) {
         return Pt{tr.x[k], tr.y[k], tr.z[k], tr.w[k], tr.u[k], tr.v[k], tr.ex[k], tr.ey[k], tr.ez[k], tr.nx[k], tr.ny[k], tr.nz[k], tr.color[k]};
@@ -126,9 +129,9 @@ void Weld::repair(const HiresPresent *hp, const float *view, const HiresTri **tp
         if (h == _tj_hits.end()) { _tj_out.push_back(tr); continue; }
         for (auto &e : on) e.clear();
         for (const TjHit &th : h->second) {
-            auto o = at.find(th.owner);
-            if (o == at.end()) continue;   // (its neighbour not drawn: nothing to part from)
-            const HiresTri &ow = t[o->second];
+            const uint32_t *o = at.find(th.owner);
+            if (!o) continue;   // (its neighbour not drawn: nothing to part from)
+            const HiresTri &ow = t[*o];
             const float a[3] = {tr.ex[th.edge], tr.ey[th.edge], tr.ez[th.edge]};
             const int e2 = (th.edge + 1) % 3;
             const float b[3] = {tr.ex[e2], tr.ey[e2], tr.ez[e2]};
@@ -225,22 +228,25 @@ bool weld_corners(const HiresTri *t, uint32_t tri_count, uint32_t frame, std::ve
     if (off || !tri_count) return false;
     auto solid = [](const HiresTri &q) { return ((q.polyattr >> 16) & 31) == 31 && ((q.polyattr >> 4) & 3) != 3 && q.w[0] > 0 && q.w[1] > 0 && q.w[2] > 0; };
     constexpr float TOL = 0.08f, CS = 0.125f;   // (eye units: a corner's own drift in DS-exact's rebuilds is ~0.05)
-    auto cell_of = [](float v) { return (int64_t)std::floor(v / CS); };
+    auto cell_of = [](float v) { return ifloor(v / CS); };
     auto key = [](int64_t x, int64_t y, int64_t z) { return (uint64_t)(x & 0x1FFFFF) | (uint64_t)(y & 0x1FFFFF) << 21 | (uint64_t)(z & 0x1FFFFF) << 42; };
     // (flat: the corners sorted by cell, and an open table from a cell to its run -- the map of small vectors and
     //  the per-corner map it was cost 3.5 ms a picture in Whomp's Fortress. Each corner's answer depends only on
     //  the corners about it, so the result is the same)
     // (grouped by cell with a count and a fill, not sorted: nothing reads the order within a cell -- the choice below
     //  has its own tie-break -- and the sort was ~0.5 ms of it)
-    thread_local std::vector<uint32_t> own, ent, ent_slot;   // (the corners in triangle order; grouped by cell; each one's cell)
+    struct Slot { uint64_t key; uint32_t begin, end; };
+    struct Scratch { std::vector<uint32_t> own, ent, ent_slot; std::vector<Slot> table; };
+    thread_local Scratch scratch;   // (kept between pictures; by reference: its name is a call each time in MinGW's way)
+    Scratch &kept = scratch;
+    auto &own = kept.own, &ent = kept.ent, &ent_slot = kept.ent_slot;   // (the corners in triangle order; grouped by cell; each one's cell)
     own.clear(); ent_slot.clear();
     own.reserve(tri_count * 3); ent_slot.reserve(tri_count * 3);
     for (uint32_t i = 0; i < tri_count; ++i)
         if (solid(t[i])) for (int k = 0; k < 3; ++k) own.push_back(i << 2 | (uint32_t)k);
     size_t cap = 16;
     while (cap < own.size() * 2) cap <<= 1;
-    struct Slot { uint64_t key; uint32_t begin, end; };
-    thread_local std::vector<Slot> table;
+    std::vector<Slot> &table = kept.table;
     table.assign(cap, Slot{~0ull, 0, 0});
     for (const uint32_t ci : own) {
         const HiresTri &Q = t[ci >> 2];
@@ -284,7 +290,12 @@ bool weld_corners(const HiresTri *t, uint32_t tri_count, uint32_t frame, std::ve
         const int64_t gx = cell_of(Q.ex[qk]), gy = cell_of(Q.ey[qk]), gz = cell_of(Q.ez[qk]);
         uint32_t best = UINT32_MAX;
         bool best_whole = false;
-        for (int dx = -1; dx <= 1; ++dx) for (int dy = -1; dy <= 1; ++dy) for (int dz = -1; dz <= 1; ++dz) {
+        // (a neighbour cell only if it reaches within TOL of the corner: twelve of the 27, as a rule)
+        constexpr float NEAR = TOL + 0.001f;
+        const float off[3] = {Q.ex[qk] - (float)gx * CS, Q.ey[qk] - (float)gy * CS, Q.ez[qk] - (float)gz * CS};
+        int lo[3], hi[3];
+        for (int a = 0; a < 3; ++a) { lo[a] = off[a] > NEAR ? 0 : -1; hi[a] = CS - off[a] > NEAR ? 0 : 1; }
+        for (int dx = lo[0]; dx <= hi[0]; ++dx) for (int dy = lo[1]; dy <= hi[1]; ++dy) for (int dz = lo[2]; dz <= hi[2]; ++dz) {
             const Slot &sl = slot_at(key(gx + dx, gy + dy, gz + dz));
             if (sl.key == ~0ull) continue;
             for (uint32_t q = sl.begin; q < sl.end; ++q) {

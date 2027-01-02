@@ -1590,6 +1590,7 @@ id<MTLTexture> vs_hint_bar_texture(int kind, id<MTLDevice> dev) {
         case 15: hints_right(c, {{2, "Mode"}, {1, "Back"}, {0, "Select"}}); break;           // VS: the mode
         case 14: hints_right(c, {{2, "Choose"}, {1, "Quit VS"}, {0, "Select"}}); break;      // VS: the end -- Play Again / Quit VS (we need to make these standard)
         case 16: hints_right(c, {{2, "Game"}, {3, "Character"}, {25, "Page"}, {1, "Back"}, {0, "Select"}}); break;   // the minigame select
+        case 17: hints_right(c, {{0, "Continue"}}); break;                                   // a pause where the course can't be left
         default: break;
         }
     });

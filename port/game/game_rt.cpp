@@ -103,6 +103,9 @@ void arm7_frame();   // port/game/arm7.cpp: the ARM7's per-frame work
 extern "C" uint8_t *data_ov007_0210342c;   // the title menu's work block (WORK)
 // the host draws both 2D engines at once (port/game/app/core/game/ppu_host.cpp; ntr::PpuJob)
 extern "C" __attribute__((import_module("sm64ds"), import_name("ppu"))) void sm64ds_host_ppu(uint32_t job);
+// the 3D layer at the DS's size, filled by the host into fb (ntr::gx_render_host; SM64DS_GUEST_GX=1: here, as before)
+extern "C" __attribute__((import_module("sm64ds"), import_name("gx"))) void sm64ds_host_gx(uint32_t tris, uint32_t n, uint32_t fb);
+static_assert(sizeof(ntr::GxTriangle) == 224, "the host reads it: gx_host.cpp");
 extern "C" void ChangeArea(int areaID);   // d_s_stage_methods.cpp (SM64DS_AREA)
 extern "C" void _ZN7Message11PrepareTalkEv();   // Message::PrepareTalk, daPly_c::ShowMessage (SM64DS_MSG)
 extern "C" int _ZN7daPly_c11ShowMessageER7fBase_cjPK7Vector3hh(void *, void *, unsigned, const void *, unsigned char, unsigned char);
@@ -376,6 +379,14 @@ void render_3d_layer(ntr::Framebuffer &fb) {
     const uint32_t r = cc & 31, g = (cc >> 5) & 31, b = (cc >> 10) & 31, a = (cc >> 16) & 31;
     const uint32_t px = ((a * 255 / 31) << 24) | ((r << 3 | r >> 2) << 16) | ((g << 3 | g >> 2) << 8) | (b << 3 | b >> 2);
     for (auto &row : fb.px) for (auto &p : row) p = px;
+    static const bool set = [] {
+        if (!std::getenv("SM64DS_GUEST_GX"))
+            ntr::gx_render_host = [](const ntr::GxTriangle *t, uint32_t n, ntr::Framebuffer &to) {
+                sm64ds_host_gx(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(t)), n, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&to)));
+            };
+        return true;
+    }();
+    (void)set;
     ntr::gx_render_frame(fb);
 }
 

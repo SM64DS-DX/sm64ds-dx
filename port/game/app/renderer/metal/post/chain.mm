@@ -100,7 +100,7 @@ static void fill_tm(TMParams &tp, const float *view, const float *prev, const fl
         _rayed = make_tex(_dev, w, h, rw);
         _ssred = make_tex(_dev, w, h, rw);
         _outlined = make_tex(_dev, w, h, rw);
-        _miss_cap = (uint32_t)std::max(1024, w * h / 3);   // (a third of the picture: the reflections' misses -- a lobby ~8%)
+        _miss_cap = (uint32_t)std::max(1024, w * h);   // (every pixel: the reflections' misses -- a lobby ~8%, water seen from under it half the picture)
         _miss = [_dev newBufferWithLength:(NSUInteger)(1 + 2 * (size_t)_miss_cap) * 4 options:MTLResourceStorageModePrivate];
         {   // screen-space reflections, half size: the depth they walk over; the rough surfaces' quarter pass
             MTLTextureDescriptor *td = [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:MTLPixelFormatR32Float width:(w + 1) / 2 height:(h + 1) / 2 mipmapped:NO];

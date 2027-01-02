@@ -2,9 +2,11 @@
 #include "core/scene/tiles2d_build.h"
 
 #include <algorithm>
+#include <array>
 #include <cstdlib>
 #include <cstring>
 #include "core/pack/pack.h"
+#include "core/scene/frame_scene.h"   // build_times
 #include "core/scene/mg_figures.h"
 #include "platform/platform.h"
 
@@ -21,24 +23,33 @@ ScreenTiles::ScreenTiles(TileFrame &f, int screen, uint32_t refs)
       wide_on(wm && (((f.hp.wide_play >> screen) & 1) || !place_scene) && f.tiles.wide_scenes.count(wide_scene(f.hp)) != 0) {}
 
 void ScreenTiles::build() {
+    StepTimes times(hp.frame);
+    auto step = [&](const char *name) { times.mark(name); };
     trace_refs();
-    if (blank()) return;
+    if (blank()) { step(s ? "2d-blank-1" : "2d-blank-0"); return; }
+    step("2d-blank");
     find_tiles();
+    step(s ? "2d-find-1" : "2d-find-0");
     mark_cursor_thing();
     turned_sprites();
+    step("2d-turned");
     lay_out();
     close_gaps();
+    step("2d-lay");
     for (FigureFrame &figure : tiles.figures)
         if (figure.on && figure.screen < 0) place_figures(figure);
     replace_sprites();
     const bool any = sum_up();
+    step("2d-sum");
     trace_art();
     if (!any) return;
     if (track)   // the 2D effects on this screen: from the layer maps as they will be drawn
         fx2d_frame(*tiles.fx_set, mem, tr, Fx2DLayers{tiles.llay_px.data(), tiles.lsrc.data(), tiles.figures, &hp, LX, &tiles.art_emit}, s, place_scene, hp.frame, tiles.fx[s]);
+    step("2d-effects");
     for (int l = 0; l < 40; ++l)
         for (int k = 0; k < 4; ++k) tiles.affine[s][l][k] = tr->affine[l][k] / 256.0f;
     put();
+    step("2d-put");
     tiles.ready[s] = true;
     tiles.wm_ready[s] = wm != nullptr;
 }
@@ -102,12 +113,13 @@ static uint64_t place_cache_key(uint64_t ref, uint32_t pl) {
 }
 
 // a texel with a map entry: that place's art, else its tile's (resolve)
-bool ScreenTiles::resolve_place(uint64_t ref, uint32_t pl, uint16_t *m) {
+bool ScreenTiles::resolve_place(uint64_t ref, uint32_t pl, uint16_t *m, const uint64_t *content) {
     const uint64_t pk = place_cache_key(ref, pl);
-    auto it = tiles.cell_by_place.find(pk);
-    if (it == tiles.cell_by_place.end()) {
-        UiCell uc{~0u, 0, 255};
-        const uint64_t key = ui_tile_key(mem, ref | 0x200);
+    const UiCell *known = tiles.cell_by_place.find(pk);
+    UiCell uc{~0u, 0, 255};
+    if (known) uc = *known;
+    else {
+        const uint64_t key = content ? *content : ui_tile_key(mem, ref | 0x200);
         if (auto sc = tiles.places.find(ui_place_key(key, pl, place_scene)); sc != tiles.places.end())
             uc = Tiles2D::scoped_cell(sc->second);
         else if (sc = tiles.places.find(ui_place_key(0, pl, place_scene)); sc != tiles.places.end())
@@ -121,16 +133,16 @@ bool ScreenTiles::resolve_place(uint64_t ref, uint32_t pl, uint16_t *m) {
                 uc = Tiles2D::scoped_cell(sc->second), uc.upside_down = flips & 0x800, uc.mirrored = flips & 0x400;
         }
         if (place_log()) trace_place(ref, pl, key);
-        it = tiles.cell_by_place.emplace(pk, uc).first;
+        tiles.cell_by_place.put_new(pk, uc);
     }
-    if (it->second.src == 255) return resolve(ref, m);
+    if (uc.src == 255) return resolve(ref, m, content);
     m[2] = 0;
-    return TileFrame::fill(it->second, ref, m);
+    return TileFrame::fill(uc, ref, m);
 }
 
 // every texel's art, on all cores: the tiles already met this frame (the map only read), each chunk listing the texels
-// whose tile is new; then those in order on this thread, so the cells, palette rows and counts come out the same
-// (SM64DS_TILES_SERIAL=1: all on one)
+// whose tile is new -- the first of each apart, with its content's key; then those first ones in order on this thread, so the cells, palette rows
+// and counts come out the same; then the others, known by now, on all cores again (SM64DS_TILES_SERIAL=1: all on one)
 void ScreenTiles::find_tiles() {
     constexpr int kChunks = 16;
     const int kTexels = LAYER_SLOTS * cols * DS_H, kPer = (kTexels + kChunks - 1) / kChunks;
@@ -145,43 +157,80 @@ void ScreenTiles::find_tiles() {
         }
         return;
     }
-    static std::vector<int> fresh_of[4][kChunks];   // (each renderer's: theirs may build at once)
+    struct Fresh {
+        struct First { int j; uint64_t content; };
+        std::vector<First> first;
+        std::vector<int> later;
+        std::array<std::pair<uint64_t, uint32_t>, 256> seen;   // (the new tiles met last, by their key's hash: one pushed out is listed again, no harm)
+    };
+    static Fresh fresh_of[4][kChunks];   // (each renderer's: theirs may build at once)
     auto &fresh = fresh_of[in.split_index & 3];
     const auto &known = tiles.cell_by_ref;
     const auto &known_place = tiles.cell_by_place;
+    // a texel whose tile (and place) has been met: filled. False: new. (last: the texel before's, the same one seven times in eight)
+    struct Met { uint64_t tile = ~0ull; uint32_t pl = 0; const TileFrame::UiCell *cell = nullptr; };
+    auto fill_known = [&](uint64_t ref, uint32_t pl, uint16_t *m, Met &last) {
+        const uint64_t tile = (ref | 0x200) & kCacheMask;
+        if (last.cell && last.tile == tile && last.pl == pl) { TileFrame::fill(*last.cell, ref, m); return true; }
+        const TileFrame::UiCell *cell = nullptr;
+        if (pl) {
+            const TileFrame::UiCell *at = known_place.find(place_cache_key(ref, pl));
+            if (!at) return false;
+            if (at->src != 255) cell = at;
+        }
+        if (!cell && !(cell = known.find(tile))) return false;
+        last = {tile, pl, cell};
+        TileFrame::fill(*cell, ref, m);
+        return true;
+    };
     auto chunk = [&](size_t c) {
-        fresh[c].clear();
-        for (int j = (int)c * kPer, e = std::min(j + kPer, kTexels); j < e; ++j) {
-            uint64_t ref; uint16_t *m; uint32_t pl;
-            texel(j, ref, m, pl);
+        Fresh &f = fresh[c];
+        f.first.clear(); f.later.clear();
+        f.seen.fill({~0ull, 0});
+        Met last;
+        each_texel((int)c * kPer, std::min((int)(c + 1) * kPer, kTexels), [&](int j, uint64_t ref, uint16_t *m) {
             m[2] = 0;
             if (!ref) {
                 if (wide_on) wide_at(j, m);
-                continue;
+                return;
             }
-            if (pl) {
-                auto ip = known_place.find(place_cache_key(ref, pl));
-                if (ip == known_place.end()) { fresh[c].push_back(j); continue; }
-                if (ip->second.src != 255) { TileFrame::fill(ip->second, ref, m); continue; }
-            }
-            auto it = known.find((ref | 0x200) & kCacheMask);
-            if (it == known.end()) { fresh[c].push_back(j); continue; }
-            TileFrame::fill(it->second, ref, m);
-        }
+            const uint32_t pl = place_on ? place_at(j, ref) : 0;
+            if (fill_known(ref, pl, m, last)) return;
+            const std::pair<uint64_t, uint32_t> key{(ref | 0x200) & kCacheMask, pl};
+            auto &at = f.seen[((key.first ^ (uint64_t)pl << 20) * 0x9E3779B97F4A7C15ull) >> 56];
+            if (at == key) { f.later.push_back(j); return; }
+            f.first.push_back({j, ui_tile_key(mem, ref | 0x200)});
+            at = key;
+        });
+    };
+    auto slow = [&](int j, const uint64_t &content) {
+        uint64_t ref; uint16_t *m; uint32_t pl;
+        texel(j, ref, m, pl);
+        if (pl) resolve_place(ref, pl, m, &content);
+        else resolve(ref, m, &content);
     };
     plat::tasks().parallel_for(kChunks, [&](size_t c) { chunk(c); }, plat::Priority::inherit);
     for (int c = 0; c < kChunks; ++c)
-        for (int j : fresh[c]) {
+        for (const Fresh::First &f : fresh[c].first) slow(f.j, f.content);
+    plat::tasks().parallel_for(kChunks, [&](size_t c) {
+        Met last;
+        for (int j : fresh[c].later) {
             uint64_t ref; uint16_t *m; uint32_t pl;
             texel(j, ref, m, pl);
-            if (pl) resolve_place(ref, pl, m);
-            else resolve(ref, m);
+            fill_known(ref, pl, m, last);
         }
+    }, plat::Priority::inherit);
+}
+
+// the screen's rows, in bands on all cores: f(first, end, band). Nothing a row writes is another's
+constexpr int kRowBands = 8;
+template <class F> static void each_band(const F &f) {
+    plat::tasks().parallel_for(kRowBands, [&](size_t b) { f(DS_H * (int)b / kRowBands, DS_H * ((int)b + 1) / kRowBands, (int)b); }, plat::Priority::inherit);
 }
 
 // the layers' TileRefs::lay and pix, LW wide (the margins' columns from WideMargins, else none)
 void ScreenTiles::lay_out() {
-    for (int y = 0; y < DS_H; ++y) {
+    each_band([&](int y0, int y1, int) { for (int y = y0; y < y1; ++y) {
         for (int k = 0; k < LAYER_SLOTS; ++k) {
             uint32_t *row = &tiles.llay_px[(size_t)k * DS_H * LW + (size_t)y * LW];
             std::memcpy(row + LX, &tr->lay[k][y * DS_W], DS_W * 4);
@@ -202,7 +251,7 @@ void ScreenTiles::lay_out() {
             std::memset(prow, 0, LX * 4);
             std::memset(prow + LX + DS_W, 0, LX * 4);
         }
-    }
+    } });
     // (the 2D effects: each entry's origin, kept with it as the stack moves below)
     track = tiles.fx_set && !tiles.fx_set->empty();
     if (track) {
@@ -272,8 +321,10 @@ void ScreenTiles::replace_sprites() {
 // pack lacks), the layers to draw, and whether the 3D is one. False: no art anywhere on it
 bool ScreenTiles::sum_up() {
     const uint16_t *ov = &tiles.lmap_px[(size_t)LAYER_SLOTS * DS_H * LW * 4];
-    bool any = false;
-    for (int y = 0; y < DS_H; ++y)
+    struct Sum { bool any = false, any3d = false, any_pic = false; uint32_t passes = 0; } sums[kRowBands];
+    each_band([&](int y0, int y1, int band) {
+    Sum sum;
+    for (int y = y0; y < y1; ++y)
         for (int c = 0; c < LW; ++c) {
             if (!wm && (c < LX || c >= LX + DS_W)) continue;
             const size_t q = (size_t)y * LW + c;
@@ -286,19 +337,28 @@ bool ScreenTiles::sum_up() {
                 const uint32_t l = tiles.llay_px[(size_t)k * DS_H * LW + q];
                 if (!(l & 0x40000000u)) continue;
                 const int prio = (int)((l >> 28) & 3);
-                if (k == 0 && (pix & 0x1000)) { tiles.any3d[s] = true; continue; }   // (the 3D: drawn by the host, between)
-                if (k < 4 && (l & 0x80000000u)) tiles.any_pic[s] = true;
+                if (k == 0 && (pix & 0x1000)) { sum.any3d = true; continue; }   // (the 3D: drawn by the host, between)
+                if (k < 4 && (l & 0x80000000u)) sum.any_pic = true;
                 const uint16_t z = tiles.lmap_px[((size_t)k * DS_H * LW + q) * 4 + 2];
                 art |= (z & 0x200) != 0;
-                tiles.passes[s] |= 1u << ((3 - prio) * 8 + (k < 4 ? 3 - k : 4 + (7 - k)));
+                sum.passes |= 1u << ((3 - prio) * 8 + (k < 4 ? 3 - k : 4 + (7 - k)));
                 const int key = (prio * 8 + (k < 4 ? 1 + k : 0)) * 16 + k;
                 if ((l & 0x8000) && key < top_key) { top_key = key; top_z = z; }
             }
-            any |= art;
+            sum.any |= art;
             if (art) pix |= 0x4000;   // (TileRefs::pix bit 14, the host's: art here -- the compose draws the layers)
             if (c >= LX && c < LX + DS_W)
                 tiles.map_px[((size_t)y * DS_W + c - LX) * 4 + 2] = (uint16_t)((ovart || (top_z & 0x200) ? 0x200 : 0) | ((top_z & 0x900) == 0x900 ? 0x900 : 0));
         }
+    sums[band] = sum;
+    });
+    bool any = false;
+    for (const Sum &b : sums) {
+        any |= b.any;
+        tiles.any3d[s] |= b.any3d;
+        tiles.any_pic[s] |= b.any_pic;
+        tiles.passes[s] |= b.passes;
+    }
     return any;
 }
 

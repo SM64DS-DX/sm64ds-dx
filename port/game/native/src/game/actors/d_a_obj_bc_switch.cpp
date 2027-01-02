@@ -290,7 +290,12 @@ s32 daObjBC_Switch_c::Behavior() {
             }
         }
         if (mCoinTimer != 0) {
-            if (DecIfAbove0_Short(&mCoinTimer) == 0) {
+            const u16 was = mCoinTimer;
+            const int left = DecIfAbove0_Short(&mCoinTimer);
+            /* NATIVE: run out, the count is held at 1 while the music comes back up, and only a counting step takes it
+               to 0 again. The steps between saw 1 left: they ticked on and turned the music down again, for good. */
+            if (was == 1 && left == 1) {
+            } else if (left == 0) {
                 mCoinTimer = 1;
                 if (Sound::ChangeMusicVolume(0x7f, 0x64cc) != 0)
                     KillAndTrackInDeathTable();

@@ -1,5 +1,5 @@
 // What post-processing is told of what moves (pass3d.h): each by game time against the picture before, so what is kept
-// between pictures is here too.
+// between pictures (_moves) is each renderer's own.
 #include "renderer/metal/pass3d.h"
 
 namespace {
@@ -42,8 +42,8 @@ struct OntoPicture {
 
 // a cut: a new place, or the camera jumped (its place in the world, or a big turn, in one refresh)
 - (void)takeCut:(PostInput &)in {
-    static uint32_t last_sub = ~0u;
-    static float last_v[12];
+    uint32_t &last_sub = _moves.cut_sub;
+    float (&last_v)[12] = _moves.cut_view;
     auto cam = [](const float *v, int r) { return -(v[r * 3] * v[9] + v[r * 3 + 1] * v[10] + v[r * 3 + 2] * v[11]); };   // world = M (0 - t)
     float moved = 0, turned = 0;
     for (int r = 0; r < 3; ++r) moved = std::max(moved, std::fabs(cam(_fx_view, r) - cam(last_v, r)));
@@ -83,7 +83,7 @@ struct OntoPicture {
 // time -- from well past a run (a slide, a long fall, a cannon's flight) -- eased in quickly and out more slowly
 - (void)takeMotionBlur:(PostInput &)in {
     if (!g_set.motion_blur || !_hp.play) return;
-    static float last_t = -1, k = 0, lp[3];
+    float &last_t = _moves.fast_t, &k = _moves.fast, (&lp)[3] = _moves.fast_at;
     const float t = _hp.hud_time, dt = t - last_t;
     const float *pp = _hp.players[0];
     float target = 0, v = 0;
@@ -157,8 +157,8 @@ struct OntoPicture {
 // eye adaptation (adapt_kernel): by game time; a new place starts adapted (no catching up)
 - (void)takeAdaptation:(PostInput &)in {
     if (!g_set.eye_adapt) return;
-    static float last_t = -1, flip_t = -1;
-    static uint32_t last_sub = ~0u, last_3d = ~0u;
+    float &last_t = _moves.eye_t, &flip_t = _moves.eye_flip;
+    uint32_t &last_sub = _moves.eye_sub, &last_3d = _moves.eye_3d;
     const float t = _hp.hud_time, dt = t - last_t;
     // (the two-screen 3D games: each picture the other screen's -- while they alternate, and half a second after,
     //  started again each picture, so none shows)

@@ -92,7 +92,7 @@ sparkles and dust, and weather and ambience for each level.
 ![Kelp, light shafts and haze in Jolly Roger Bay](docs/screenshots/underwater.jpg)
 
 **Widescreen to ultra-wide.** The 3D fills a 16:9 screen, and on 21:9 and 32:9 monitors it fills those too,
-so you see more to each side, never stretched. Split screen picks the best layout for the shape of your
+so you see more to each side. MacBook and 16:10 screens are filled as well, and nothing is ever stretched. Split screen picks the best layout for the shape of your
 screen, up to four players side by side.
 
 **Sound you can feel.** The game's own music and effects through a rebuilt sound driver, placed in 3D
@@ -172,6 +172,15 @@ everyone who worked on it, listed in [CREDITS.md](CREDITS.md). The decompilation
 [docs/decomp](docs/decomp/README.md). The bundled rain and thunder sounds are from Pixabay and are credited
 inside the app. The texture and voice packs have their own credits on their GameBanana pages. Third-party code
 and its licences are listed in [THIRD_PARTY_NOTICES.md](port/game/app/THIRD_PARTY_NOTICES.md).
+
+**Testers.** These players sent in reports that got things fixed:
+
+- **celerex-celery**: caps floating in Shifting Sand Land, the pause menu sticking in mid-air, and speed logs from Windows
+- **pxpxei**: run after run on a Steam Deck, with logs, which is how the Linux version is getting faster
+- **sheevaaziz12**: the first Windows reports, from an ASUS ROG Ally
+- **ZEROstig**: a full video playthrough that turned up kelp growing on dry land, a blue coin switch that never stopped ticking, a slide camera that couldn't keep up, and plain-looking stars
+
+Found something? [Open an issue](https://github.com/SM64DS-DX/sm64ds-dx/issues) and say what you were doing. A screenshot and the log file help a lot.
 
 ## AI usage
 

@@ -14,6 +14,7 @@
 #include "core/pack/pack.h"
 #include "core/scene/level_look.h"
 #include "core/settings/settings.h"
+#include "platform/platform.h"   // plat::tasks
 
 using namespace pack;
 
@@ -58,9 +59,53 @@ bool keep_flat(uint64_t drawn_key) {   // (drawn key: the size folded in)
 }
 }  // namespace
 
+// The triangles in bands on all cores: f(first, end, band). For work where nothing one triangle writes is another's
+template <class F> void SceneBuild::in_bands(F &&f) const {
+    static const bool serial = std::getenv("SM64DS_CORNERS_SERIAL") != nullptr;
+    if (serial || tri_count < 200) { f(0, tri_count, 0); return; }   // (a menu's few: not worth the hand-over)
+    constexpr size_t n = RoundStore::kBands;
+    plat::tasks().parallel_for(n, [&](size_t b) { f(tri_count * b / n, tri_count * (b + 1) / n, b); }, plat::Priority::inherit);
+}
+
 SceneBuild::RoundStore &SceneBuild::round_store() {
     thread_local RoundStore s;   // (kept: emptied, not rebuilt, each picture)
     return s;
+}
+
+// The corners' passes side by side: each reads the triangles (and rounded, filled first) and fills a table of its own, in
+// the triangles' order, so each comes out as it did one after another. ~15% of a picture's build between them, on one
+// thread. SM64DS_CORNERS_SERIAL: as before (comparisons)
+void SceneBuild::weld_all_corners() {
+    pn_on = g_set.curved != 0;
+    // the textures of models kept flat (kKeepFlat), this picture's (SM64DS_PN_ROUND_ALL: none, for comparing)
+    static const bool round_all = std::getenv("SM64DS_PN_ROUND_ALL") != nullptr;
+    flat_tex.assign(pn_on && !round_all ? hp->tex_count : 0, 0);
+    for (size_t i = 0; i < flat_tex.size() && i < keys.size(); ++i) flat_tex[i] = keep_flat(keys[i]);
+    rounded.assign(tri_count, 0);
+    if (rounds.keys3.size() < (size_t)tri_count * 3) rounds.keys3.resize((size_t)tri_count * 3);
+    if (pn_on)
+        in_bands([&](size_t a, size_t b, size_t) {
+            for (size_t i = a; i < b; ++i) {
+                const HiresTri &tr = t[i];
+                if (!(rounded[i] = pn_candidate(tr))) continue;
+                for (int k = 0; k < 3; ++k) rounds.keys3[i * 3 + k] = pn_key(tr.ex[k], tr.ey[k], tr.ez[k]);
+            }
+        });
+    static const bool serial = std::getenv("SM64DS_CORNERS_SERIAL") != nullptr;
+    void (SceneBuild::*const steps[3])() = {&SceneBuild::weld_model_corners, &SceneBuild::weld_scenery_corners, &SceneBuild::count_model_edges};
+    if (serial || tri_count < 200) { for (auto f : steps) (this->*f)(); return; }   // (a menu's few: not worth the hand-over)
+    plat::tasks().parallel_for(3, [&](size_t i) { (this->*steps[i])(); }, plat::Priority::inherit);
+}
+
+// Each edge's owners (pn_edges)
+void SceneBuild::count_model_edges() {
+    pn_edges.reset(pn_on ? (size_t)tri_count * 3 : 0);
+    for (uint32_t i = 0; pn_on && i < tri_count; ++i) {
+        if (!rounded[i]) continue;
+        const uint64_t *k3 = &rounds.keys3[(size_t)i * 3];
+        for (int k = 0; k < 3; ++k)
+            if (k3[k] != k3[(k + 1) % 3]) ++pn_edges.get(pn_edge(k3[k], k3[(k + 1) % 3]));
+    }
 }
 
 // Rounder models (Curved models): the triangles of a model with its own normals (characters,
@@ -72,20 +117,13 @@ SceneBuild::RoundStore &SceneBuild::round_store() {
 // each place's normals in groups that agree (within ~40 degrees): one group a smooth
 // corner; more at a crease (a coin's rim and face, a box's corner)
 void SceneBuild::weld_model_corners() {
-    pn_on = g_set.curved != 0;
-    // the textures of models kept flat (kKeepFlat), this picture's (SM64DS_PN_ROUND_ALL: none, for comparing)
-    static const bool round_all = std::getenv("SM64DS_PN_ROUND_ALL") != nullptr;
-    flat_tex.assign(pn_on && !round_all ? hp->tex_count : 0, 0);
-    for (size_t i = 0; i < flat_tex.size() && i < keys.size(); ++i) flat_tex[i] = keep_flat(keys[i]);
-    pn_corner.reset(pn_on ? (size_t)tri_count * 3 : 0); pn_edges.reset(pn_on ? (size_t)tri_count * 3 : 0);
+    pn_corner.reset(pn_on ? (size_t)tri_count * 3 : 0);
     pn_ends.reset(pn_on ? (size_t)tri_count * 6 : 0);
     if (pn_on)
         for (uint32_t i = 0; i < tri_count; ++i) {
             const HiresTri &tr = t[i];
-            if (!pn_candidate(tr)) continue;
-            const uint64_t k3[3] = {pn_key(tr.ex[0], tr.ey[0], tr.ez[0]), pn_key(tr.ex[1], tr.ey[1], tr.ez[1]), pn_key(tr.ex[2], tr.ey[2], tr.ez[2])};
-            for (int k = 0; k < 3; ++k)
-                if (k3[k] != k3[(k + 1) % 3]) ++pn_edges.get(pn_edge(k3[k], k3[(k + 1) % 3]));
+            if (!rounded[i]) continue;
+            const uint64_t *k3 = &rounds.keys3[(size_t)i * 3];
             float face[3];
             {
                 const float u[3] = {tr.ex[1] - tr.ex[0], tr.ey[1] - tr.ey[0], tr.ez[1] - tr.ez[0]}, v[3] = {tr.ex[2] - tr.ex[0], tr.ey[2] - tr.ey[0], tr.ez[2] - tr.ez[0]};
@@ -96,7 +134,7 @@ void SceneBuild::weld_model_corners() {
                 float n[3] = {tr.nx[k], tr.ny[k], tr.nz[k]};
                 const float l = std::sqrt(n[0] * n[0] + n[1] * n[1] + n[2] * n[2]);
                 for (float &q : n) q /= l;
-                PnCorner &c = pn_corner.get(pn_key(tr.ex[k], tr.ey[k], tr.ez[k]));
+                PnCorner &c = pn_corner.get(k3[k]);
                 int g = 0;
                 while (g < c.groups && n[0] * c.first[g][0] + n[1] * c.first[g][1] + n[2] * c.first[g][2] < 0.766f) ++g;   // 40 degrees
                 if (g == c.groups) {
@@ -215,21 +253,63 @@ bool SceneBuild::emit_lava(const V3 *c, const HiresTri &tr) {
     return true;
 }
 
-// a curved triangle: the cubic point-normal surface through its corners, drawn as L x L
-// small triangles, their colours, texture coordinates and normals blended across it.
-// false: no edge of it is curved (drawn as it is)
-bool SceneBuild::emit_curved(const V3 *c, const HiresTri &tr, float ds_area) {
-    float P[3][3];
-    const PnCorner *pc[3];
-    uint64_t K3[3];
+// Every rounded triangle's shape (shape_curved), worked out ahead of the triangles being gone through: each from its own
+// corners and the corners' tables alone, so on all cores
+void SceneBuild::shape_all_curved() {
+    if (!pn_on) return;
+    std::vector<CurvedShape> &shapes = rounds.shapes;
+    if (shapes.size() < tri_count) shapes.resize(tri_count);
+    in_bands([&](size_t a, size_t b, size_t) {
+        for (size_t i = a; i < b; ++i) if (rounded[i]) shape_curved(t[i], &rounds.keys3[i * 3], shapes[i]);
+    });
+}
+
+// ... and the pieces each is drawn as (cut_curved), ahead too: most of what drawing a rounded model cost, on one core.
+// Not one that sways, a light shaft or lava (drawn their own ways); one that is not drawn after all is left
+void SceneBuild::cut_all_curved() {
+    static const bool off = std::getenv("SM64DS_CORNERS_SERIAL") != nullptr;   // (comparisons: each as it is drawn)
+    rounds.cuts.assign(pn_on && !_pn_kernel && !off ? tri_count : 0, {RoundStore::kNot, 0, 0});
+    if (rounds.cuts.empty()) return;
+    in_bands([&](size_t a, size_t b, size_t band) {
+        std::vector<V3> &out = rounds.pieces[band];
+        out.clear();
+        for (size_t i = a; i < b; ++i) {
+            if (!rounded[i] || !rounds.shapes[i].curved) continue;
+            const HiresTri &tr = t[i];
+            const bool textured = tr.tex != ~0u;
+            const int mat = textured ? material[tr.tex] : 0;
+            if (mat == 7 || mat == lava_class || (sway_on && textured && (is_of(tr) & (kLeaf | kTree)))) continue;
+            const float area = drawn_area(tr);
+            if (std::fabs(area) < 1e-6f) continue;
+            const uint32_t pa = tr.polyattr;
+            const bool body_dots = hide_ids && (hide_ids >> ((pa >> 24) & 63) & 1) && body_d(tr) < 12.0f;   // (as take_triangle's)
+            const TriNow now{tr, (uint32_t)i, pa, (pa >> 16) & 31, textured ? keys[tr.tex] : 0, mat, 0, textured, false, body_dots};
+            V3 c[3], pieces[27];
+            for (int k = 0; k < 3; ++k) c[k] = make_corner(now, k, false, nullptr);
+            const int n = cut_curved(c, tr, rounds.shapes[i], area, pieces);
+            rounds.cuts[i] = {n < 0 ? RoundStore::kFlat : n, (uint32_t)band, (uint32_t)out.size()};
+            if (n > 0) out.insert(out.end(), pieces, pieces + n);
+        }
+    });
+}
+
+// A curved triangle: the cubic point-normal surface through its corners. curved false: no edge of it is (drawn as it is)
+void SceneBuild::shape_curved(const HiresTri &tr, const uint64_t *keys3, CurvedShape &shape) const {
+    shape.curved = false;
+    float (&P)[3][3] = shape.P;
+    const PnCorner *(&pc)[3] = shape.pc;
+    uint64_t (&K3)[3] = shape.K3;
     for (int k = 0; k < 3; ++k) {
         P[k][0] = tr.ex[k]; P[k][1] = tr.ey[k]; P[k][2] = tr.ez[k];
-        K3[k] = pn_key(P[k][0], P[k][1], P[k][2]);
+        K3[k] = keys3[k];
         PnCorner *it = pn_corner.find(K3[k]);
         pc[k] = it && it->groups > 0 ? it : nullptr;
     }
-    if (K3[0] == K3[1] || K3[1] == K3[2] || K3[0] == K3[2]) return false;
-    bool open[3][3] = {};   // open[a][b]: the edge only this triangle has -- straight
+    if (K3[0] == K3[1] || K3[1] == K3[2] || K3[0] == K3[2]) return;
+    bool (&open)[3][3] = shape.open;
+    bool (&bent)[3][3] = shape.bent;
+    std::memset(open, 0, sizeof open); std::memset(bent, 0, sizeof bent);
+    // open[a][b]: the edge only this triangle has -- straight
     for (int a = 0; a < 3; ++a)
         for (int b = 0; b < 3; ++b)
             if (a != b) { const int *it = pn_edges.find(pn_edge(K3[a], K3[b])); open[a][b] = !it || *it < 2; }
@@ -238,8 +318,8 @@ bool SceneBuild::emit_curved(const V3 *c, const HiresTri &tr, float ds_area) {
     // an edge along it (a coin's rim) curves along the crease's tangent, and an edge across
     // it is bent by the group it lies in (a flat face's own: straight). A box's corner: its
     // edges run along the creases' tangents, straight.
-    float B[3][3][3];
-    bool curved = false, bent[3][3] = {};
+    float (&B)[3][3][3] = shape.B;
+    bool curved = false;
     const float *Nend[3][3] = {};   // the normal edge a->b bends by at a, where it lies within one surface there
     for (int a = 0; a < 3; ++a)
         for (int b = 0; b < 3; ++b) {
@@ -321,8 +401,8 @@ bool SceneBuild::emit_curved(const V3 *c, const HiresTri &tr, float ds_area) {
                 curved |= bent[a][b];
             }
         }
-    if (!curved) return false;
-    curved_verts += 3 + 3 * 3 * 3;
+    if (!curved) return;
+    shape.curved = true;
     float E[3], Vc[3], C[3];
     for (int j = 0; j < 3; ++j) {
         E[j] = (B[0][1][j] + B[1][0][j] + B[1][2][j] + B[2][1][j] + B[2][0][j] + B[0][2][j]) / 6;
@@ -343,7 +423,7 @@ bool SceneBuild::emit_curved(const V3 *c, const HiresTri &tr, float ds_area) {
     // further (offline over every animation of the players: with this, fewer patches fold than with one centre for
     // all but Wario: 17 patches newly folded against 13 unfolded, in his hips at a few animations' first frames). Each triangle may
     // choose alone: the centres never move the shared sides.
-    float Cs[3][3];
+    float (&Cs)[3][3] = shape.Cs;
     static const bool pn_one_centre = std::getenv("SM64DS_PN_ONE_CENTRE") != nullptr;   // comparisons: as before
     bool lean_ok = true;
     {
@@ -382,7 +462,18 @@ bool SceneBuild::emit_curved(const V3 *c, const HiresTri &tr, float ds_area) {
         const float lim = 0.15f * std::sqrt(dd), mv = std::clamp(dn / 0.5f, -lim, lim);
         for (int j = 0; j < 3; ++j) Cs[k][j] = C[j] - mv * nm[j] / nl;
     }
-    auto at = [&](float u, float v, float w, float *o) {   // u at corner 0, v at 1, w at 2
+}
+
+namespace {
+constexpr int L = 3;   // a side of a rounded triangle is drawn as so many pieces
+
+// The points of a rounded triangle's surface (S: SceneBuild::CurvedShape)
+template <class S> struct CurvePoints {
+    const S &shape;
+    const float (&P)[3][3] = shape.P;
+    const float (&B)[3][3][3] = shape.B;
+    const float (&Cs)[3][3] = shape.Cs;
+    void at(float u, float v, float w, float *o) const {   // u at corner 0, v at 1, w at 2
         const float q0 = v * w, q1 = w * u, q2 = u * v, qs = q0 + q1 + q2;
         for (int j = 0; j < 3; ++j) {
             const float cc = qs > 1e-12f ? (Cs[0][j] * q0 + Cs[1][j] * q1 + Cs[2][j] * q2) / qs : Cs[0][j];
@@ -390,8 +481,7 @@ bool SceneBuild::emit_curved(const V3 *c, const HiresTri &tr, float ds_area) {
                    3 * (B[0][1][j] * u * u * v + B[1][0][j] * u * v * v + B[0][2][j] * u * u * w +
                         B[1][2][j] * v * v * w + B[2][0][j] * u * w * w + B[2][1][j] * v * w * w) + 6 * cc * u * v * w;
         }
-    };
-    const int L = 3;
+    }
     // a smooth edge: shared, and one normal group at both its ends (no crease) -- one smooth surface on both
     // sides. Its points take their texture from the edge's own two corners (where the point lies along the
     // edge), the same on both sides: from each triangle's own plane (as elsewhere, below) the two sides gave the
@@ -399,103 +489,149 @@ bool SceneBuild::emit_curved(const V3 *c, const HiresTri &tr, float ds_area) {
     // relief showed each face's edge as a line (on Wario's button at the corner of his
     // chest, where the faces meet at 67 degrees). Across a crease (a coin's face and rim) the plane's way stays:
     // the face's picture carries on to the rounded outline.
-    auto smooth_edge = [&](int a, int b) {
-        return !open[a][b] && pc[a] && pc[b] && pc[a]->groups == 1 && pc[b]->groups == 1;
-    };
+    bool smooth_edge(int a, int b) const {
+        const auto &pc = shape.pc;
+        return !shape.open[a][b] && pc[a] && pc[b] && pc[a]->groups == 1 && pc[b]->groups == 1;
+    }
     // a point on an edge: the edge's cubic, from its lower-keyed end -- the same sums in the same
     // order as the triangle on its other side, so the two meet exactly (no pinholes)
-    auto on_edge = [&](int i, int j, int &a, int &b, int &m) {
+    bool on_edge(int i, int j, int &a, int &b, int &m) const {
         if (j == 0) { a = 0; b = 1; m = i; }
         else if (i == 0) { a = 0; b = 2; m = j; }
         else if (i + j == L) { a = 1; b = 2; m = j; }
         else return false;
-        if (K3[b] < K3[a]) { std::swap(a, b); m = L - m; }
-        return true;
-    };
-    // On the GPU (pn_patch_kernel): the triangle's record, and 27 slots kept in the vertex list for its 9 pieces
-    // (one it would not keep: a point). A point of it behind the camera: drawn flat, as below -- the patch lies
-    // within its control points (a cubic Bezier triangle), so all in front means every point is; else each point
-    // checked as below
-    static const bool pn_cpu_env = std::getenv("SM64DS_PN_CPU") != nullptr;
-    if (!pn_cpu_env && _pn_kernel) {
-        auto w_of = [&](const float *e) { return pn_proj[3] * e[0] + pn_proj[7] * e[1] + pn_proj[11] * e[2] + pn_proj[15]; };
-        float wlo = std::min({w_of(P[0]), w_of(P[1]), w_of(P[2]), w_of(Cs[0]), w_of(Cs[1]), w_of(Cs[2])});
-        for (int a = 0; a < 3; ++a) for (int b = 0; b < 3; ++b) if (a != b) wlo = std::min(wlo, w_of(B[a][b]));
-        if (wlo <= 1e-4f) {
-            wlo = 1e30f;
-            for (int i = 0; i <= L; ++i)
-                for (int j = 0; i + j <= L; ++j) {
-                    const float v = (float)i / L, w = (float)j / L, u = 1 - v - w;
-                    float e[3];
-                    int ea, eb, em;
-                    if (on_edge(i, j, ea, eb, em)) {
-                        const float t1 = (float)em / L, t0 = (float)(L - em) / L;
-                        for (int q = 0; q < 3; ++q)
-                            e[q] = P[ea][q] * t0 * t0 * t0 + 3 * B[ea][eb][q] * t0 * t0 * t1 + 3 * B[eb][ea][q] * t0 * t1 * t1 + P[eb][q] * t1 * t1 * t1;
-                    } else at(u, v, w, e);
-                    const float cw = pn_proj[3] * e[0] + pn_proj[7] * e[1] + pn_proj[11] * e[2] + pn_proj[15];
-                    if (cw <= 1e-4f) return false;   // a point behind the camera: drawn flat, as the DS clips it
-                    wlo = std::min(wlo, cw);
-                }
-        }
-        PnPatch pp;
-        for (int k = 0; k < 3; ++k) pp.c[k] = c[k];
-        for (int k = 0; k < 3; ++k) { for (int j = 0; j < 3; ++j) pp.P[k][j] = P[k][j]; pp.P[k][3] = 1; }
-        static const int bab[6][2] = {{0, 1}, {1, 0}, {1, 2}, {2, 1}, {2, 0}, {0, 2}};
-        for (int q = 0; q < 6; ++q) { for (int j = 0; j < 3; ++j) pp.B[q][j] = B[bab[q][0]][bab[q][1]][j]; pp.B[q][3] = 1; }
-        for (int k = 0; k < 3; ++k) { for (int j = 0; j < 3; ++j) pp.C[k][j] = Cs[k][j]; pp.C[k][3] = 1; }
-        static const int eab[3][2] = {{0, 1}, {0, 2}, {1, 2}};   // (on_edge's edges)
-        pp.swap = pp.straight = pp.smooth = 0;
-        for (int q = 0; q < 3; ++q) {
-            const int a = eab[q][0], b = eab[q][1];
-            if (K3[b] < K3[a]) pp.swap |= 1u << q;
-            if (!bent[a][b] && !bent[b][a]) pp.straight |= 1u << q;
-            if (smooth_edge(a, b)) pp.smooth |= 1u << q;
-        }
-        pp.pa = tr.polyattr;
-        {   // the screen's winding against the DS's, from the flat triangle (as keep, below)
-            auto ca = [](const V3 &p0, const V3 &p1, const V3 &p2) {
-                const float x0 = p0.clip[0] / p0.clip[3], y0 = p0.clip[1] / p0.clip[3], x1 = p1.clip[0] / p1.clip[3], y1 = p1.clip[1] / p1.clip[3];
-                const float x2 = p2.clip[0] / p2.clip[3], y2 = p2.clip[1] / p2.clip[3];
-                return (x1 - x0) * (y2 - y0) - (y1 - y0) * (x2 - x0);
-            };
-            const float flat_area = ca(c[0], c[1], c[2]);
-            pp.flip = std::fabs(flat_area) > 1e-7f && std::fabs(ds_area) > 1e-3f ? ((flat_area > 0) == (ds_area > 0) ? 1.0f : -1.0f) : -1.0f;
-        }
-        pp.wlo = wlo; pp.pad1 = 0;
-        pp.slot = (uint32_t)_fs.verts.size();
-        _fs.patches.push_back(pp);
-        // (a player's: its pieces into the silhouette's player depth too -- the flat triangles alone left the rounded
-        //  surface's bulges "in front of" the player, painted as hidden: sil_pn_vs)
-        if (sil_players && sil_player(tr.polyattr)) {
-            _fs.sil_pn.push_back(pp.slot);
-            // (and its flat triangle out of the silhouette: drawn, the player is the rounded surface alone -- the flat
-            // one left the hidden player's shape the DS's blocky body, below, after the passes)
-            if (&tr >= t && &tr < t + tri_count) {
-                if (_fs.sil_round.size() != tri_count) _fs.sil_round.assign(tri_count, 0);
-                _fs.sil_round[&tr - t] = 1;
-            }
-        }
-        _fs.verts.resize(_fs.verts.size() + 27);   // (not zeroed: the GPU writes them)
-        _fs.batches.back().count += 27;
-        _fs.pn_xscale = xscale; _fs.pn_yscale = yscale;
-        std::memcpy(_fs.pn_proj, pn_proj, sizeof _fs.pn_proj);
-        if (yshift != 0 && yscale != 0) clip_rows(_fs.pn_proj, 1.0f, yshift / yscale);   // (the kernel's y times yscale: slid as clip_y)
+        if (shape.K3[b] < shape.K3[a]) { std::swap(a, b); m = L - m; }
         return true;
     }
+};
+}  // namespace
+
+// The shape drawn as L x L small triangles, their colours, texture coordinates and normals blended across it: cut ahead
+// (cut_all_curved), here, or by the GPU. false: no edge of it is curved (drawn as it is)
+bool SceneBuild::emit_curved(const V3 *c, const HiresTri &tr, uint32_t index, float ds_area) {
+    const CurvedShape &shape = rounds.shapes[index];
+    if (!shape.curved) return false;
+    curved_verts += 3 + 3 * 3 * 3;
+    static const bool pn_cpu_env = std::getenv("SM64DS_PN_CPU") != nullptr;
+    if (!pn_cpu_env && _pn_kernel) return emit_patch(c, tr, shape, ds_area);
+    V3 pieces[27];
+    const int n = cut_curved(c, tr, shape, ds_area, pieces);
+    if (n < 0) return false;
+    put_curved(tr, pieces, n);
+    return true;
+}
+
+// A player's rounded triangle is his surface alone in the silhouette: its flat one left out (emit_patch)
+void SceneBuild::note_rounded(const HiresTri &tr) {
+    if (&tr < t || &tr >= t + tri_count) return;
+    if (_fs.sil_round.size() != tri_count) _fs.sil_round.assign(tri_count, 0);
+    _fs.sil_round[&tr - t] = 1;
+}
+
+// The pieces (n corners) into the picture, and a player's into the silhouette's depth as drawn
+void SceneBuild::put_curved(const HiresTri &tr, const V3 *pieces, int n) {
+    if (sil_players && sil_player(tr.polyattr)) {
+        note_rounded(tr);
+        for (int k = 0; k < n; ++k) _fs.sil_pieces.insert(_fs.sil_pieces.end(), {pieces[k].eye[0], pieces[k].eye[1], pieces[k].eye[2], 1.0f});
+    }
+    _fs.verts.insert(_fs.verts.end(), pieces, pieces + n);
+    _fs.batches.back().count += n;
+}
+
+// On the GPU (pn_patch_kernel): the triangle's record, and 27 slots kept in the vertex list for its 9 pieces
+// (one it would not keep: a point). A point of it behind the camera: drawn flat, as below -- the patch lies
+// within its control points (a cubic Bezier triangle), so all in front means every point is; else each point
+// checked as below
+bool SceneBuild::emit_patch(const V3 *c, const HiresTri &tr, const CurvedShape &shape, float ds_area) {
+    const CurvePoints<CurvedShape> pts{shape};
+    const auto &P = shape.P;
+    const auto &B = shape.B;
+    const auto &Cs = shape.Cs;
+    const auto &K3 = shape.K3;
+    const auto &bent = shape.bent;
+    auto w_of = [&](const float *e) { return pn_proj[3] * e[0] + pn_proj[7] * e[1] + pn_proj[11] * e[2] + pn_proj[15]; };
+    float wlo = std::min({w_of(P[0]), w_of(P[1]), w_of(P[2]), w_of(Cs[0]), w_of(Cs[1]), w_of(Cs[2])});
+    for (int a = 0; a < 3; ++a) for (int b = 0; b < 3; ++b) if (a != b) wlo = std::min(wlo, w_of(B[a][b]));
+    if (wlo <= 1e-4f) {
+        wlo = 1e30f;
+        for (int i = 0; i <= L; ++i)
+            for (int j = 0; i + j <= L; ++j) {
+                const float v = (float)i / L, w = (float)j / L, u = 1 - v - w;
+                float e[3];
+                int ea, eb, em;
+                if (pts.on_edge(i, j, ea, eb, em)) {
+                    const float t1 = (float)em / L, t0 = (float)(L - em) / L;
+                    for (int q = 0; q < 3; ++q)
+                        e[q] = P[ea][q] * t0 * t0 * t0 + 3 * B[ea][eb][q] * t0 * t0 * t1 + 3 * B[eb][ea][q] * t0 * t1 * t1 + P[eb][q] * t1 * t1 * t1;
+                } else pts.at(u, v, w, e);
+                const float cw = pn_proj[3] * e[0] + pn_proj[7] * e[1] + pn_proj[11] * e[2] + pn_proj[15];
+                if (cw <= 1e-4f) return false;   // a point behind the camera: drawn flat, as the DS clips it
+                wlo = std::min(wlo, cw);
+            }
+    }
+    PnPatch pp;
+    for (int k = 0; k < 3; ++k) pp.c[k] = c[k];
+    for (int k = 0; k < 3; ++k) { for (int j = 0; j < 3; ++j) pp.P[k][j] = P[k][j]; pp.P[k][3] = 1; }
+    static const int bab[6][2] = {{0, 1}, {1, 0}, {1, 2}, {2, 1}, {2, 0}, {0, 2}};
+    for (int q = 0; q < 6; ++q) { for (int j = 0; j < 3; ++j) pp.B[q][j] = B[bab[q][0]][bab[q][1]][j]; pp.B[q][3] = 1; }
+    for (int k = 0; k < 3; ++k) { for (int j = 0; j < 3; ++j) pp.C[k][j] = Cs[k][j]; pp.C[k][3] = 1; }
+    static const int eab[3][2] = {{0, 1}, {0, 2}, {1, 2}};   // (on_edge's edges)
+    pp.swap = pp.straight = pp.smooth = 0;
+    for (int q = 0; q < 3; ++q) {
+        const int a = eab[q][0], b = eab[q][1];
+        if (K3[b] < K3[a]) pp.swap |= 1u << q;
+        if (!bent[a][b] && !bent[b][a]) pp.straight |= 1u << q;
+        if (pts.smooth_edge(a, b)) pp.smooth |= 1u << q;
+    }
+    pp.pa = tr.polyattr;
+    {   // the screen's winding against the DS's, from the flat triangle (as keep, below)
+        auto ca = [](const V3 &p0, const V3 &p1, const V3 &p2) {
+            const float x0 = p0.clip[0] / p0.clip[3], y0 = p0.clip[1] / p0.clip[3], x1 = p1.clip[0] / p1.clip[3], y1 = p1.clip[1] / p1.clip[3];
+            const float x2 = p2.clip[0] / p2.clip[3], y2 = p2.clip[1] / p2.clip[3];
+            return (x1 - x0) * (y2 - y0) - (y1 - y0) * (x2 - x0);
+        };
+        const float flat_area = ca(c[0], c[1], c[2]);
+        pp.flip = std::fabs(flat_area) > 1e-7f && std::fabs(ds_area) > 1e-3f ? ((flat_area > 0) == (ds_area > 0) ? 1.0f : -1.0f) : -1.0f;
+    }
+    pp.wlo = wlo; pp.pad1 = 0;
+    pp.slot = (uint32_t)_fs.verts.size();
+    _fs.patches.push_back(pp);
+    // (a player's: its pieces into the silhouette's player depth too -- the flat triangles alone left the rounded
+    //  surface's bulges "in front of" the player, painted as hidden: sil_pn_vs)
+    if (sil_players && sil_player(tr.polyattr)) {
+        _fs.sil_pn.push_back(pp.slot);
+        // (and its flat triangle out of the silhouette: drawn, the player is the rounded surface alone -- the flat
+        // one left the hidden player's shape the DS's blocky body, below, after the passes)
+        note_rounded(tr);
+    }
+    _fs.verts.resize(_fs.verts.size() + 27);   // (not zeroed: the GPU writes them)
+    _fs.batches.back().count += 27;
+    _fs.pn_xscale = xscale; _fs.pn_yscale = yscale;
+    std::memcpy(_fs.pn_proj, pn_proj, sizeof _fs.pn_proj);
+    if (yshift != 0 && yscale != 0) clip_rows(_fs.pn_proj, 1.0f, yshift / yscale);   // (the kernel's y times yscale: slid as clip_y)
+    return true;
+}
+
+// The pieces facing the camera into out (three corners each, 27 at most), how many corners; -1: one of its points is
+// behind the camera, drawn flat, as the DS clips it. Reads only this triangle's: cut_all_curved's, many at once
+int SceneBuild::cut_curved(const V3 *c, const HiresTri &tr, const CurvedShape &shape, float ds_area, V3 *out) const {
+    const CurvePoints<CurvedShape> pts{shape};
+    const auto &P = shape.P;
+    const auto &B = shape.B;
+    const auto &bent = shape.bent;
     auto vert = [&](int i, int j) {   // lattice point: i steps toward corner 1, j toward corner 2
         const float v = (float)i / L, w = (float)j / L, u = 1 - v - w;
         V3 o = c[0];
         float e[3];
         int ea, eb, em;
-        const bool edge_pt = on_edge(i, j, ea, eb, em);
+        const bool edge_pt = pts.on_edge(i, j, ea, eb, em);
         if (edge_pt) {
             const float t1 = (float)em / L, t0 = (float)(L - em) / L;
             for (int q = 0; q < 3; ++q)
                 e[q] = P[ea][q] * t0 * t0 * t0 + 3 * B[ea][eb][q] * t0 * t0 * t1 + 3 * B[eb][ea][q] * t0 * t1 * t1 + P[eb][q] * t1 * t1 * t1;
-        } else at(u, v, w, e);
+        } else pts.at(u, v, w, e);
         for (int q = 0; q < 4; ++q) o.color[q] = c[0].color[q] * u + c[1].color[q] * v + c[2].color[q] * w;
-        if (edge_pt && smooth_edge(ea, eb)) {   // texture: along the smooth edge (above), from its lower-keyed end
+        if (edge_pt && pts.smooth_edge(ea, eb)) {   // texture: along the smooth edge (above), from its lower-keyed end
             float d[3], dd = 0, dq = 0;
             for (int j = 0; j < 3; ++j) { d[j] = P[eb][j] - P[ea][j]; dd += d[j] * d[j]; dq += (e[j] - P[ea][j]) * d[j]; }
             const float t = dd > 1e-12f ? std::clamp(dq / dd, 0.0f, 1.0f) : (float)em / L;
@@ -506,7 +642,7 @@ bool SceneBuild::emit_curved(const V3 *c, const HiresTri &tr, float ds_area) {
             float e1[3], e2[3], q[3];
             for (int j = 0; j < 3; ++j) { e1[j] = P[1][j] - P[0][j]; e2[j] = P[2][j] - P[0][j]; }
             float tmp[3];
-            at(u, v, w, tmp);
+            pts.at(u, v, w, tmp);
             for (int j = 0; j < 3; ++j) q[j] = tmp[j] - P[0][j];
             const float d00 = e1[0] * e1[0] + e1[1] * e1[1] + e1[2] * e1[2], d01 = e1[0] * e2[0] + e1[1] * e2[1] + e1[2] * e2[2];
             const float d11 = e2[0] * e2[0] + e2[1] * e2[1] + e2[2] * e2[2];
@@ -542,7 +678,7 @@ bool SceneBuild::emit_curved(const V3 *c, const HiresTri &tr, float ds_area) {
     for (int i = 0; i <= L; ++i)
         for (int j = 0; i + j <= L; ++j) {
             grid[i][j] = vert(i, j);
-            if (grid[i][j].clip[3] < 0) return false;   // a point behind the camera: drawn flat, as the DS clips it
+            if (grid[i][j].clip[3] < 0) return -1;   // a point behind the camera: drawn flat, as the DS clips it
         }
     // each piece kept or not as the DS keeps a triangle: by which way it faces the camera.
     // The screen's y runs down on the DS and up here, so a piece's area here has the opposite
@@ -560,17 +696,17 @@ bool SceneBuild::emit_curved(const V3 *c, const HiresTri &tr, float ds_area) {
         const float ds = clip_area(p0, p1, p2) * flip;
         return ds > 0 ? (pa & 0x40) != 0 : (pa & 0x80) != 0;
     };
+    int n = 0;
     auto piece = [&](const V3 &p0, const V3 &p1, const V3 &p2) {
         if (!keep(p0, p1, p2)) return;
-        _fs.verts.push_back(p0); _fs.verts.push_back(p1); _fs.verts.push_back(p2);
-        _fs.batches.back().count += 3;
+        out[n++] = p0; out[n++] = p1; out[n++] = p2;
     };
     for (int i = 0; i < L; ++i)
         for (int j = 0; i + j < L; ++j) {
             piece(grid[i][j], grid[i + 1][j], grid[i][j + 1]);
             if (i + j + 1 < L) piece(grid[i + 1][j], grid[i + 1][j + 1], grid[i][j + 1]);
         }
-    return true;
+    return n;
 }
 
 }  // namespace scene

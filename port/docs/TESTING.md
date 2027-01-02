@@ -86,5 +86,6 @@ These are environment variables, for development only. The ones used most:
 | `SM64DS_LIVE_TEST=STEPS` | Run the live window's own path with no window, for that many steps |
 | `SM64DS_TEX_WHERE` | Print where a texture is used |
 | `SM64DS_CPU_TRACE`, `SM64DS_GPU_TRACE` | Print what each picture costs, or anything wrong in it |
+| `SM64DS_BUILD_TIMES=frame` | At the end, the median time of each part of a picture's build from that frame on, even and odd pictures apart (a line printed for every picture costs milliseconds under Wine) |
 
 `grep -rn getenv port/game` finds the rest; each has a comment where it's read.

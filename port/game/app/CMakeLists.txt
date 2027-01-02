@@ -50,10 +50,11 @@ add_library(game_native STATIC
     "${WASM2C_RT}/wasm-rt-exceptions-impl.c"
     core/game/game_calls.c
     core/game/wasi_shim.cpp
-    core/game/ppu_host.cpp)
+    core/game/ppu_host.cpp core/game/gx_host.cpp)
 target_include_directories(game_native PUBLIC "${GEN}" "${WASM2C_INC}" "${WASM2C_RT}" "${CMAKE_CURRENT_SOURCE_DIR}")
 target_include_directories(game_native PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/../../ntr/include")   # core/game/ppu_host.cpp (the 2D engines)
 set_source_files_properties(core/game/ppu_host.cpp PROPERTIES COMPILE_OPTIONS "-O2")
+set_source_files_properties(core/game/gx_host.cpp PROPERTIES COMPILE_OPTIONS "-O3;-ffp-contract=off")   # (every pixel as the guest's: ntr/gx_raster.h)
 target_compile_options(game_native PUBLIC
     "SHELL:-include \"${CMAKE_CURRENT_SOURCE_DIR}/wasm_rt_macos_fix.h\"")
 set_source_files_properties(${GEN_C} PROPERTIES COMPILE_OPTIONS "-O2;-w")
@@ -66,7 +67,7 @@ set(SM64DS_CORE_SOURCES        # core/: portable C++ (no Apple headers)
     core/pack/materials.cpp core/pack/texels.cpp core/pack/packs.cpp core/pack/dumps.cpp core/pack/addons.cpp
     core/util/sha256.cpp core/settings/settings.cpp core/ui/menu.cpp core/ui/vs_board.cpp core/ui/rom_pictures.cpp core/ui/i18n.cpp
     core/input/mapper.cpp core/input/menu_keys.cpp core/input/remap.cpp core/app/session.cpp core/game/step.cpp
-    core/app/run_batch.cpp core/scene/hires.cpp core/scene/weld.cpp core/scene/tiles2d.cpp core/scene/tiles_lookup.cpp core/scene/tiles_text.cpp core/scene/tiles_screen.cpp core/scene/tiles_turned.cpp core/scene/tiles_figures.cpp core/scene/tiles_debug.cpp core/scene/fx2d.cpp core/scene/flight.cpp core/scene/screen_pictures.cpp core/scene/view_pictures.cpp core/scene/round_models.cpp core/scene/wide_walls.cpp core/scene/models.cpp core/scene/model_picture.cpp core/scene/mg_figures.cpp core/scene/mg_particles.cpp core/scene/interp.cpp core/scene/lead.cpp core/scene/grass.cpp core/scene/level_look.cpp core/scene/shafts.cpp core/scene/drops.cpp core/scene/fences.cpp core/scene/prints.cpp core/scene/build.cpp core/scene/build_setup.cpp core/scene/build_models.cpp core/scene/build_solids.cpp core/scene/build_tris.cpp core/scene/build_ground.cpp core/scene/build_effects.cpp core/scene/build_debug.cpp core/scene/hedges.cpp core/scene/reflect_env.cpp
+    core/app/run_batch.cpp core/scene/hires.cpp core/scene/weld.cpp core/scene/tiles2d.cpp core/scene/tiles_lookup.cpp core/scene/tiles_text.cpp core/scene/tiles_screen.cpp core/scene/tiles_turned.cpp core/scene/tiles_figures.cpp core/scene/tiles_debug.cpp core/scene/fx2d.cpp core/scene/flight.cpp core/scene/screen_pictures.cpp core/scene/moving_pictures.cpp core/scene/view_pictures.cpp core/scene/round_models.cpp core/scene/round_stars.cpp core/scene/wide_walls.cpp core/scene/models.cpp core/scene/model_picture.cpp core/scene/mg_figures.cpp core/scene/mg_particles.cpp core/scene/interp.cpp core/scene/lead.cpp core/scene/grass.cpp core/scene/level_look.cpp core/scene/shafts.cpp core/scene/drops.cpp core/scene/fences.cpp core/scene/prints.cpp core/scene/build.cpp core/scene/build_setup.cpp core/scene/build_models.cpp core/scene/build_solids.cpp core/scene/build_tris.cpp core/scene/build_ground.cpp core/scene/build_effects.cpp core/scene/build_debug.cpp core/scene/hedges.cpp core/scene/reflect_env.cpp
     core/session/vs_flow.cpp core/session/team.cpp core/session/input.cpp core/session/clock.cpp core/session/spots.cpp core/app/pacing.cpp
     core/app/split_pace.cpp
     core/session/netlink.cpp core/audio/voice_mix.cpp core/audio/acoustics.cpp)

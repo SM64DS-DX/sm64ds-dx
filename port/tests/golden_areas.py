@@ -101,6 +101,8 @@ shows the area's code ran, and ran the same), compared like the pictures and the
                  stick turning right and left, tilting up and down and both from 3320 (--camera X,Y), under 'txt'.
   --suite splitview a picture per player (split_view): svf -- splitcam's local match, player 2 put under the course:
                  their fall circle closing in their own picture, then opening as they drop back in. Under 'txt'.
+  --suite shape  a 16:10 window on Widescreen's Fill, one player (wide_shape): s16bob -- the title, the file select, the
+                 castle grounds, Bob-omb Battlefield, its pause; s16vs -- VS practice paused. Under 'tl2'.
   --suite battle VS Battle (battle): bt -- vsgroup's battle route with battle's test switches: a cannon and a launcher
                  token, Bob-omb and Bullet Bill ammo, eggs with shells inside, player two hit for all its power three
                  times (knocked out, back in a bubble, out: the match over), X and A pressed through; battle, egg and
@@ -261,6 +263,7 @@ def audio_routes():
 
 
 G.SETS['tlo'] = dict(G.SETS['txt'], touchless=1)
+G.SETS['tl2'] = dict(G.SETS['tlo'], widescreen=2)   # (Fill, the game's default)
 
 
 def touchless_routes():
@@ -545,6 +548,15 @@ def camera_routes():
     return out
 
 
+def shape_routes():
+    # (a 16:10 window on Widescreen's Fill (wide_shape), one player: s16bob -- the title, the file select, the castle
+    #  grounds, Bob-omb Battlefield and its pause; s16vs -- VS practice, where the counters come from a frozen 2D picture)
+    import golden_extra  # noqa: F401 (its vspause)
+    bob = dict(G.ROUTES['bob'])
+    bob.update(args=list(bob['args']) + ['--press', '8@3420+3'], frames=3560, size='1280x800')
+    return {'s16bob': bob, 's16vs': dict(G.ROUTES['vspause'], size='1280x800')}
+
+
 SUITES = {
     'text': ({'msg2b': msg_route('2b'), 'msg0': msg_route('0', n=3)},
              [('msg2b', 'txt'), ('msg2b', 'ds'), ('msg0', 'txt')]),
@@ -554,6 +566,7 @@ SUITES = {
     'link': (link_routes(), [('vs2', 'txt')]),
     'audio': (audio_routes(), [('abob', 'aud'), ('acastle', 'aud'), ('avs', 'aud')]),
     'touchless': (touchless_routes(), [('tlboot', 'tlo'), ('hbob', 'tlo')]),
+    'shape': (shape_routes(), [('s16bob', 'tl2'), ('s16vs', 'tl2')]),
     'tlpages': (tlpages_routes(), [('tlq', 'tlo'), ('tcm', 'txt'), ('topt', 'txt')]),
     'vscol': (vscol_routes(), [('vcol', 'txt'), ('vcol3', 'txt')]),
     'vsplay': (vsplay_routes(), [('arena', 'txt'), ('tng6', 'txt')]),

@@ -2,6 +2,7 @@
 // few of the game's own surfaces.
 #include "renderer/metal/frame_upload.h"
 #include "core/scene/round_models.h"
+#include "core/scene/round_stars.h"
 #include "core/scene/screen_pictures.h"
 #include "core/scene/view_pictures.h"
 #include "core/scene/wide_walls.h"
@@ -216,6 +217,16 @@ struct LaidPictures { std::vector<HiresTri> &tris; std::vector<HiresTex> &tx; bo
         return ti < hp->tex_count ? pic.keys[ti] ^ ((uint64_t)tx[ti].w << 48) ^ ((uint64_t)tx[ti].h << 56) : 0;
     };
     auto use = [&](const std::vector<HiresTri> &v) { pic.t = v.data(); pic.tri_count = (uint32_t)v.size(); };
+    // the stars (core/scene/round_stars.h): a full, round one for the DS's 20 triangles
+    thread_local std::vector<HiresTri> star_tris;
+    thread_local std::vector<uint8_t> star_body;
+    if (g_set.curved && !std::getenv("SM64DS_FLAT_STARS")) {
+        std::vector<uint8_t> is_star(hp->tex_count, 0);
+        for (uint32_t i = 0; i < hp->tex_count; ++i) is_star[i] = scene::star_texture(pic.keys[i]);
+        star_body.resize(pic.tri_count);
+        for (uint32_t i = 0; i < pic.tri_count; ++i) star_body[i] = pic.t[i].tex == ~0u || (pic.t[i].tex < hp->tex_count && is_star[pic.t[i].tex]);
+        if (scene::round_stars(pic.t, pic.tri_count, star_body, star_tris)) use(star_tris);
+    }
     // textures/round_models.json (core/scene/round_models.h): an N-sided wheel's pieces drawn round
     thread_local std::vector<HiresTri> round_tris;
     if (pic.mg_scene && !scene::round_model_list().empty() &&

@@ -138,6 +138,7 @@ enum daKpa_c_AssetId {
 #include "LevelRng.h"
 #include "nitro/fx/fx_cp.h"
 extern "C" int sm64ds_half_step(void);   /* NATIVE (port/game/game_rt.cpp) */
+extern "C" int sm64ds_native_bounce(int v, int accel);   /* NATIVE (port/game/rt/native.cpp) */
 extern "C" int sm64ds_native_first(void);
 extern "C" int sm64ds_native_part(int v);
 extern "C" int sm64ds_native_whole(void);
@@ -2977,6 +2978,7 @@ void daKpa_c::FreeUpdate() {
             this->mVertSpeed = (this->mVertSpeed * -60) / 100;
             if (this->mVertSpeed >= 0x14000)
                 this->mVertSpeed = 0x14000;
+            this->mVertSpeed = sm64ds_native_bounce(this->mVertSpeed, this->mVertAccel); /* NATIVE: comes to rest as on the DS */
         } else if (this->mGroundNormalY != 0) {
             this->mVertSpeed = -(FX_Div(FX_MUL(this->mGroundNormalX, this->mSpeedX) +
                                             FX_MUL(this->mGroundNormalZ, this->mSpeedZ),

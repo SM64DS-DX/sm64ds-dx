@@ -18,6 +18,7 @@ extern const uint64_t &g_tl_bottom_frame;   // the touch-screen-only pages last 
 namespace rw { extern uint64_t &g_tl_bottom_frame; }   // writable: vs_flow's sm64ds_vs_menu sets it too
 extern const uint64_t &g_tl_pause_frame;        // the touchless pause last showed its buttons
 extern const uint64_t &g_tl_pause_lr_frame;     // ... the castle's page, its course arrows
+extern const uint64_t &g_tl_bare_frame;         // ... the bare page (the course can't be left now): Continue alone
 extern const int &g_tl_pause_castle;            // ... and whether it was the castle's
 extern const int &g_tl_pause_vs;                // ... or VS's (three buttons)
 extern const int &g_menu_screen;                // the title program's screen the host shows whole (-1: not there)

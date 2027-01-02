@@ -252,7 +252,7 @@
     const float now = (float)(_hp.frame / DS_HZ);
     for (int i = 0; i < 3; ++i) p.cam[i] = -(v[9] * v[i * 3] + v[10] * v[i * 3 + 1] + v[11] * v[i * 3 + 2]);
     p.cam[3] = (float)std::fmod(_hp.frame / DS_HZ, 3600.0);
-    p.xscale = (_ultra || _hplus ? _xscale : _wide ? 0.75f : 1.0f);
+    p.xscale = (_ultra || _hplus ? _xscale : _wide ? _wshare : 1.0f);
     p.wind = 1.0f;
     p.clouds = _fs.outdoors && g_set.ambience ? 0.3f : 0.0f;
     p.range = std::getenv("SM64DS_GRASS_RANGE") ? (float)std::atof(std::getenv("SM64DS_GRASS_RANGE")) : 800.0f;
@@ -352,7 +352,7 @@
     const float *v = _fx_view;
     for (int k = 0; k < 3; ++k) { p.r0[k] = v[k]; p.r1[k] = v[3 + k]; p.r2[k] = v[6 + k]; p.t[k] = v[9 + k]; }
     p.cam[3] = (float)std::fmod(_hp.frame / DS_HZ, 3600.0);
-    p.xscale = (_ultra || _hplus ? _xscale : _wide ? 0.75f : 1.0f);
+    p.xscale = (_ultra || _hplus ? _xscale : _wide ? _wshare : 1.0f);
     p.speed = 1;
     p.kind = 23;
     p.size = 22;
@@ -379,7 +379,7 @@
     const float *v = _fx_view;
     for (int k = 0; k < 3; ++k) { p.r0[k] = v[k]; p.r1[k] = v[3 + k]; p.r2[k] = v[6 + k]; p.t[k] = v[9 + k]; }
     p.cam[3] = (float)std::fmod(_hp.frame / DS_HZ, 3600.0);
-    p.xscale = (_ultra || _hplus ? _xscale : _wide ? 0.75f : 1.0f);
+    p.xscale = (_ultra || _hplus ? _xscale : _wide ? _wshare : 1.0f);
     p.speed = 1;
     p.kind = 25;
     p.size = r;
@@ -404,7 +404,7 @@
     const float *v = _fx_view;
     for (int k = 0; k < 3; ++k) { p.r0[k] = v[k]; p.r1[k] = v[3 + k]; p.r2[k] = v[6 + k]; p.t[k] = v[9 + k]; }
     p.cam[3] = (float)std::fmod(_hp.frame / DS_HZ, 3600.0);
-    p.xscale = (_ultra || _hplus ? _xscale : _wide ? 0.75f : 1.0f);
+    p.xscale = (_ultra || _hplus ? _xscale : _wide ? _wshare : 1.0f);
     p.speed = 1;
     p.kind = 26;
     [enc setDepthStencilState:_depth_write];   // (solid: its depth written, so grass drawn after it behind it stays behind -- blades and their
@@ -446,7 +446,7 @@
     const float *v = _fx_view;
     for (int k = 0; k < 3; ++k) { p.r0[k] = v[k]; p.r1[k] = v[3 + k]; p.r2[k] = v[6 + k]; p.t[k] = v[9 + k]; }
     p.cam[3] = (float)std::fmod(_hp.frame / DS_HZ, 3600.0);
-    p.xscale = (_ultra || _hplus ? _xscale : _wide ? 0.75f : 1.0f);
+    p.xscale = (_ultra || _hplus ? _xscale : _wide ? _wshare : 1.0f);
     p.speed = 1;
     p.kind = 27;
     p.size = 1;
@@ -472,7 +472,7 @@
     const float *v = _fx_view;
     for (int k = 0; k < 3; ++k) { p.r0[k] = v[k]; p.r1[k] = v[3 + k]; p.r2[k] = v[6 + k]; p.t[k] = v[9 + k]; }
     p.cam[3] = (float)std::fmod(_hp.frame / DS_HZ - _fx_sub, 3600.0);
-    p.xscale = (_ultra || _hplus ? _xscale : _wide ? 0.75f : 1.0f);
+    p.xscale = (_ultra || _hplus ? _xscale : _wide ? _wshare : 1.0f);
     p.speed = 1;
     p.kind = 28;
     p.size = 1;
@@ -502,7 +502,7 @@
             const float *v = _fx_view;
             for (int k = 0; k < 3; ++k) { p.r0[k] = v[k]; p.r1[k] = v[3 + k]; p.r2[k] = v[6 + k]; p.t[k] = v[9 + k]; }
             p.cam[3] = (float)std::fmod(_hp.frame / DS_HZ, 3600.0);
-            p.xscale = (_ultra || _hplus ? _xscale : _wide ? 0.75f : 1.0f);
+            p.xscale = (_ultra || _hplus ? _xscale : _wide ? _wshare : 1.0f);
             p.speed = 1;
             p.kind = 21;
             p.size = 14;
@@ -529,7 +529,7 @@
     const float *v = _fx_view;
     for (int k = 0; k < 3; ++k) { p.r0[k] = v[k]; p.r1[k] = v[3 + k]; p.r2[k] = v[6 + k]; p.t[k] = v[9 + k]; }
     p.cam[3] = (float)std::fmod(_hp.frame / DS_HZ, 3600.0);
-    p.xscale = (_ultra || _hplus ? _xscale : _wide ? 0.75f : 1.0f);
+    p.xscale = (_ultra || _hplus ? _xscale : _wide ? _wshare : 1.0f);
     p.speed = 1;
     p.kind = 21;
     p.size = 14;
@@ -561,7 +561,7 @@
     for (int i = 0; i < 3; ++i)   // the camera: eye 0 back through the (orthonormal) view
         p.cam[i] = -(v[9] * v[i * 3] + v[10] * v[i * 3 + 1] + v[11] * v[i * 3 + 2]);
     p.cam[3] = (float)std::fmod(_hp.frame / DS_HZ, 3600.0);
-    p.xscale = (_ultra || _hplus ? _xscale : _wide ? 0.75f : 1.0f);
+    p.xscale = (_ultra || _hplus ? _xscale : _wide ? _wshare : 1.0f);
     p.speed = 1;
     [enc setDepthStencilState:_depth_test];
     [enc setVertexBytes:&p length:sizeof p atIndex:0];

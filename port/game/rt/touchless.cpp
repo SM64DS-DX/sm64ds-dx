@@ -201,7 +201,16 @@ uint64_t g_tl_pause_frame;   // the frame the touchless pause last showed its bu
 uint64_t g_tl_pause_lr_frame;   // ... the castle's page, whose course arrows L and R step (the app shows them)
 int g_tl_pause_castle;        // ... and whether it was the castle's (CONTINUE, QUIT) or a course's
 int g_tl_pause_vs;            // ... or VS's (CONTINUE, EXIT COURSE, QUIT VS)
+uint64_t g_tl_bare_frame;     // the bare pause page last took input
 int sm64ds_pause_nav(unsigned char *sel, int count, int state, int next, int wait, int lockout, unsigned char *mode) {
+    // The bare page (0xb): paused where the course can't be left (mid-air, say) -- no buttons, and only Start or Select
+    // closes it. Touchless turns Start to A and drops Select (below), so nothing closed it: any of the four does here
+    if (sm64ds_touchless && state == 0xb) {
+        uint16_t &pressed = data_020a0e5a[gActivePlayerSlot * 2];
+        if (next == state && wait == 0) g_tl_bare_frame = g_frames;   // (the hint strip: Continue)
+        pressed = static_cast<uint16_t>((pressed & ~0x0fu) | (pressed & 0x0fu ? 0x08u : 0u));
+        return 0;
+    }
     if (sm64ds_touchless) {   // single screen: Start does what A does, Select nothing (the DS: both an OK -- on
         // Controller Modes and Options they left the page whatever was highlighted)
         uint16_t &pressed = data_020a0e5a[gActivePlayerSlot * 2];
@@ -448,6 +457,7 @@ const uint64_t &g_tl_bottom_frame = ::g_tl_bottom_frame;
 namespace rw { uint64_t &g_tl_bottom_frame = ::g_tl_bottom_frame; }
 const uint64_t &g_tl_pause_frame = ::g_tl_pause_frame;
 const uint64_t &g_tl_pause_lr_frame = ::g_tl_pause_lr_frame;
+const uint64_t &g_tl_bare_frame = ::g_tl_bare_frame;
 const int &g_tl_pause_castle = ::g_tl_pause_castle;
 const int &g_tl_pause_vs = ::g_tl_pause_vs;
 const int &g_menu_screen = ::g_menu_screen;

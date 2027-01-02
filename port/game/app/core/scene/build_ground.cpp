@@ -95,8 +95,11 @@ void SceneBuild::note_sound(const HiresTri &tr, int mat) {
 }
 
 // A level water surface: the box at its height grown -- before the camera's culling: from under the water its surface
-// faces away or lies behind the camera, and the seabed below it lost its kelp (the caustics their box)
+// faces away or lies behind the camera, and the seabed below it lost its kelp (the caustics their box).
+// Not a water bomb (Bob-omb Battlefield's first star): squashed flat as it lands it has a level top, so the ones
+// that had chased the player along the upper path left a "surface" up there, and the valley below it grew kelp
 void SceneBuild::note_water(const HiresTri &tr) {
+    if (keys[tr.tex] == (0x5247bd66093ae7a2ull ^ (64ull << 48) ^ (64ull << 56))) return;   // water_bomb
     float W[3][3];
     to_world(tr, W);
     const float y = (W[0][1] + W[1][1] + W[2][1]) / 3;

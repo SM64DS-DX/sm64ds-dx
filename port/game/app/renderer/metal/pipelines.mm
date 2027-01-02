@@ -369,6 +369,7 @@
                                                                                                          width:2 * WIDE_MAX height:DS_H mipmapped:NO]];
             _wm_m[i] = WIDE_M;
             _wide2d[i] = _wideplay[i] = _t2d.wm_ready[i] = false;
+            _wshare = 0.75f;
             _c2d_ok[i] = false;
         }
     }

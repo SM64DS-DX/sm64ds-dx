@@ -30,13 +30,16 @@ void FrameScene::build(const BuildIn &in) {
     in.up_timer.mark("before-build");
     b.build_t0 = plat::now();
     b.find_own_view();
-    b.weld_model_corners();
-    b.weld_scenery_corners();
+    b.weld_all_corners();
+    b.shape_all_curved();
+    in.up_timer.mark("corners");
     b.trace_scenery_normal();
+    b.read_textures();
     b.find_shadow_ids();
     b.find_winding_sign();
     b.find_players_to_hide();
     b.start_rt_trace();
+    b.cut_all_curved();
     b.take_cut_triangles();
     b.find_wide_reach();
     b.hand_on_sound_world();

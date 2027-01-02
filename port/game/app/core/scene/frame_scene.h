@@ -41,11 +41,32 @@ inline bool g_cam_override_on() {
     static const bool on = std::getenv("SM64DS_CAM") != nullptr || std::getenv("SM64DS_NO_FADE") != nullptr;
     return on;
 }
+// SM64DS_BUILD_TIMES=frame: from that frame on kept in memory, their medians printed as the program ends -- the traces' own
+// printing, slow on Windows, is not in them
+bool build_times();   // (build_debug.cpp)
+void keep_build_time(unsigned f, const char *part, double ms);
+struct StepTimes {   // the steps of one part, each since the last
+    const unsigned f;
+    double t = build_times() ? plat::now() : 0;
+    explicit StepTimes(unsigned frame) : f(frame) {}
+    void mark(const char *name) {
+        if (!build_times()) return;
+        const double was = t;
+        t = plat::now();
+        keep_build_time(f, name, (t - was) * 1e3);
+    }
+};
 // the whole build's CPU time, by part (SM64DS_CPU_TRACE: printed as it goes out of scope)
-struct UpTimer { double t0 = plat::now(); unsigned f = 0; double m[12]; const char *n[12]; int k = 0;
-        void mark(const char *w) { if (k < 12) { m[k] = plat::now(); n[k++] = w; } }
+struct UpTimer { double t0 = plat::now(); unsigned f = 0; double m[40]; const char *n[40]; int k = 0;
+        void mark(const char *w) { if (k < 40) { m[k] = plat::now(); n[k++] = w; } }
         ~UpTimer() {
         static const bool on = std::getenv("SM64DS_CPU_TRACE") != nullptr;
+        if (build_times()) {
+            const double end = plat::now();
+            keep_build_time(f, "all", (end - t0) * 1e3);
+            for (int i = 0; i < k; ++i) keep_build_time(f, n[i], (m[i] - (i ? m[i - 1] : t0)) * 1e3);
+            keep_build_time(f, "rest", (end - (k ? m[k - 1] : t0)) * 1e3);
+        }
         if (!on) return;
         std::fprintf(stderr, "upload %u: %.2f ms in all:", f, (plat::now() - t0) * 1e3);
         double p = t0;
@@ -138,6 +159,7 @@ struct FrameScene {
     std::vector<uint32_t> sil_pn;  // (and its rounded ones: each one's first slot of 27 in verts, made by pn_patch_kernel -- sil_pn_vs)
     std::vector<uint32_t> sil_src; // (sil_tris' triangles' indices in the frame's triangles)
     std::vector<uint8_t> sil_round;// (by triangle: 1 drawn rounded -- its flat copy leaves sil_tris after the passes)
+    std::vector<float> sil_pieces; // (or, their pieces made here: added to sil_tris after the passes)
     float pn_xscale{}, pn_yscale{}, pn_proj[16]{};   // (the build's, for the kernel)
     std::vector<Batch> batches;
     std::vector<uint32_t> indices;   // the indexed batches' (Batch::ifirst)

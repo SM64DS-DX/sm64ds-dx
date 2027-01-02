@@ -280,6 +280,7 @@ struct TilesWait {
         if (!g) return;
         const double t0 = plat::now();
         g->wait();
+        if (scene::build_times()) { scene::keep_build_time(f, "2d-job", build_ms); scene::keep_build_time(f, "2d-wait", (plat::now() - t0) * 1e3); }
         if (static const bool ct = std::getenv("SM64DS_CPU_TRACE") != nullptr; ct)
             std::fprintf(stderr, "tiles %u: picture %d: build %.2f ms, join waited %.2f ms\n", f, part, build_ms, (plat::now() - t0) * 1e3);
     }
@@ -417,6 +418,7 @@ struct TilesWait {
     bin.yshift = _yshift;
     if (_hide_ahead) bin.hide_alpha = &_hide_alpha_v;   // (built beside the others: taken on the game's thread, uploadViews)
     _fs.build(bin);
+    up_timer.mark("let-go");   // (what the build kept for itself, given back)
 }
 
 - (void)loadUiPack {
@@ -1126,8 +1128,18 @@ static bool put_verify() { static const bool on = std::getenv("SM64DS_PUT_VERIFY
 }
 
 // Widescreen: the top screen's HUD zones (TileRefs::zone) and what lies beneath its
-// pixels, for the side counters to move out to the wide screen's edges.
+// pixels, for the side counters to move out to the wide screen's edges. And, while the 3D has a fade, where the
+// windows keep it off (TileRefs::pix), for a picture with no art to compose (compose, quad_fs fade_at).
 - (void)uploadHud {
+    _fade_ok = false;
+    const uint32_t at = (_hp.three_d & 1) ? _hp.tiles_bottom : _hp.tiles_top, eff = (_hp.bldcnt >> 6) & 3;
+    if (at && (_hp.bldcnt & 1) && (eff == 2 || eff == 3) && (_hp.bldy & 31u)) {   // the 3D's fade: where the windows let it
+        if (!_fade_pix)
+            _fade_pix = [_device newTextureWithDescriptor:[MTLTextureDescriptor texture2DDescriptorWithPixelFormat:MTLPixelFormatR32Uint
+                                                                                                            width:DS_W height:DS_H mipmapped:NO]];
+        [self put:_fade_pix region:MTLRegionMake2D(0, 0, DS_W, DS_H) bytes:reinterpret_cast<const TileRefs *>(_gsnap.at(at))->pix bytesPerRow:DS_W * 4];
+        _fade_ok = true;
+    }
     if (!_wide || !_hp.tiles_top) return;
     if (!_hud_zone) {
         MTLTextureDescriptor *zd = [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:MTLPixelFormatR8Uint
@@ -1145,6 +1157,7 @@ static bool put_verify() { static const bool on = std::getenv("SM64DS_PUT_VERIFY
 
 // Each screen's tile references, resolved to atlas cells (core/scene/tiles2d; its texture writes: putTile)
 - (void)uploadTiles {
+    scene::StepTimes times(_hp2d.frame);
     _t2d.ready[0] = _t2d.ready[1] = false;
     if (!_ui_atlas || !_pack_on) return;
     const uint8_t *mem = game_memory(&g_game);
@@ -1154,9 +1167,12 @@ static bool put_verify() { static const bool on = std::getenv("SM64DS_PUT_VERIFY
     MacTilePut sink;
     sink.r = self;
     const scene::Fx2DSet &fx = scene::fx2d_set_for(g_set.fx2d, (g_set.hud_shadow ? 1 : 0) | (g_set.hud_fx ? 2 : 0) | (g_set.pause_blur ? 4 : 0) | (g_set.hit_flash ? 8 : 0) | (g_set.text_box ? 16 : 0) | (g_set.power_tint ? 32 : 0) | (g_set.count_flash ? 64 : 0) | (g_set.got_glow ? 128 : 0) | (g_set.frost_corners ? 256 : 0) | (g_set.mg_fx ? 512 : 0) | (g_set.art_glow ? 1024 : 0), addon_textures_dir());   // (the 2D effects: none while off)
+    times.mark("2d-set");
     _t2d.fx_set = fx.empty() ? nullptr : &fx;
     _t2d.build(in, sink);
+    times.mark("2d-build");
     [self uploadFx2D:mem];
+    times.mark("2d-fx");
 }
 
 // The 2D effects this frame (core/scene/fx2d.h; Tiles2D::build made each screen's groups and mask): each screen's local

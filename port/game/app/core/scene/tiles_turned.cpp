@@ -17,9 +17,10 @@ using namespace pack;
 
 namespace scene {
 
-thread_local ScreenTiles::TurnedObj ScreenTiles::turned[2][128];
-thread_local uint8_t ScreenTiles::of_group[2][32][128], ScreenTiles::n_group[2][32];
-thread_local std::vector<uint8_t> ScreenTiles::box;
+ScreenTiles::TurnedStore &ScreenTiles::turned_store() {
+    static thread_local TurnedStore kept;
+    return kept;
+}
 
 // a sprite's size in pixels, by its OAM shape and size
 static const int kObjSizes[3][4][2] = {

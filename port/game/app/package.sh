@@ -119,7 +119,7 @@ cat > "$PACK/pack.json" <<EOF
 }
 EOF
 rsync -a --exclude 'downloaded_orig' --exclude '.*' --exclude '*.v[0-9]*' --exclude '*rollback*' --exclude '*.bak' "$TEX/upscaled_4x/" "$PACK/upscaled_4x/"
-for d in ui_tiles_4x_slim ui_tiles_4x_pal ui_font_4x ui_wide sprite_overrides vs_board; do rsync -a --exclude '.*' --exclude '*.v[0-9]*' --exclude '*rollback*' --exclude '*.bak' "$TEX/$d/" "$PACK/$d/"; done
+for d in ui_tiles_4x_slim ui_tiles_4x_pal ui_font_4x ui_wide sprite_overrides vs_board moving; do rsync -a --exclude '.*' --exclude '*.v[0-9]*' --exclude '*rollback*' --exclude '*.bak' "$TEX/$d/" "$PACK/$d/"; done
 cp "$TEX/ui_pad_prompts.json" "$TEX/ui_scoped.json" "$TEX/CREDITS.md" "$TEX/REUSE.md" "$TEX/credits.json" "$PACK/"
 # (core/scene/screen_pictures.h, view_pictures.h, round_models.h, mg_figures.cpp, wide_walls.cpp: each read from the pack's top folder)
 cp "$TEX/screen_pictures.json" "$TEX/round_models.json" "$TEX/minigame_models.json" "$TEX/wide_walls.json" "$TEX/view_pictures.json" "$PACK/"

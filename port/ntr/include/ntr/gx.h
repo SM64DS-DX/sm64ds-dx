@@ -130,6 +130,9 @@ bool gx_frame_wbuffer();
 void gx_render(Framebuffer &fb);
 // The same, for the frame SWAP_BUFFERS last presented.
 void gx_render_frame(Framebuffer &fb);
+// Where a host fills the triangles itself (the game's: port/game/app/core/game/gx_host.cpp, on all cores), same pixels;
+// null: filled here
+extern void (*gx_render_host)(const GxTriangle *tris, uint32_t n, Framebuffer &fb);
 
 }  // namespace ntr
 

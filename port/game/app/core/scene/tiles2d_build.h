@@ -9,6 +9,7 @@
 //   tiles_debug.cpp    the traces (docs/TESTING.md)
 #pragma once
 
+#include <algorithm>
 #include <cstdint>
 #include <cstdio>
 #include <unordered_map>
@@ -48,7 +49,8 @@ struct TileFrame {
     void put_palettes();   // the palettes the indexed tiles are drawn with, as the game has them now
 
     // a tile's art into its map texel m: true where it has any. s: the screen
-    bool resolve(uint64_t ref, uint16_t *m, int s);
+    // (content: its key, ui_tile_key's, where that was worked out already)
+    bool resolve(uint64_t ref, uint16_t *m, int s, const uint64_t *content = nullptr);
 
     // a found tile's cell to its map texel (see ui_tile, the shader, for the packing): true where it has art
     static bool fill(const UiCell &uc, uint64_t ref, uint16_t *m) {
@@ -122,8 +124,8 @@ private:
     uint32_t place_of(int k, int y, int c, uint64_t ref) const;
     bool wide_texel(int k, int y, int c, uint16_t *m) const;
     bool wide_at(int j, uint16_t *m) const;
-    bool resolve(uint64_t ref, uint16_t *m) { return frame.resolve(ref, m, s); }
-    bool resolve_place(uint64_t ref, uint32_t pl, uint16_t *m);
+    bool resolve(uint64_t ref, uint16_t *m, const uint64_t *content = nullptr) { return frame.resolve(ref, m, s, content); }
+    bool resolve_place(uint64_t ref, uint32_t pl, uint16_t *m, const uint64_t *content = nullptr);
     // every layer slot's texel, in order (slot, row, column): its tile and its map texel -- the screen's columns,
     // and with margins theirs too (LW columns: the screen's at LX); pl its map entry where per-place art may be
     void texel(int j, uint64_t &ref, uint16_t *&m, uint32_t &pl) const {
@@ -135,11 +137,38 @@ private:
     pl = place_of(k, y, c, ref);
     }
 
+    // ... each of [from, to) in turn, a row's run at a time: f(j, ref, m) -- without the division a texel's place takes
+    template <class F> void each_texel(int from, int to, const F &f) const {
+        for (int j = from; j < to;) {
+            const int k = j / (cols * DS_H), y = (j - k * cols * DS_H) / cols, cc = j - (k * DS_H + y) * cols, c = wm ? cc : cc + LX;
+            const int end = c < LX ? LX : c < LX + DS_W ? LX + DS_W : LW, n = std::min(end - c, to - j);   // (a margin's columns, or the screen's)
+            const bool on_screen = c >= LX && c < LX + DS_W;
+            const int at = on_screen ? y * DS_W + c - LX : y * 2 * LX + (c < LX ? c : c - DS_W);
+            const uint32_t *lay = on_screen ? &tr->lay[k][at] : &wm->lay[k][at];
+            const uint64_t *ref = on_screen ? &tr->ref[k][at] : &wm->ref[k][at];
+            uint16_t *m = &tiles.lmap_px[((size_t)k * DS_H * LW + (size_t)y * LW + c) * 4];
+            for (int i = 0; i < n; ++i) f(j + i, lay[i] & 0x40000000u ? ref[i] : 0, m + i * 4);
+            j += n;
+        }
+    }
+    uint32_t place_at(int j, uint64_t ref) const {   // (texel j's pl)
+        const int k = j / (cols * DS_H), y = (j - k * cols * DS_H) / cols, cc = j - (k * DS_H + y) * cols;
+        return place_of(k, y, wm ? cc : cc + LX, ref);
+    }
+
     // -- tiles_turned.cpp
     struct TurnedObj { int x, y, w, h, bw, bh, pa, pb, pc, pd; uint32_t tile; bool bpp8; int state; uint64_t pal; int palno; };
-    static thread_local TurnedObj turned[2][128];             // each engine's affine sprites, by OAM entry
-    static thread_local uint8_t of_group[2][32][128], n_group[2][32];
-    static thread_local std::vector<uint8_t> box;             // the scan's texels: where a turned sprite can be
+    struct TurnedStore {   // (kept between pictures, a thread's own -- by reference below: looked up by its name in MinGW's
+                           //  way, every touch of it was a call)
+        TurnedObj turned[2][128];
+        uint8_t of_group[2][32][128], n_group[2][32];
+        std::vector<uint8_t> box;
+    };
+    static TurnedStore &turned_store();
+    TurnedStore &store = turned_store();
+    TurnedObj (&turned)[2][128] = store.turned;               // each engine's affine sprites, by OAM entry
+    uint8_t (&of_group)[2][32][128] = store.of_group, (&n_group)[2][32] = store.n_group;
+    std::vector<uint8_t> &box = store.box;                    // the scan's texels: where a turned sprite can be
     void mark_cursor_thing();
     bool gated(int x, int y) const { return !pick_gate.empty() && x >= 0 && x < DS_W && pick_gate[(size_t)y * DS_W + x]; }
     void turned_sprites();

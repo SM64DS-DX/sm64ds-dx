@@ -357,6 +357,7 @@ void SceneBuild::fade_blockers() {
 // The silhouette through walls, and the menus' star glow: the triangles they are drawn from.
 void SceneBuild::gather_silhouette() {
     _fs.sil_tris.clear();   // the silhouette through walls: the players' own triangles (bit 30 alone), drawn filled
+    _fs.sil_pieces.clear();
     _fs.sil_pn.clear();     // (a rounded one also as its pieces: emit_curved, below)
     _fs.sil_src.clear();    // (each player triangle's index in t: a rounded one's flat copy is dropped after the passes)
     _fs.sil_round.clear();

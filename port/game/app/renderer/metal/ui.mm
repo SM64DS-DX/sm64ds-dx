@@ -588,7 +588,7 @@ static bool g_course_pack[9];   // (the texture pack's own painting, not the ROM
     }
     const Box b3 = [self threeDBox:W height:H];
     if (b3.w <= 0 || b3.h <= 0) return;
-    const float xs = (_ultra || _hplus ? _xscale : _wide ? 0.75f : 1.0f);
+    const float xs = (_ultra || _hplus ? _xscale : _wide ? _wshare : 1.0f);
     auto sx = [&](float x) { return b3.x + b3.w * 0.5f + (x - DS_W * 0.5f) / (DS_W * 0.5f) * b3.w * 0.5f * xs; };
     auto sy = [&](float y) { return b3.y + y / DS_H * b3.h; };
     static const float white[4] = {1, 1, 1, 1};
@@ -684,7 +684,7 @@ static bool g_course_pack[9];   // (the texture pack's own painting, not the ROM
         a.n += 3;
     }
     const Box b3 = [self threeDBox:W height:H];
-    const float xs = (_ultra || _hplus ? _xscale : _wide ? 0.75f : 1.0f);
+    const float xs = (_ultra || _hplus ? _xscale : _wide ? _wshare : 1.0f);
     for (int k = 0; k < 4; ++k) {
         if (acc[k].n == 0) continue;
         const float x = (float)(acc[k].x / acc[k].n);
@@ -701,7 +701,7 @@ static bool g_course_pack[9];   // (the texture pack's own painting, not the ROM
     const float (*fig)[4] = _hg.figs_d;
     const float *v = _hp.view;
     const Box b3 = [self threeDBox:W height:H];
-    const float xs = (_ultra || _hplus ? _xscale : _wide ? 0.75f : 1.0f), th = std::round(H * 0.07f);
+    const float xs = (_ultra || _hplus ? _xscale : _wide ? _wshare : 1.0f), th = std::round(H * 0.07f);
     static const float head = std::getenv("SM64DS_FIG_TAG_UP") ? (float)std::atof(std::getenv("SM64DS_FIG_TAG_UP")) : 26.0f;   // (view units over the feet)
     [enc setRenderPipelineState:_blend];
     for (int k = 0; k < vs_choice_players() && k < 4; ++k) {

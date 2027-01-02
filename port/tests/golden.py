@@ -178,7 +178,7 @@ def run_case(binary, out, route, sset, size):
     if r['replay']:
         args += ['--replay', os.path.join(REPLAYS, r['replay'])]
     args += r['args']
-    args += ['--frames', str(r['frames']), '--size', size, '--audio', '0',
+    args += ['--frames', str(r['frames']), '--size', r.get('size', size), '--audio', '0',   # (a route's own: golden_areas' shape)
              '--wav', os.path.join(d, 'audio.wav'), '--shot', os.path.join(d, 'shot.png'),
              '--shot-every', str(r['every'])]
     args += ['--set', 'coop_screen=0', '--set', 'coop_split2=1', '--set', 'vs_split2=1', '--set', 'touchless=0']   # (Touchless Auto, its old default; Shared when close: the co-op cases cover joining and splitting; two players above and below, as the cases were made. The game's defaults: Always split, side by side)

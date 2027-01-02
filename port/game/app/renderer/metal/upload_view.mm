@@ -123,6 +123,17 @@ static float ultra_lens_shift(float k) {
     // stay in the middle 16:9 (band2d), the game's culling opened sideways to match (rt/view.cpp game_view, bit 26)
     _hplus = !_tall && !_tallw && !_ultra && _wide && g_set.widescreen == 2 && hp->play && hp->three_d == (uint32_t)main_screen &&
              single && _view_aspect > 16.0f / 9.0f + 0.02f;
+    // Widescreen's Fill in a window between 4:3 and 16:9 (a 16:10 screen), one player: every wide picture, menus too, takes
+    // the window's own shape (wide_shape), less to each side than 16:9's and no bars; the game's culling stays 16:9's. In
+    // the menus the window is what the button hints' bar leaves; the two-screen minigames keep 16:9. Focus too: its other
+    // screen lies over the picture's corner in such a window
+    float shape = WIDE;
+    if (main_whole(_layout) && _draw_w > 0 && _draw_h > 0) {
+        float above = (float)_draw_h;
+        [self hintBand:(float)_draw_w height:(float)_draw_h above:&above];
+        if (const Layout k = [self minigameLayout:(float)_draw_w height:above]; k == 0 || k == SINGLE) shape = wide_shape(_draw_w / above);
+    }
+    _wshare = shape < WIDE ? (float)DS_W / DS_H / shape : 0.75f;
     if (lead)
         g_view_tall = _tall ? (uint32_t)std::lround((float)DS_W / DS_H / _view_aspect * 4096.0f)
                     : _tallw ? (uint32_t)std::lround(16.0f / 9.0f / _view_aspect * 4096.0f) | (1u << 30)
@@ -133,13 +144,13 @@ static float ultra_lens_shift(float k) {
     //  theirs (renderPart): a part shaped unlike player 1's, a cannon's scope a 16:9 picture beside a tall half, had been
     //  drawn to player 1's shape -- the scope squeezed, the other half letterboxed)
     float a[2] = {(float)DS_W / DS_H, (float)DS_W / DS_H};
-    if (_wide) a[hp->three_d & 1] = 16.0f / 9.0f;
+    if (_wide) a[hp->three_d & 1] = shape;
     if (_tall || _tallw || _ultra || _hplus) a[hp->three_d & 1] = _view_aspect;
-    for (int i = 0; i < 2; ++i) if (_wide2d[i]) a[i] = 16.0f / 9.0f;
+    for (int i = 0; i < 2; ++i) if (_wide2d[i]) a[i] = shape;
     _own_aspect[0] = a[0]; _own_aspect[1] = a[1];
     if (lead) { g_aspect[0] = a[0]; g_aspect[1] = a[1]; }
     const float ultra_k = _ultra ? std::sqrt(_view_aspect / (16.0f / 9.0f)) : 1.0f;   // (wider than 16:9: see above)
-    const float xscale = _ultra ? 0.75f / ultra_k : _hplus ? (float)DS_W / DS_H / _view_aspect : _wide ? 0.75f : 1.0f;
+    const float xscale = _ultra ? 0.75f / ultra_k : _hplus ? (float)DS_W / DS_H / _view_aspect : _wide ? _wshare : 1.0f;
     const float yscale = _tall ? _view_aspect / ((float)DS_W / DS_H) : _tallw ? _view_aspect / (16.0f / 9.0f) : _ultra ? ultra_k : 1.0f;
     _yscale = yscale;
     _xscale = xscale;

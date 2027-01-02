@@ -13,8 +13,8 @@ using namespace pack;
 namespace scene {
 
 void TileFrame::start() {
-    tiles.cell_by_ref.clear();
-    tiles.cell_by_place.clear();
+    tiles.cell_by_ref.reset(4096);
+    tiles.cell_by_place.reset(1024);
     load_pad_regions();
     tiles.pal_row_of.clear();
     tiles.pal_rows.clear();
@@ -33,7 +33,7 @@ void TileFrame::find_figures() {
             figs_of[in.split_index & 7][e].frame(in.mem, hp, fig_scene, e, figure);
             if (figure.on)
                 for (uint64_t tk : figure.tile_keys)
-                    for (uint64_t f = 0; f < 0x100; f += 0x40) tiles.cell_by_ref[tk | f] = UiCell{Tiles2D::kFigureCell, 0, 3};   // (any flips)
+                    for (uint64_t f = 0; f < 0x100; f += 0x40) tiles.cell_by_ref.get(tk | f) = UiCell{Tiles2D::kFigureCell, 0, 3};   // (any flips)
         }
     }
 }
@@ -60,27 +60,26 @@ void TileFrame::put_palettes() {
     sink.put(TileTex::paltex, 0, 0, rect(0, 0, 256, tiles.pal_rows.size()), rows.data(), 256 * 2);
 }
 
-bool TileFrame::resolve(uint64_t ref, uint16_t *m, int s) {
+bool TileFrame::resolve(uint64_t ref, uint16_t *m, int s, const uint64_t *content) {
     m[2] = 0;
     if (!ref) return false;
     ref |= 0x200;   // (a clear texel's tile: looked up as any other)
     const uint64_t tile = ref & kCacheMask;   // the tile, palette and flips: not the texel or affine bits
-    auto it = tiles.cell_by_ref.find(tile);
-    if (it == tiles.cell_by_ref.end() && (ref & 0x100))   // (a figure's 256-colour sprite: by its tile data, any palette)
+    if (const UiCell *known = tiles.cell_by_ref.find(tile)) return fill(*known, ref, m);
+    if (ref & 0x100)   // (a figure's 256-colour sprite: by its tile data, any palette)
         for (const FigureFrame &fg : tiles.figures)
             if (fg.on && std::binary_search(fg.data8.begin(), fg.data8.end(), (uint32_t)((ref >> 10) & 0xFFFFF))) {
-                it = tiles.cell_by_ref.emplace(tile, UiCell{Tiles2D::kFigureCell, 0, 3}).first;
-                break;
+                const UiCell uc{Tiles2D::kFigureCell, 0, 3};
+                tiles.cell_by_ref.put_new(tile, uc);
+                return fill(uc, ref, m);
             }
-    if (it == tiles.cell_by_ref.end()) {
-        const uint64_t key = ui_tile_key(mem, ref);
-        const UiCell uc = find_cell(ref, key, s);
-        static const bool dumping = std::getenv("SM64DS_UI_DUMP") != nullptr;
-        if (dumping) dump_tile(ref, key, uc, s);
-        it = tiles.cell_by_ref.emplace(tile, uc).first;
-        ++(uc.cell == ~0u ? tiles.misses : uc.src == 2 ? tiles.pal_hits : tiles.hits);
-    }
-    return fill(it->second, ref, m);
+    const uint64_t key = content ? *content : ui_tile_key(mem, ref);
+    const UiCell uc = find_cell(ref, key, s);
+    static const bool dumping = std::getenv("SM64DS_UI_DUMP") != nullptr;
+    if (dumping) dump_tile(ref, key, uc, s);
+    tiles.cell_by_ref.put_new(tile, uc);
+    ++(uc.cell == ~0u ? tiles.misses : uc.src == 2 ? tiles.pal_hits : tiles.hits);
+    return fill(uc, ref, m);
 }
 
 // art for this tile in this place only (ui_scoped.json); cell ~0u: none
