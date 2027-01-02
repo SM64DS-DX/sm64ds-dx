@@ -23,13 +23,15 @@ exactly as it was on the DS, or turn on as much of the modern stuff as you like.
 > page are pictures of the game running.)
 
 > [!TIP]
-> **Recommended: get the two free add-ons from GameBanana.**
+> **Recommended: get the two free add-ons.**
 > The game runs without them, but they're how it's meant to be seen and heard, and every screenshot here uses
 > them.
-> - **[SM64DS DX HD Texture Pack](https://gamebanana.com/mods/766992)** redraws the game's textures, menus, lettering and minigames at high
->   resolution, staying true to the DS look.
+> - **[SM64DS DX HD Texture Pack](https://github.com/SM64DS-DX/sm64ds-dx-hd-texture-pack)** redraws the game's textures, menus, lettering and minigames at high
+>   resolution, staying true to the DS look. Download it from
+>   [GitHub](https://github.com/SM64DS-DX/sm64ds-dx-hd-texture-pack/releases/latest) (quicker) or
+>   [GameBanana](https://gamebanana.com/mods/766992).
 > - **[SM64DS DX HD Voice Pack](https://gamebanana.com/sounds/97629)** rebuilds every character's voice clip at full quality, so the voices are no
->   longer muffled.
+>   longer muffled. It's on GameBanana.
 >
 > They're kept separate from the app so it stays free of anything derived from Nintendo's art. The app offers
 > to install them the first time it starts, or any time from the menu (Esc or Home, then Add-ons).
