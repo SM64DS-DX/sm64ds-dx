@@ -64,8 +64,24 @@ void write_touch_sample() {
 // command field), which TPi_TpCallback files into the game's sample ring.
 unsigned g_touch_auto;      // samples per frame, 0 = off
 
+// The power chip's control register: the amplifier (bit 0) and the two backlights (2 the bottom screen's, 3 the top's),
+// on as a DS starts. The game asks for it once, at its start (func_020196cc): the pause menu's BACKLIGHT comes from it.
+// Unanswered, the word it reads is whatever lay there, and the page showed OFF or ON by luck.
+unsigned g_pm_control = 0x0D;
+
 void spi_command(unsigned tag, const std::vector<uint32_t> &words) {
     const unsigned cmd = (words.front() >> 8) & 0x7f;
+    if (tag == TAG_PM && cmd == 0x65) {                         // a register read: answered as 0x70 + which, its value
+        const unsigned which = words.front() & 0xff;
+        if (which < 4) { reply(tag, SPI_END | ((0x70 + which) << 8) | (which ? 0 : g_pm_control)); return; }
+    }
+    if (tag == TAG_PM && cmd == 0x63 && words.size() > 1) {     // a backlight on or off (PM_SetBackLightAsync's numbers)
+        static constexpr unsigned bits[] = {4, 8, 0xC};
+        const unsigned n = words[1] & 0xffff;
+        if (n >= 4 && n <= 9) {
+            if (n & 1) g_pm_control &= ~bits[(n - 4) / 2]; else g_pm_control |= bits[(n - 4) / 2];
+        }
+    }
     if (tag == TAG_TOUCH && cmd == 0) write_touch_sample();     // one sample, now
     if (tag == TAG_TOUCH && cmd == 1) g_touch_auto = words.front() & 0xff;
     if (tag == TAG_TOUCH && cmd == 2) g_touch_auto = 0;

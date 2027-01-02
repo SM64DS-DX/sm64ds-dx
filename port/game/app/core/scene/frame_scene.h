@@ -201,6 +201,7 @@ struct FrameScene {
     size_t vert_count() const { return verts.size() + fence_vn[0] + fence_vn[1]; }
     // the frame's vertex q, in that order (the fences' after verts)
     V3 &vert_at(size_t q) { return q < verts.size() ? verts[q] : q < (size_t)fence_vat[1] ? fence_out[0].verts[q - fence_vat[0]] : fence_out[1].verts[q - fence_vat[1]]; }
+    const V3 &vert_at(size_t q) const { return const_cast<FrameScene *>(this)->vert_at(q); }
     std::vector<FenceStrip> fence_job_strips;
     scene::Fences fences;   // the solid fences' builder (core/scene/fences)
     std::vector<uint64_t> rt_keys;                                 // debugging (SM64DS_RT_DUMP): the ray tracer's triangles' textures

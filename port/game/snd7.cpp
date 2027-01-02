@@ -1354,6 +1354,42 @@ inline void advance(Channel &c) {
     }
     c.pos += c.step;
 }
+// ... m samples on: the same additions, one after the other, without a look at the wave's end where it is far off
+void advance_by(Channel &c, int m) {
+    if (c.type != 1) return;
+    while (m > 0 && c.on) {
+        const double room = c.step > 0 ? (static_cast<double>(c.end) - c.pos) / c.step - 2 : 0;
+        int k = room >= m ? m : room > 0 ? static_cast<int>(room) : 0;
+        m -= k;
+        double pos = c.pos;
+        const double step = c.step;
+        for (; k > 0; --k) pos += step;
+        c.pos = pos;
+        for (int near_end = 4; near_end > 0 && m > 0 && c.on; --near_end, --m) advance(c);
+    }
+}
+// m samples on for all that plays while the host mixes: the voices' places, the capture rings' time
+void advance_all(int m) {
+    bool clocked[kChannels] = {};
+    for (int u = 0; u < 2; ++u) {
+        Capture &k = g_cap[u];
+        if (!k.running || !k.len) continue;
+        Channel &clock = g_ch[u == 0 ? 1 : 3];   // (the two sample by sample: the voice may end on the way)
+        clocked[u == 0 ? 1 : 3] = true;
+        for (int i = 0; i < m; ++i) {
+            if (clock.on && !(clock.raw && !clock.running)) advance(clock);
+            if (!k.running) continue;
+            k.pos += clock.raw && clock.step > 0 ? clock.step : 1.0;
+            if (k.pos >= k.len) { if (k.loop) k.pos -= k.len; else k.running = false; }
+        }
+    }
+    for (int k = 0; k < kChannels; ++k) {
+        Channel &c = g_ch[k];
+        if (!c.on || (c.raw && !c.running) || clocked[k]) continue;
+        advance_by(c, m);
+    }
+    for (; m > 0 && g_out_n < 4096; --m) { g_out[g_out_n * 2] = g_out[g_out_n * 2 + 1] = 0; ++g_out_n; ++g_mixframe.frames; }
+}
 
 void render_frame() {
     ++g_frame_no;
@@ -1375,9 +1411,15 @@ void render_frame() {
     const bool off = offloaded();
     // (the snapshots gather until the host takes them, placed by the output's sample since its last take)
     if (off) { if (g_mix_taken) { g_mixframe.nseg = 0; g_mixframe.frames = 0; g_mix_taken = false; } snapshot(g_out_n); }
+    int moved = 0;   // (mixed by the host: the samples up to here are behind the voices -- moved on together, before anything looks at them)
+    double alarm_at = 0;
+    bool looked = false;
     for (int i = 0; i < n; ++i) {
         g_tick_acc += 1.0;
-        if (g_tick_acc >= tick_every) { g_tick_acc -= tick_every; driver_tick(); if (off) snapshot(g_out_n); }
+        const bool tick = g_tick_acc >= tick_every;
+        if (off && looked && !tick && g_now + 1.0 < alarm_at) { g_now += 1.0; continue; }
+        if (off) { advance_all(i - moved); moved = i; }
+        if (tick) { g_tick_acc -= tick_every; driver_tick(); if (off) snapshot(g_out_n); }
         g_now += 1.0;
         for (int a = 0; a < 8; ++a) {                          // alarms: wake the ARM9's handler
             Alarm &al = g_alarm[a];
@@ -1386,20 +1428,10 @@ void render_frame() {
                 al.next += al.period > 0 ? al.period : 1e18;
             }
         }
-        if (off) {   // mixed by the host: only the places in the waves move here (the capture rings: their time)
-            for (int k = 0; k < kChannels; ++k) {
-                Channel &c = g_ch[k];
-                if (!c.on || (c.raw && !c.running)) continue;
-                advance(c);
-            }
-            for (int u = 0; u < 2; ++u) {
-                Capture &k = g_cap[u];
-                if (!k.running || !k.len) continue;
-                const Channel &clock = g_ch[u == 0 ? 1 : 3];
-                k.pos += clock.raw && clock.step > 0 ? clock.step : 1.0;
-                if (k.pos >= k.len) { if (k.loop) k.pos -= k.len; else k.running = false; }
-            }
-            if (g_out_n < 4096) { g_out[g_out_n * 2] = g_out[g_out_n * 2 + 1] = 0; ++g_out_n; ++g_mixframe.frames; }
+        if (off) {   // mixed by the host: only the places in the waves move here, and until the next tick or alarm together
+            alarm_at = 1e300;
+            for (const Alarm &al : g_alarm) if (al.running) alarm_at = std::min(alarm_at, al.next);
+            looked = true;
             continue;
         }
         float l = 0, r = 0, c1l = 0, c1r = 0, c3l = 0, c3r = 0;
@@ -1525,6 +1557,7 @@ void render_frame() {
             ++g_out_n;
         }
     }
+    if (off) advance_all(n - moved);
 }
 
 const int16_t *take(uint32_t *frames) {

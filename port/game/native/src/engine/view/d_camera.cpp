@@ -709,7 +709,7 @@ void dCamera_c::func_0200d3f8(unsigned char playerID, void *ptr) {
 
 void dCamera_c::GoBehindPlayer(unsigned int j)
 {
-    int slot4, slot8, slotc;
+    int slot4, slot8 = 0, slotc; /* NATIVE: the view object, 0 as the camera's own update passes it. The DS leaves it unset: func_0200c66c only writes it where the floor names a view, then reads a byte through it and keeps it in mViewObj -- any address is readable there, here stack garbage trapped (through the door at the top of the castle's second floor stairs) */
 
     if (j != gLocalPlayerId)
         return;

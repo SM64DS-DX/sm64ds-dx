@@ -23,14 +23,25 @@ uint8_t *g_io = nullptr;
 
 inline uint8_t *slot(uint32_t addr) { return g_io + (addr - IO_BASE); }
 
+// (by size: a copy of a size not known when it is built is a call, for every register the game touches)
 inline uint64_t raw_read(uint32_t addr, unsigned width) {
-    uint64_t v = 0;
-    std::memcpy(&v, slot(addr), width);
-    return v;
+    const uint8_t *const at = slot(addr);
+    switch (width) {
+        case 4: { uint32_t v; std::memcpy(&v, at, 4); return v; }
+        case 2: { uint16_t v; std::memcpy(&v, at, 2); return v; }
+        case 1: return *at;
+        default: { uint64_t v; std::memcpy(&v, at, 8); return v; }
+    }
 }
 
 inline void raw_write(uint32_t addr, uint64_t value, unsigned width) {
-    std::memcpy(slot(addr), &value, width);
+    uint8_t *const at = slot(addr);
+    switch (width) {
+        case 4: { const uint32_t v = static_cast<uint32_t>(value); std::memcpy(at, &v, 4); break; }
+        case 2: { const uint16_t v = static_cast<uint16_t>(value); std::memcpy(at, &v, 2); break; }
+        case 1: *at = static_cast<uint8_t>(value); break;
+        default: std::memcpy(at, &value, 8); break;
+    }
 }
 
 // --- CP: divider and square root -----------------------------------------------
@@ -64,6 +75,9 @@ void run_divide() {
         rem = n;
         quot = (n < 0) ? 1 : -1;
         if (mode == 0) quot = (n < 0) ? 1 : -1;
+    } else if (mode == 0 && d != -1) {     // (a 32-bit division: several times quicker than a 64-bit one)
+        quot = static_cast<int32_t>(n) / static_cast<int32_t>(d);
+        rem = static_cast<int32_t>(n) % static_cast<int32_t>(d);
     } else {
         quot = n / d;
         rem = n % d;
@@ -73,18 +87,12 @@ void run_divide() {
 }
 
 uint32_t isqrt64(uint64_t v) {
-    // Integer floor(sqrt(v)) by restoring bit-by-bit; matches the DS unit's result.
-    uint64_t rem = 0, root = 0;
-    for (int i = 0; i < 32; ++i) {
-        root <<= 1;
-        rem = (rem << 2) | (v >> 62);
-        v <<= 2;
-        if (rem > root) {
-            rem -= root | 1;
-            root += 2;
-        }
-    }
-    return static_cast<uint32_t>(root >> 1);
+    // Integer floor(sqrt(v)), as the DS unit's result: the double's root is at most one off it
+    uint64_t r = static_cast<uint64_t>(__builtin_sqrt(static_cast<double>(v)));
+    if (r > 0xFFFFFFFFull) r = 0xFFFFFFFFull;
+    if (r * r > v) --r;
+    else if (r < 0xFFFFFFFFull && (r + 1) * (r + 1) <= v) ++r;
+    return static_cast<uint32_t>(r);
 }
 
 void run_sqrt() {
@@ -194,6 +202,7 @@ bool io_init() {
 
 uint64_t io_read(uint32_t addr, unsigned width) {
     if (!g_io && !io_init()) return 0;
+    if (addr >= 0x04000240u && addr < 0x04000600u) return raw_read(addr, width);   // (the divider, the square root, VRAM's banks: as they lie)
     int n;
     bool hi;
     // PXI_SYNC (0x04000180): bits 0-3 are the ARM7's output. There is no ARM7;
@@ -234,6 +243,14 @@ uint64_t io_read(uint32_t addr, unsigned width) {
 void io_write(uint32_t addr, uint64_t value, unsigned width) {
     if (!g_io && !io_init()) return;
     raw_write(addr, value, width);
+    // Geometry: 0x4000400 is the packed FIFO, 0x4000440.. are the command ports.
+    // These execute on write and leave nothing readable behind, so unlike every
+    // other block they cannot be served by the memory window alone.
+    if (addr >= 0x04000400u && addr <= 0x040005FFu) {
+        if (addr == 0x04000400u) gx_write_fifo(static_cast<uint32_t>(value));
+        else if (addr >= 0x04000440u) gx_write_port(addr, static_cast<uint32_t>(value));
+        return;
+    }
     // VRAMCNT_A..D: a texture bank being remapped (to LCDC for an upload,
     // back to texture slots after) means texture VRAM may change
     if (addr + width > 0x04000240u && addr < 0x0400024Au) {
@@ -266,12 +283,6 @@ void io_write(uint32_t addr, uint64_t value, unsigned width) {
     // words included) restarts the unit on hardware.
     if (addr < DIV_DENOM + 8 && addr + width > DIVCNT && !(addr >= DIVCNT + 2 && addr + width <= DIV_NUMER)) run_divide();
     else if (addr < SQRT_PARAM + 8 && addr + width > SQRTCNT && !(addr >= SQRT_RESULT && addr + width <= SQRT_PARAM)) run_sqrt();
-    // Geometry: 0x4000400 is the packed FIFO, 0x4000440.. are the command ports.
-    // These execute on write and leave nothing readable behind, so unlike every
-    // other block they cannot be served by the memory window alone.
-    else if (addr == 0x04000400u) gx_write_fifo(static_cast<uint32_t>(value));
-    else if (addr >= 0x04000440u && addr <= 0x040005FFu)
-        gx_write_port(addr, static_cast<uint32_t>(value));
 }
 
 // Run every enabled timer forward by `cycles` CPU cycles (33.513982 MHz).

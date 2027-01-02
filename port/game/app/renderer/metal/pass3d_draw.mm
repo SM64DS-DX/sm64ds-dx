@@ -1,45 +1,7 @@
 // The 3D pass's drawing (pass3d.h): the vertices handed to the GPU, the batches in their order, and the players' own
 // depth for the silhouette through walls.
 #include "renderer/metal/pass3d.h"
-
-// How near the frame's nearest point is (its w)
-static float nearest_w(const scene::FrameScene &fs) {
-    float wmin = 1e30f;
-    // (the rounded models' nearest from their patches; the flat vertices' across the cores, each part of the list
-    //  around the patches' slots -- one core walking every vertex was ~0.7 ms of every picture)
-    for (const PnPatch &pp : fs.patches) if (pp.wlo > 0) wmin = std::min(wmin, pp.wlo);
-    {
-        constexpr size_t kChunks = 8;
-        const size_t nv = fs.verts.size(), np = fs.patches.size(), per = (nv + kChunks - 1) / kChunks;
-        const PnPatch *pt = fs.patches.data();
-        const V3 *vs = fs.verts.data();
-        size_t edge[kChunks + 1];
-        for (size_t c = 0; c <= kChunks; ++c) {   // (each part's start, moved past a patch it would split)
-            size_t b = std::min(nv, c * per);
-            const size_t i = std::upper_bound(pt, pt + np, b, [](size_t v, const PnPatch &p) { return v < p.slot; }) - pt;
-            if (i > 0 && b < pt[i - 1].slot + 27) b = pt[i - 1].slot + 27;
-            edge[c] = std::min(std::max(b, c ? edge[c - 1] : 0), nv);
-        }
-        edge[kChunks] = nv;
-        float mins[kChunks];
-        float *mp = mins;
-        const size_t *ep = edge;
-        plat::tasks().parallel_for(kChunks, [&](size_t c) {
-            float m = 1e30f;
-            size_t pi = std::lower_bound(pt, pt + np, ep[c], [](const PnPatch &p, size_t v) { return p.slot < v; }) - pt;
-            for (size_t q = ep[c]; q < ep[c + 1]; ++q) {
-                if (pi < np && q == pt[pi].slot) { q += 26; ++pi; continue; }
-                if (vs[q].clip[3] > 0) m = std::min(m, vs[q].clip[3]);
-            }
-            mp[c] = m;
-        }, plat::Priority::interactive);
-        for (size_t c = 0; c < kChunks; ++c) wmin = std::min(wmin, mins[c]);
-        for (int k = 0; k < 2; ++k)   // (the fences' own lists)
-            for (uint32_t q = 0; q < fs.fence_vn[k]; ++q)
-                if (const float w = fs.fence_out[k].verts[q].clip[3]; w > 0) wmin = std::min(wmin, w);
-    }
-    return wmin;
-}
+#include "core/scene/nearest_w.h"
 
 @implementation GameRenderer (Pass3DDraw)
 
@@ -54,7 +16,10 @@ static float nearest_w(const scene::FrameScene &fs) {
     if (!_fs.vert_count()) return;
     const float *P = _hp.proj;
     const float n0 = std::fabs(P[10] - 1) > 1e-6f ? P[14] / (P[10] - 1) : 0, f0 = std::fabs(P[10] + 1) > 1e-6f ? P[14] / (P[10] + 1) : 0;
-    const float wmin = nearest_w(_fs);
+    if (!(n0 > 0 && f0 > n0)) return;
+    // (a point this near settles it, whatever is nearer still -- most pictures', soon: every vertex read was a fifth of
+    //  the drawing in the castle's hall)
+    const float wmin = scene::nearest_w(_fs, 8 * n0);
     const float n1 = 0.9f * wmin, f1 = std::max(f0, wmin * 2);
     if (n0 > 0 && f0 > n0 && wmin < 1e29f && n1 > 8 * n0 && n1 < f1) {
         p.far_on = true; p.far_n1 = n1; p.far_f1 = f1;

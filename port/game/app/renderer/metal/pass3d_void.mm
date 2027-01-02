@@ -1,5 +1,6 @@
 // The void past a room's edge, measured from the build's triangles: GameRenderer (Pass3DVoid).
 #include "renderer/metal/pass3d.h"
+#include "core/scene/void_count.h"
 
 @implementation GameRenderer (Pass3DVoid)
 
@@ -16,98 +17,9 @@
     c = VoidCount{};
     // (only where it is used -- indoors, in play: elsewhere every picture ran it over all its triangles for nothing)
     c.wanted = (_split_index ? _fs.view_indoors_here : g_view_indoors) && _hp.play && !_hp.in_painting && !_hp.cutscene;
-    if (c.wanted) {   // what the frame's triangles leave uncovered, coarsely (a 32 x 18 grid of the view), each half
-        // -- and in a band just past each side (MG cells, ~20% of the half): the void about to come into view
-        // as the camera turns, read before it shows (the triangles past the edges are drawn too, the GPU clips them)
-        constexpr int GW = 32, GH = 18, MG = 6;
-        // every triangle of the frame, its three corners: the flat ones three by three (a rounded triangle's slots: its
-        // flat corners -- the GPU makes the pieces); a batch drawn by index (the solid fences) by its indices, its own
-        // run of vertices stepped over
-        std::vector<std::array<uint32_t, 4>> runs;   // (those batches: first, nverts, ifirst, count -- in order)
-        for (const Batch &b : _fs.batches) if (b.ifirst >= 0 && b.nverts) runs.push_back({b.first, b.nverts, (uint32_t)b.ifirst, b.count});
-        std::sort(runs.begin(), runs.end());
-        auto each_tri = [&](auto &&fn) {
-            const V3 *tv3[3];
-            // (the fences' vertices after verts: their own lists, FrameScene::vert_at)
-            const size_t nall = _fs.vert_count(), nflat = _fs.verts.size();
-            for (size_t t = 0, pi = 0, ri = 0; t + 2 < nall; t += 3) {
-                while (ri < runs.size() && runs[ri][0] < t) ++ri;
-                if (ri < runs.size() && t == runs[ri][0]) { t += runs[ri][1] - 3; ++ri; continue; }
-                const V3 *tv = t + 2 < nflat ? &_fs.verts[t] : nullptr;
-                if (!tv) {   // (a fence list's: three in one list -- each a whole number of threes)
-                    for (int k = 0; k < 3; ++k) tv3[k] = &_fs.vert_at(t + k);
-                    fn(tv3);
-                    continue;
-                }
-                if (pi < _fs.patches.size() && t == _fs.patches[pi].slot) { tv = _fs.patches[pi].c; t += 24; ++pi; }
-                for (int k = 0; k < 3; ++k) tv3[k] = tv + k;
-                fn(tv3);
-            }
-            for (const auto &r : runs)
-                for (uint32_t q = 0; q + 2 < r[3]; q += 3) {
-                    for (int k = 0; k < 3; ++k) tv3[k] = &_fs.vert_at(r[0] + _fs.indices[r[2] + q + k]);
-                    fn(tv3);
-                }
-        };
-        uint8_t covx[GH][GW + 2 * MG];   // (its own: the pictures count beside each other)
-        std::memset(covx, 0, sizeof covx);
-        each_tri([&](const V3 *const *tv) {
-            float sx[3], sy[3];
-            bool ok = true;
-            for (int k = 0; k < 3; ++k) {
-                const V3 &q = *tv[k];
-                if (q.clip[3] <= 1e-4f) { ok = false; break; }
-                sx[k] = (q.clip[0] / q.clip[3] * 0.5f + 0.5f) * GW + MG;
-                sy[k] = (0.5f - q.clip[1] / q.clip[3] * 0.5f) * GH;
-            }
-            if (!ok) return;
-            const float area = (sx[1] - sx[0]) * (sy[2] - sy[0]) - (sy[1] - sy[0]) * (sx[2] - sx[0]);
-            if (std::fabs(area) < 1e-6f) return;
-            const int x0 = std::max(0, (int)std::floor(std::min({sx[0], sx[1], sx[2]}))), x1 = std::min(GW + 2 * MG - 1, (int)std::floor(std::max({sx[0], sx[1], sx[2]})));
-            const int y0 = std::max(0, (int)std::floor(std::min({sy[0], sy[1], sy[2]}))), y1 = std::min(GH - 1, (int)std::floor(std::max({sy[0], sy[1], sy[2]})));
-            for (int y = y0; y <= y1; ++y)
-                for (int x = x0; x <= x1; ++x) {
-                    if (covx[y][x] || (x >= MG && x < GW + MG)) continue;   // (the margins only: the view's own below)
-                    const float px = x + 0.5f, py = y + 0.5f;
-                    const float w0 = ((sx[1] - px) * (sy[2] - py) - (sy[1] - py) * (sx[2] - px)) / area;
-                    const float w1 = ((sx[2] - px) * (sy[0] - py) - (sy[2] - py) * (sx[0] - px)) / area;
-                    if (w0 >= 0 && w1 >= 0 && w0 + w1 <= 1) covx[y][x] = 1;
-                }
-        });
-        int ml = 0, mr = 0;
-        for (int y = 0; y < GH; ++y)
-            for (int x = 0; x < MG; ++x) { ml += !covx[y][x]; mr += !covx[y][GW + MG + x]; }
-        uint8_t cov[GH][GW];
-        std::memset(cov, 0, sizeof cov);
-        each_tri([&](const V3 *const *tv) {
-            float sx[3], sy[3];
-            bool ok = true;
-            for (int k = 0; k < 3; ++k) {
-                const V3 &q = *tv[k];
-                if (q.clip[3] <= 1e-4f) { ok = false; break; }
-                sx[k] = (q.clip[0] / q.clip[3] * 0.5f + 0.5f) * GW;
-                sy[k] = (0.5f - q.clip[1] / q.clip[3] * 0.5f) * GH;
-            }
-            if (!ok) return;
-            const float area = (sx[1] - sx[0]) * (sy[2] - sy[0]) - (sy[1] - sy[0]) * (sx[2] - sx[0]);
-            if (std::fabs(area) < 1e-6f) return;
-            const int x0 = std::max(0, (int)std::floor(std::min({sx[0], sx[1], sx[2]}))), x1 = std::min(GW - 1, (int)std::floor(std::max({sx[0], sx[1], sx[2]})));
-            const int y0 = std::max(0, (int)std::floor(std::min({sy[0], sy[1], sy[2]}))), y1 = std::min(GH - 1, (int)std::floor(std::max({sy[0], sy[1], sy[2]})));
-            for (int y = y0; y <= y1; ++y)
-                for (int x = x0; x <= x1; ++x) {
-                    if (cov[y][x]) continue;
-                    const float px = x + 0.5f, py = y + 0.5f;
-                    const float w0 = ((sx[1] - px) * (sy[2] - py) - (sy[1] - py) * (sx[2] - px)) / area;
-                    const float w1 = ((sx[2] - px) * (sy[0] - py) - (sy[2] - py) * (sx[0] - px)) / area;
-                    if (w0 >= 0 && w1 >= 0 && w0 + w1 <= 1) cov[y][x] = 1;
-                }
-        });
-        int el = 0, er = 0;
-        for (int y = 0; y < GH; ++y)
-            for (int x = 0; x < GW; ++x)
-                if (!cov[y][x]) (x < GW / 2 ? el : er)++;
-        c.el = el; c.er = er; c.ml = ml; c.mr = mr;
-    }
+    if (!c.wanted) return;
+    const scene::VoidCells n = scene::void_cells(_fs);
+    c.el = n.left; c.er = n.right; c.ml = n.past_left; c.mr = n.past_right;
 }
 
 - (void)measureVoid {
